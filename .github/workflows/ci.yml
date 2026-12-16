@@ -5,10 +5,10 @@
 # l'obligation de le réussir avant la fusion est un réglage du dépôt distant
 # (protection de branche, voir docs/documentation-technique.md, §9).
 #
-# Plateforme : fichier préparé pour GitHub Actions (seul indice du dépôt : le
-# co-auteur « users.noreply.github.com » de la convention de commits) ; le
-# dossier de travail n'a pas de métadonnées Git, donc rien n'a pu être
-# confirmé ni exécuté sur le dépôt distant.
+# Plateforme : GitHub Actions, dépôt https://github.com/DevJoySR/epidev (public,
+# branche par défaut « main »). Le premier passage de ce fichier a eu lieu le
+# 16/12/2026 ; les réglages obligatoires de la branche restent à faire par un
+# administrateur du dépôt (docs/documentation-technique.md, §9.5).
 name: ci
 
 on:

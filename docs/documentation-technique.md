@@ -129,7 +129,7 @@ Source : 22 maquettes (3 authentification, 9 étudiant, 7 administrateur, 3 prof
 ├── requirements-ci.txt        # requirements-dev.txt + outils de contrôle de la CI (pip-audit, bandit), versions épinglées
 ├── scripts/
 │   └── security-checks.sh     # contrôles de sécurité (tests, dépendances, secrets, analyse statique, image Docker), en local et en CI
-├── .github/workflows/ci.yml   # workflow GitHub Actions qui appelle ce script (préparé, voir §9)
+├── .github/workflows/ci.yml   # workflow GitHub Actions qui appelle ce script (voir §9)
 ├── pytest.ini                 # configuration de pytest
 ├── epidev-flow.drawio         # diagrammes de flux (voir ci-dessous), à ouvrir avec draw.io
 ├── .env.example               # modèle du fichier .env (variables d'environnement, sans valeur)
@@ -1370,13 +1370,23 @@ Retour arrière : une ancienne image (root) lit et écrit un `data/` au nom de l
 
 ### 9.5 Réglages du dépôt distant
 
-Rien n'a pu être vérifié sur le dépôt distant : le dossier de travail n'a pas de métadonnées Git et la plateforme n'est pas identifiable avec certitude (indice indirect : l'adresse `users.noreply.github.com` de la convention de commits). À faire par un administrateur du dépôt :
+La plateforme est **GitHub** : dépôt public `DevJoySR/epidev`, branche par défaut `main`. Constats du 16/12/2026, relevés par l'API publique de GitHub (sans droits d'administration) :
+
+| Constat | Résultat |
+|---|---|
+| `.github/workflows/ci.yml` du dépôt distant | identique à celui préparé dans le dossier de travail (seul l'en-tête de commentaire a été mis à jour depuis) |
+| Premier passage du workflow (poussée sur `main`, commit `5a6bfff`) | les 6 contrôles réussissent : `tests (Python 3.10)`, `tests (Python 3.12)`, `dépendances (pip-audit)`, `secrets (trivy)`, `analyse statique (bandit)` et `image Docker (trivy)` ; durée d'environ 7 minutes, dominée par les tests |
+| Protection de la branche `main` | **absente** (`protected = false`) : un contrôle en échec n'empêche pas aujourd'hui la fusion |
+
+Les réglages ci-dessous demandent les droits d'administrateur du dépôt et restent à faire :
 
 | Réglage | Rôle |
 |---|---|
-| Protection de branche ou ensemble de règles (*Branch protection rule* / *Ruleset*) sur `main` ou `master` : exiger la réussite des contrôles `tests (Python 3.10)`, `tests (Python 3.12)`, `dépendances (pip-audit)`, `secrets (trivy)`, `analyse statique (bandit)` et `image Docker (trivy)`, exiger une demande de fusion | rend les contrôles obligatoires avant la fusion |
-| Actions GitHub activées, avec les permissions de workflow en lecture seule par défaut (*Settings > Actions > General*) | le workflow ne tourne pas sinon |
-| Alertes Dependabot et analyse des secrets avec protection à la poussée (*Settings > Code security*) | complète `pip-audit` et `trivy` en continu et sur l'historique |
+| Protection de branche ou ensemble de règles (*Branch protection rule* / *Ruleset*) sur `main` : exiger la réussite des contrôles `tests (Python 3.10)`, `tests (Python 3.12)`, `dépendances (pip-audit)`, `secrets (trivy)`, `analyse statique (bandit)` et `image Docker (trivy)`, exiger une demande de fusion | rend les contrôles obligatoires avant la fusion |
+| Permissions de workflow en lecture seule par défaut (*Settings > Actions > General*) | le fichier demande déjà `contents: read` ; ce réglage le garantit aussi pour un futur workflow |
+| Alertes Dependabot et analyse des secrets avec protection à la poussée (*Settings > Code security*) | complète `pip-audit` et `trivy` en continu et sur l'historique (disponibles gratuitement sur un dépôt public) |
 | Validation des outils du §9.2 par l'équipe | levée de la règle sur les dépendances |
+
+Le déclenchement sur une demande de fusion (`pull_request`) n'a pas encore été observé : seule la poussée sur `main` l'a été. Il se vérifie à la première demande de fusion, dont les six contrôles doivent apparaître dans l'onglet *Checks*.
 
 Autre plateforme (GitLab CI, Jenkins…) : seul le fichier `ci.yml` est à réécrire, chaque job tient en une ligne (`bash scripts/security-checks.sh <contrôle>`) après installation de `requirements-ci.txt` et de trivy.
