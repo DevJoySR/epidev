@@ -120,3 +120,16 @@ Le générateur a été relancé après modification de ses sources (`stories_ac
 
 Ces changements viennent de l'audit du 15/12 (`docs/documentation-technique.md`, §9), qui n'a pas de ticket Jira : aucun identifiant n'est inventé. Les autres diagrammes ne décrivent pas de comportement modifié par l'audit. La vérification graphique du §5 (moteur de disposition de draw.io) n'a pas été rejouée : le générateur a seulement validé la structure (identifiants uniques, flèches reliées) et la disposition de ses propres pages.
 
+
+## 9. Complément du 16/12/2026 (passe de design, hors Jira)
+
+Le générateur a été relancé après modification de `stories_jira.py` et `stories_learning.py` : les boutons de reprise s'appellent désormais « Commencer le cours », « Reprendre la leçon » et « Passer le QCM » (au lieu de « Consulter la leçon » et « Reprendre le cours »), et le sommaire d'une leçon signale la prochaine étape. Trois diagrammes et l'index changent ; tous les autres sont reproduits à l'octet près.
+
+| Fichier | Changement |
+|---|---|
+| `SCRUM-25_US17_tableau-de-bord-etudiant` | libellés des boutons de la carte de reprise |
+| `SCRUM-26_US19_reprendre-cours` | libellés des boutons de reprise de « Mes cours » et du tableau de bord |
+| `SCRUM-15_US11_lecture-validation-lecons` | sommaire de la leçon avec sa prochaine étape signalée |
+| `user-stories/README.md` | index régénéré |
+
+Comme au §8, la vérification graphique du §5 n'a pas été rejouée : le générateur a seulement validé la structure de ses diagrammes.
