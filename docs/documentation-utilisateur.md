@@ -56,7 +56,7 @@ Il affiche uniquement les cours ouverts pour votre groupe, leur avancement et la
 Après la soumission, votre **score** s'affiche en grand avec **Réussi** ou **Échoué**, puis le seuil, le nombre de questions réussies et la **correction détaillée** : pour chaque question, vos réponses et les bonnes réponses. Après une réussite, un message de félicitations s'ajoute ; après un échec, un message rappelle le seuil et si vous pouvez repasser le QCM. Si la réussite du QCM final vous a valu un certificat, le bouton **Voir mon certificat** ouvre la page « Mes certificats » sur ce certificat ; il n'apparaît pas pour un QCM intermédiaire ni pour un échec. Les bonnes réponses ne sont jamais affichées avant la soumission. Vous retrouvez chaque résultat depuis la page du QCM (**Voir la correction**). L'activité récente du tableau de bord affiche aussi le score des QCM soumis.
 
 ### Notifications
-Le menu **Notifications** liste les nouveautés : nouvelle leçon, QCM réussi, réponse à votre ticket, certificat obtenu.
+Le menu **Notifications** liste les nouveautés : nouvelle leçon, QCM réussi, réponse à votre ticket, certificat obtenu. Chaque notification porte sa date et son heure, en heure de Paris (« 14/12/2026 à 10:05 »).
 
 ### Progression et certificats
 Le menu **Progression** présente votre avancement global et l'état de chaque cours : **En cours**, **Terminé** ou **Certificat obtenu**. Le menu **Mes certificats** liste vos certificats et ceux qui restent à débloquer.
@@ -67,7 +67,7 @@ Vous obtenez le certificat d'un cours lorsque vous l'avez terminé à 100 % (tou
 1. Ouvrez **Assistance** pour voir vos tickets (statut **Actif** ou **Résolu**).
 2. Cliquez sur **+ Nouveau ticket**, renseignez le sujet (5 à 150 caractères), la catégorie et la description du problème (10 à 5 000 caractères, avec les étapes pour le reproduire).
 3. Cliquez sur **Soumettre** : un message confirme l'envoi. Actualiser la page n'envoie pas le ticket une seconde fois.
-4. Vous êtes notifié quand l'administrateur répond : cliquez sur le sujet d'un ticket pour lire vos messages et ses réponses.
+4. Vous êtes notifié quand l'administrateur répond : cliquez sur le sujet d'un ticket pour lire vos messages et ses réponses. Les dates du ticket (ouverture, messages, résolution) sont en heure de Paris, comme chez l'administrateur.
 
 Seul l'administrateur répond aux tickets et les passe à **Résolu**. Il peut ensuite les archiver : cette action est distincte de la résolution et conserve le ticket et tout son historique, sans suppression définitive. Vous ne voyez jamais les tickets des autres utilisateurs.
 
@@ -252,9 +252,9 @@ Depuis **Cours suivis**, cliquez sur **Importer un cours**. Le formulaire est le
 - Vous ne pouvez pas modifier ni publier un cours importé : adressez-vous à un administrateur.
 
 ### Assistance
-**Mes tickets** liste vos demandes d'assistance et leur statut (**En cours** ou **Résolu**).
+**Mes tickets** liste vos demandes d'assistance et leur statut (**Actif** ou **Résolu**).
 1. Cliquez sur **+ Nouveau ticket**, renseignez le sujet (5 à 150 caractères), la catégorie et la description (10 à 5 000 caractères), puis **Soumettre**.
-2. Cliquez sur le sujet d'un ticket pour lire vos messages et les **réponses de l'administrateur**.
+2. Cliquez sur le sujet d'un ticket pour lire vos messages et les **réponses de l'administrateur**. Les dates sont en heure de Paris.
 
 Seul l'administrateur répond aux tickets et les passe à **Résolu**. Vous ne voyez jamais les tickets des autres utilisateurs.
 

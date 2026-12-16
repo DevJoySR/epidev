@@ -122,7 +122,7 @@
                         {% for attempt in overview.submitted_attempts %}
                         <tr>
                             <td>n° {{ overview.submitted_attempts|length - loop.index0 }}</td>
-                            <td>{{ attempt["submitted_at"][8:10] }}/{{ attempt["submitted_at"][5:7] }}/{{ attempt["submitted_at"][:4] }}</td>
+                            <td>{{ attempt["submitted_at"] | paris_date }}</td>
                             <td>{{ attempt["score_percent"]|int }} %</td>
                             <td>
                                 {{ quiz_status("passed" if attempt["passed"] else "failed") }}
