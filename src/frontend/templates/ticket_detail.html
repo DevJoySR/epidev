@@ -1,6 +1,7 @@
 {% extends "layouts/student.html" %}
 {# Détail d'un ticket de l'élève ou du professeur (`space`) : ses messages et les réponses de l'administrateur, en lecture seule (ni réponse ni résolution). #}
 {% from "components/ui.html" import page_header, badge, alert %}
+{% from "components/icons.html" import icon %}
 {% from "components/ticket_labels.html" import ticket_status_badge %}
 
 {% block title %}{{ ticket.ticket_number }} - EpiDev{% endblock %}
@@ -68,7 +69,7 @@
 
     <footer>
         <a href="{{ url_for(back_endpoint) }}" class="btn" data-variant="outline">
-            ← Retour à mes tickets
+            {{ icon("arrow-left") }} Retour à mes tickets
         </a>
     </footer>
 

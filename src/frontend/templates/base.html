@@ -76,7 +76,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const themeToggle = document.getElementById("theme-toggle");
-    const themeIcon = document.getElementById("theme-icon");
     const themeLabel = document.getElementById("theme-label");
 
     // Récupérer le thème enregistré
@@ -93,17 +92,13 @@ document.addEventListener("DOMContentLoaded", function () {
         applyTheme(true);
     }
 
-    // Mettre à jour le texte et l'icône
+    // Mettre à jour le texte (les deux icônes sont affichées ou masquées par le CSS)
     function updateThemeButton() {
 
         const isDark = document.body.classList.contains("dashboard-dark");
 
         if (themeLabel) {
             themeLabel.textContent = isDark ? "Mode clair" : "Mode sombre";
-        }
-
-        if (themeIcon) {
-            themeIcon.textContent = isDark ? "☀" : "◐";
         }
     }
 

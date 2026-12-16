@@ -176,7 +176,7 @@ def _get_student_dashboard_data(user_id: int) -> dict:
                 "titre": row["course_title"],
                 "categorie": row["category"] or "",
                 "description": row["description"] or "",
-                "icone": "▣",
+                "icone": "code",
                 "couleur": COURSE_TILE_COLORS[
                     row["course_id"] % len(COURSE_TILE_COLORS)
                 ],
@@ -202,19 +202,19 @@ def _get_student_dashboard_data(user_id: int) -> dict:
 
     for row in activity_rows:
         if row["activity_type"] == "lesson":
-            icon = "✓"
+            icon = "circle-check"
             text = (
                 f"Leçon terminée : {row['activity_title']} "
                 f"— {row['course_title']}"
             )
         elif row["activity_type"] == "quiz_started":
-            icon = "●"
+            icon = "play"
             text = (
                 f"QCM commencé : {row['activity_title']} "
                 f"— {row['course_title']}"
             )
         else:
-            icon = "✓"
+            icon = "checklist"
             result = "Réussi" if row["passed"] else "À retenter"
             text = (
                 f"QCM terminé : {row['activity_title']} "
@@ -555,7 +555,6 @@ def _build_course_card(
         "total_etapes": row["step_count"],
         "etapes_terminees": row["done_step_count"],
         "progression": row["progress_percent"],
-        "statut": "completed" if row["is_completed"] else "progress",
         "etat": _course_card_state(row),
         "lecons": lessons,
         "qcm": quizzes,
@@ -568,11 +567,11 @@ def _build_course_card(
 
 
 def _course_card_state(row: sqlite3.Row) -> str:
-    """Donne l'état d'un cours pour « Mes cours » : un libellé sans ambiguïté.
+    """Donne l'état d'un cours pour « Mes cours » : une seule source de vérité.
 
-    « progress » (filtre et style existants) ne distingue pas un cours
-    jamais commencé d'un cours entamé ; ce libellé le fait, sans changer
-    le filtre ni le calcul de la progression.
+    Le même champ commande le badge, le libellé du bouton et le filtre de
+    la page : ils ne peuvent donc pas se contredire. Un cours jamais commencé
+    n'est pas « en cours ».
 
     Args:
         row: Progression SQL du cours accessible.

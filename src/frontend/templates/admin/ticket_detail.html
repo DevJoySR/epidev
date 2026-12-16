@@ -1,6 +1,7 @@
 {# Détail d'un ticket (administrateur) : conversation, réponse, résolution, archivage et restauration ; le titre de la page suit l'état du ticket. #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, feedback, alert %}
+{% from "components/icons.html" import icon %}
 {% from "components/ticket_labels.html" import ticket_status_badge, ticket_category_badge %}
 
 {% if ticket.archived_at %}
@@ -165,7 +166,7 @@
         </div>
 
         <footer>
-            <a class="link link-action" href="{{ url_for('admin_tickets', **list_arguments) }}">← {{ back_labels[list_state.status] }}{% if list_state.search %} · recherche « {{ list_state.search }} »{% endif %}</a>
+            <a class="link link-action" href="{{ url_for('admin_tickets', **list_arguments) }}">{{ icon("arrow-left") }} {{ back_labels[list_state.status] }}{% if list_state.search %} · recherche « {{ list_state.search }} »{% endif %}</a>
         </footer>
 
     </section>

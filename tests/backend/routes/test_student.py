@@ -457,16 +457,15 @@ def test_my_courses_list_only_the_published_courses_of_the_group(
         first_course["total_lecons"],
         first_course["lecons_terminees"],
         first_course["progression"],
-        first_course["statut"],
-    ) == (2, 0, 0, "progress")
+        first_course["etat"],
+    ) == (2, 0, 0, "not_started")
 
 
 def test_my_courses_state_label_distinguishes_not_started_from_in_progress(
     client, rendered_pages, scenario, database_file
 ):
-    # « statut » (progress/completed, utilisé par le filtre) ne distinguait pas un cours jamais commencé d'un
-    # cours entamé : les deux cartes affichaient « En cours » avec 0 % de progression. « etat » corrige
-    # l'ambiguïté du libellé sans changer le filtre ni le calcul de la progression.
+    # Les cartes de deux cours à 0 % affichaient « En cours » comme un cours entamé : « etat » distingue un cours
+    # jamais commencé, entamé et terminé, sans changer le calcul de la progression.
     client.get("/mes-cours")
     courses_by_title = {
         course["titre"]: course for course in rendered_pages[-1][1]["cours"]
@@ -483,6 +482,46 @@ def test_my_courses_state_label_distinguishes_not_started_from_in_progress(
     }
     assert courses_by_title["Cours A"]["etat"] == "in_progress"
     assert courses_by_title["Cours C"]["etat"] == "not_started"
+
+
+def test_my_courses_filter_and_badges_come_from_the_same_state_field(
+    app, log_in, database_file
+):
+    # Un cours dans chacun des trois états, rendu réel : les quatre filtres existent et chaque carte porte,
+    # dans data-status, l'état même que son badge affiche (le filtre et le badge ne peuvent plus se contredire).
+    test_client = app.test_client()
+    student_id = log_in(test_client, level=UserLevel.STUDENT)
+    group_id = write_returning_id(
+        database_file, "groups/insert_group", {"name": "Groupe"}
+    )
+    write_returning_id(
+        database_file,
+        "users/update_user_group",
+        {"id": student_id, "group_id": group_id},
+    )
+    create_course(database_file, "Cours neuf", group_id)
+    _, started_lessons = create_course(database_file, "Cours entamé", group_id)
+    _, finished_lessons = create_course(database_file, "Cours fini", group_id)
+    complete_lessons(database_file, student_id, started_lessons[:1])
+    complete_lessons(database_file, student_id, finished_lessons)
+
+    page = text_of(test_client.get("/mes-cours"))
+
+    assert re.findall(
+        r'<input type="radio" name="course-filter" value="([^"]+)"', page
+    ) == ["all", "not_started", "in_progress", "completed"]
+    cards = re.findall(
+        r'data-status="([^"]+)".*?<h3 class="course-title">\s*<a[^>]*>([^<]+)</a>'
+        r'.*?<span\s+class="badge"\s+data-variant="[a-z]+"\s*>\s*'
+        r"(Non commencé|En cours|Terminé)\s*</span>",
+        page,
+        re.DOTALL,
+    )
+    assert {title: (status, badge) for status, title, badge in cards} == {
+        "Cours neuf": ("not_started", "Non commencé"),
+        "Cours entamé": ("in_progress", "En cours"),
+        "Cours fini": ("completed", "Terminé"),
+    }
 
 
 def test_my_courses_tiles_get_a_distinct_stable_color_like_the_dashboard(
@@ -662,7 +701,7 @@ def test_dashboard_shows_the_progress_and_the_last_lesson(
         "url": f"/lecons/{scenario['lessons_a'][1]}",
     }
     assert context["activites"] == [
-        {"icone": "✓", "texte": "Leçon terminée : Leçon 1 — Cours A"}
+        {"icone": "circle-check", "texte": "Leçon terminée : Leçon 1 — Cours A"}
     ]
 
 
@@ -1193,7 +1232,7 @@ def test_whole_quiz_journey_with_navigation_and_result(
     assert "Bravo, vous avez réussi ce test !" in result_page
     assert "Seuil de réussite" in result_page
     assert "2 / 2" in result_page
-    assert result_page.count("✓ Bonne réponse") == 3
+    assert result_page.count("Bonne réponse") == 3
     assert result_page.count("Votre réponse") == 3
     assert "Juste &lt;b&gt;A&lt;/b&gt;" in result_page
     # le code de la question reste lisible dans la correction

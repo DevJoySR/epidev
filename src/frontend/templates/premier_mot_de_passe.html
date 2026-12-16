@@ -1,6 +1,7 @@
 {# Page « Définir votre mot de passe » (/premier-mot-de-passe) : première connexion d'un compte créé par import CSV. #}
 {% extends "layouts/auth.html" %}
 {% from "components/ui.html" import alert, password_field %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Définir votre mot de passe - EpiDev{% endblock %}
 
@@ -46,7 +47,7 @@
 
             <button type="submit" class="btn btn-block" data-size="lg">
                 Enregistrer mon mot de passe
-                <span aria-hidden="true">→</span>
+                {{ icon("arrow-right") }}
             </button>
 
         </form>

@@ -1,4 +1,5 @@
 {# Étape du parcours d'un cours pour l'élève (SCRUM-15) : type, adresse et statut (bloc : Validée, En cours, Verrouillée ; leçon spéciale : Terminée, Débloquée). #}
+{% from "components/icons.html" import icon %}
 {% macro step_type_label(step) -%}
 {%- if step.step_type == "quiz" -%}
 {{ "QCM final" if step.is_final_quiz else "QCM" }}
@@ -41,7 +42,7 @@ Leçon
     {% set is_current = current_lesson_id is not none and step.lesson_id == current_lesson_id %}
     {% set is_next = next_step is not none and (step.lesson_id, step.quiz_id) == (next_step.lesson_id, next_step.quiz_id) %}
     <li class="course-step course-step-{{ step.status }}{% if is_current %} course-step-active{% endif %}{% if is_next %} course-step-next{% endif %}">
-        <span class="course-step-number" aria-hidden="true">{{ step.position if step.position is not none else "★" }}</span>
+        <span class="course-step-number" aria-hidden="true">{% if step.position is not none %}{{ step.position }}{% else %}{{ icon("star", 14) }}{% endif %}</span>
         <span class="course-step-body">
             <span class="course-step-type">
                 {{ step_type_label(step) }}

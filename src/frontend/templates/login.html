@@ -1,6 +1,7 @@
 {# Page de connexion (/login) : formulaire dans le gabarit des pages d'accès. #}
 {% extends "layouts/auth.html" %}
 {% from "components/ui.html" import alert, password_field %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Connexion - EpiDev{% endblock %}
 
@@ -43,7 +44,7 @@
 
             <button type="submit" class="btn btn-block" data-size="lg">
                 Se connecter
-                <span aria-hidden="true">→</span>
+                {{ icon("arrow-right") }}
             </button>
 
         </form>

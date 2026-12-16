@@ -71,12 +71,12 @@
 
                 <div class="certificate-paper" aria-hidden="true">
                     <span class="certificate-logo">EPIDEV</span>
-                    <span class="certificate-star">★</span>
+                    <span class="certificate-star">{{ icon("star", 22) }}</span>
                     <span class="certificate-certified">CERTIFIÉ</span>
                 </div>
 
                 <div class="certificate-info">
-                    <span class="badge" data-variant="success">✓ Obtenu</span>
+                    <span class="badge" data-variant="success">{{ icon("check") }} Obtenu</span>
                     <h3>Certificat : {{ course.titre }}</h3>
                     <p>Formation : {{ course.categorie }}</p>
                     <p>Délivré le {{ course.date_certificat }}</p>
@@ -103,7 +103,7 @@
                         action="{{ url_for('certificat_pdf', certificate_id=course.certificat_id) }}"
                     >
                         <button type="submit" class="btn">
-                            <span aria-hidden="true">↓</span> Télécharger
+                            {{ icon("download") }} Télécharger
                         </button>
                     </form>
 

@@ -2,6 +2,7 @@
 {# Catalogue des cours de l'élève : recherche, filtre par avancement, progression et parcours de chaque cours. #}
 {% from "components/ui.html" import page_header, empty_state, search_field, filter_group, progress %}
 {% from "components/quiz_status.html" import quiz_status %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Mes cours - EpiDev{% endblock %}
 
@@ -24,7 +25,7 @@
             {{ search_field("course-search", "Rechercher un cours ou une technologie…", "Rechercher une formation") }}
         </div>
 
-        {{ filter_group("course-filter", "Filtrer les cours", [("all", "Tous les cours"), ("progress", "En cours"), ("completed", "Terminés")], "all") }}
+        {{ filter_group("course-filter", "Filtrer les cours", [("all", "Tous"), ("not_started", "Non commencés"), ("in_progress", "En cours"), ("completed", "Terminés")], "all") }}
 
     </div>
 
@@ -35,13 +36,13 @@
         <article
             class="card course-card"
             data-title="{{ (course.titre ~ ' ' ~ course.categorie ~ ' ' ~ course.description)|lower }}"
-            data-status="{{ course.statut }}"
+            data-status="{{ course.etat }}"
         >
 
             <div class="card-body">
 
                 <div class="course-card-head">
-                    <span class="tile tile-{{ course.couleur }}" aria-hidden="true">&lt;/&gt;</span>
+                    <span class="tile tile-{{ course.couleur }}" aria-hidden="true">{{ icon("code") }}</span>
                     <span class="badge" data-variant="outline">{{ course.categorie }}</span>
                 </div>
 
@@ -129,7 +130,7 @@
                     {% else %}
                         Reprendre la leçon
                     {% endif %}
-                    <span aria-hidden="true">→</span>
+                    {{ icon("arrow-right") }}
                 </a>
             </footer>
             {% endif %}
@@ -142,7 +143,7 @@
 
     <div id="courses-empty" {% if cours %}hidden{% endif %}>
         {% if cours %}
-            {{ empty_state("Aucun cours ne correspond à votre recherche.") }}
+            {{ empty_state("Aucun cours ne correspond à votre recherche ou à ce filtre.") }}
         {% else %}
             {{ empty_state("Aucun cours ne vous est actuellement attribué.") }}
         {% endif %}

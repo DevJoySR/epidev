@@ -1705,7 +1705,7 @@ def test_quiz_preview_shows_escaped_questions_and_correct_answers(
     assert "Que vaut &lt;script&gt;alert(1)&lt;/script&gt; ?" in page
     assert "<script>alert(1)" not in page
     assert "Bonne &lt;i&gt;réponse&lt;/i&gt;" in page
-    assert page.count("✓ Bonne réponse") == 1
+    assert page.count("</svg> Bonne réponse</span>") == 1
     assert response.headers["Cache-Control"] == "no-store"
     # page harmonisée avec base.html : le mode sombre y fonctionne
     assert 'getElementById("theme-toggle")' in page

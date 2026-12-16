@@ -1,6 +1,7 @@
 {# Groupes attribués au professeur par l'administrateur : une carte par groupe, avec ses cours et un seul lien vers ses élèves. #}
 {% extends "layouts/teacher.html" %}
 {% from "components/ui.html" import page_header, badge, empty_state %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Mes groupes - EpiDev{% endblock %}
 
@@ -57,7 +58,7 @@
                     href="{{ groupe.eleves_url }}"
                     aria-label="Voir les élèves du groupe {{ groupe.nom }}"
                 >
-                    Voir les élèves <span aria-hidden="true">→</span>
+                    Voir les élèves {{ icon("arrow-right") }}
                 </a>
             </footer>
 

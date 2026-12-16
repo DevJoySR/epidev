@@ -206,6 +206,92 @@ def test_menu_icons_are_decorative():
     assert 'focusable="false"' in icons
 
 
+LUCIDE_FOLDER = FRONTEND_FOLDER / "static" / "vendor" / "lucide" / "1.93.0"
+ICONS_TEMPLATE = FRONTEND_FOLDER / "templates" / "components" / "icons.html"
+# flèches, symboles, dingbats, formes géométriques et emojis : une icône passe par icon(), jamais par un caractère
+GLYPH_ICON_PATTERN = re.compile(
+    "[\u2190-\u21ff\u2600-\u27bf\u25a0-\u25ff\u2b00-\u2bff\U0001f300-\U0001faff]"
+)
+
+
+def defined_icon_names() -> set[str]:
+    return set(re.findall(r'name == "([a-z-]+)"', ICONS_TEMPLATE.read_text()))
+
+
+def test_lucide_is_identified_by_version_and_license_without_script_font_or_cdn():
+    template = ICONS_TEMPLATE.read_text()
+    license_text = (LUCIDE_FOLDER / "LICENSE.txt").read_text()
+
+    assert "Lucide 1.93.0" in template and "lucide-static" in template
+    assert license_text.startswith("ISC License") and "Lucide Icons and Contributors" in license_text
+    # tracés copiés dans le gabarit : aucun fichier chargé, donc ni script, ni police, ni feuille de style
+    assert [path.name for path in LUCIDE_FOLDER.iterdir()] == ["LICENSE.txt"]
+    assert [path.name for path in LUCIDE_FOLDER.parent.iterdir()] == ["1.93.0"]
+    assert "style=" not in template and "<script" not in template and "<link" not in template
+
+
+def test_icon_macro_renders_a_decorative_svg_whose_size_can_be_set(app):
+    icons = app.jinja_env.get_template("components/icons.html").module
+
+    default_icon = str(icons.icon("arrow-right"))
+    small_icon = str(icons.icon("star", 14))
+
+    for svg in (default_icon, small_icon):
+        assert svg.startswith("<svg") and svg.endswith("</svg>")
+        assert 'aria-hidden="true"' in svg and 'focusable="false"' in svg
+        assert 'stroke="currentColor"' in svg and "style=" not in svg
+    assert 'class="icon icon-arrow-right"' in default_icon and 'width="20"' in default_icon
+    assert 'width="14"' in small_icon and 'height="14"' in small_icon
+
+
+def test_every_icon_name_used_by_templates_and_routes_is_drawn_by_the_macro():
+    drawn = defined_icon_names()
+    used = set()
+    for template in (FRONTEND_FOLDER / "templates").rglob("*.html"):
+        used |= set(re.findall(r'icon\("([a-z-]+)"', template.read_text()))
+    backend_folder = FRONTEND_FOLDER.parent / "backend"
+    for module in (backend_folder / "routes" / "student.py", backend_folder / "demo_data.py"):
+        source = module.read_text()
+        used |= set(re.findall(r'"icone": "([a-z-]+)"', source))
+        used |= set(re.findall(r'icon = "([a-z-]+)"', source))
+
+    assert {"arrow-right", "arrow-left", "download", "star", "code", "circle-check", "play", "checklist"} <= used
+    assert used <= drawn, sorted(used - drawn)
+
+
+def test_no_text_glyph_or_emoji_stands_in_for_an_icon_in_pages_scripts_and_styles():
+    sources = [
+        *(FRONTEND_FOLDER / "templates").rglob("*.html"),
+        *(FRONTEND_FOLDER / "static" / "js").glob("*.js"),
+        *(FRONTEND_FOLDER / "static" / "css").glob("*.css"),
+        FRONTEND_FOLDER.parent / "backend" / "routes" / "student.py",
+        FRONTEND_FOLDER.parent / "backend" / "demo_data.py",
+    ]
+
+    offenders = {
+        source.name: sorted(set(GLYPH_ICON_PATTERN.findall(source.read_text())))
+        for source in sources
+        if GLYPH_ICON_PATTERN.search(source.read_text())
+    }
+
+    assert offenders == {}
+
+
+@pytest.mark.parametrize(("level", "url"), SPACE_PAGES)
+def test_rendered_space_pages_draw_svg_icons_and_no_glyph_character(app, log_in, level, url):
+    page = get_page(app, log_in, level, url)
+
+    assert 'class="icon icon-' in page
+    assert GLYPH_ICON_PATTERN.findall(page) == []
+
+
+def test_login_page_draws_the_submit_arrow_as_an_svg_icon(app):
+    page = app.test_client().get("/login").get_data(as_text=True)
+
+    assert 'class="icon icon-arrow-right"' in page
+    assert GLYPH_ICON_PATTERN.findall(page) == []
+
+
 STUDENT_TEMPLATES = [
     "tableau_de_bord.html",
     "mes_cours.html",

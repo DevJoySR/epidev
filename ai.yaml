@@ -19,7 +19,7 @@ stack:
   backend_framework: flask
   templating: jinja2
   rendering: ssr  # pages HTML rendues côté serveur par Jinja2
-  frontend: vanilla-js-css  # JavaScript et CSS maison, sans compilation ; seule librairie : le CSS précompilé de Basecoat UI 1.4.6, validé par l'équipe et copié sans modification dans static/vendor/ (aucun script Basecoat, aucun CDN) ; couleurs en variables CSS (theme.css, mode sombre) ; socle static/css/ui.css (menu adaptatif, contrastes AA), extensions static/css/components.css, coque static/css/shell.css ; macros Jinja templates/components/ui.html ; un gabarit et une feuille par espace (layouts/student|teacher|admin|auth.html, student.css, teacher.css, admin.css, auth.css, public.css) et icônes SVG en ligne (templates/components/icons.html)
+  frontend: vanilla-js-css  # JavaScript et CSS maison, sans compilation ; seules librairies : le CSS précompilé de Basecoat UI 1.4.6, validé par l'équipe et copié sans modification dans static/vendor/ (aucun script Basecoat, aucun CDN), et les tracés des icônes Lucide 1.93.0 (licence ISC dans static/vendor/lucide/1.93.0/), copiés dans la macro icon() de templates/components/icons.html (aucun script, police ni CDN) ; couleurs en variables CSS (theme.css, mode sombre) ; socle static/css/ui.css (menu adaptatif, contrastes AA), extensions static/css/components.css, coque static/css/shell.css ; macros Jinja templates/components/ui.html ; un gabarit et une feuille par espace (layouts/student|teacher|admin|auth.html, student.css, teacher.css, admin.css, auth.css, public.css) et icônes SVG en ligne (templates/components/icons.html)
   database: sqlite  # module sqlite3, aucune dépendance ; connexion via common/database.py (get_connection), tables créées par create_schema
   testing: pytest  # .pytest_cache désactivé (pytest.ini) ; PYTHONDONTWRITEBYTECODE=1 conseillé pour éviter les __pycache__
   logging: python-stdlib-logging  # common/logger.py
@@ -52,7 +52,7 @@ paths:
   uploads_dir: uploads  # racine du dépôt ; médias des cours (courses/<id>/<nom aléatoire>.png|.mp4), créé au premier import, ignoré par git ; la variable UPLOADS_PATH le remplace (app.config["UPLOAD_FOLDER"] ; Docker : data/uploads) ; jamais servi directement
   schema_file: queries/schema/create_tables.sql  # 19 tables ; référence du modèle de données
   tests: tests  # sous-dossiers common/, backend/, queries/ (comme le code testé), test_wsgi.py, test_docker.py et test_ci.py à la racine ; pas de __init__.py
-  ci_workflow: .github/workflows/ci.yml  # préparé pour GitHub Actions (plateforme non confirmée) ; chaque job appelle scripts/security-checks.sh (tests, dependencies, secrets, sast, docker) ; outils pip-audit, bandit et trivy à valider par l'équipe (doc technique §9)
+  ci_workflow: .github/workflows/ci.yml  # GitHub Actions (dépôt DevJoySR/epidev, public, branche main) ; chaque job appelle scripts/security-checks.sh (tests, dependencies, secrets, sast, docker) ; outils pip-audit, bandit et trivy à valider par l'équipe (doc technique §9)
   docs: docs
   flow_diagram: epidev-flow.drawio  # racine du dépôt ; 4 pages draw.io (architecture, requête HTTP, démarrage et commandes, parcours par rôle), mises à jour à la main
 

@@ -35,7 +35,7 @@ def lesson_reading() -> Story:
     page.add("click", "user", "Ouvre la leçon « En cours » (prochaine étape)", 4, 0)
     page.add("lesson_ok", "decision", "Leçon ouverte ? (tous les blocs précédents faits)", 5, 1)
     page.add("lesson_ko", "fail", "404 : leçon verrouillée ou d'un autre groupe", 5, 2)
-    page.add("lesson_page", "ui", "Leçon affichée : HTML assaini, médias contrôlés, sommaire du cours", 6, 1)
+    page.add("lesson_page", "ui", "Leçon affichée : HTML assaini, médias contrôlés, sommaire du cours (prochaine étape signalée)", 6, 1)
     page.add("finish", "user", "Lit puis clique « Terminer la leçon »", 7, 0)
     page.add("csrf", "decision", "Jeton CSRF valide ?", 8, 1)
     page.add("csrf_ko", "fail", "400 : leçon réaffichée avec le motif, rien n'est écrit", 8, 2)
