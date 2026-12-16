@@ -1,6 +1,7 @@
 {# Page « Leçons & QCM » de l'administrateur : renvois vers l'aperçu des cours et l'import d'un QCM. #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Leçons & QCM - EpiDev{% endblock %}
 
@@ -28,7 +29,7 @@
         <footer>
             <a href="{{ url_for('admin_courses') }}" class="btn">
                 Ouvrir Cours &amp; groupes
-                <span aria-hidden="true">→</span>
+                {{ icon("arrow-right") }}
             </a>
         </footer>
 
@@ -48,7 +49,7 @@
         <footer>
             <a href="{{ url_for('admin_import_quiz') }}" class="btn">
                 Importer un QCM
-                <span aria-hidden="true">→</span>
+                {{ icon("arrow-right") }}
             </a>
         </footer>
 

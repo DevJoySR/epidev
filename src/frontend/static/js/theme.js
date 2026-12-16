@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", function () {
     "use strict";
 
     const themeToggle = document.getElementById("theme-toggle");
-    const themeIcon = document.getElementById("theme-icon");
     const themeLabel = document.getElementById("theme-label");
 
     // Basecoat lit la classe "dark" de <html> ; les feuilles héritées lisent encore body.dashboard-dark
@@ -23,10 +22,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (themeLabel) {
             themeLabel.textContent = isDark ? "Mode clair" : "Mode sombre";
-        }
-
-        if (themeIcon) {
-            themeIcon.textContent = isDark ? "☀" : "◐";
         }
     }
 

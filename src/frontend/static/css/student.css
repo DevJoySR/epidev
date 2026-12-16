@@ -1217,9 +1217,13 @@ a.course-step-title:hover {
 }
 
 .certificate-star {
+    display: inline-flex;
     color: var(--warning);
-    font-size: 1.25rem;
     line-height: 1;
+}
+
+.certificate-star .icon {
+    fill: currentColor;
 }
 
 .certificate-certified {

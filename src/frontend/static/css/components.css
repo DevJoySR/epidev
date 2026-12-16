@@ -134,11 +134,20 @@
     color: color-mix(in srgb, var(--primary) 80%, var(--foreground));
 }
 
-/* Lien isolé (hors phrase), comme « ← Retour aux tickets » : cible de 44 px de haut */
+/* Lien isolé (hors phrase), comme « Retour aux tickets » : cible de 44 px de haut */
 .link-action {
     display: inline-flex;
     align-items: center;
+    gap: 0.375rem;
     min-height: 2.75rem;
+}
+
+/* Icône Lucide dans un lien : à la taille du texte (Basecoat ne dimensionne que celles des boutons et des badges) */
+.link .icon,
+.link-action .icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
 }
 
 /* « Afficher / Masquer le mot de passe » : 44 px de haut et de large au moins ; le champ grandit avec lui

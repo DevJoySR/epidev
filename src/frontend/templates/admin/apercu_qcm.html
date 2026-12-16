@@ -1,6 +1,7 @@
 {# Aperçu administrateur d'un QCM importé : questions dans l'ordre, choix et bonnes réponses (jamais montré aux élèves). #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Aperçu du QCM - EpiDev{% endblock %}
 
@@ -51,7 +52,7 @@
                 {% for option in question.options %}
                 <li>
                     {{ option.text }}
-                    {% if option.is_correct %}{{ badge("✓ Bonne réponse", "success") }}{% endif %}
+                    {% if option.is_correct %}<span class="badge" data-variant="success">{{ icon("check") }} Bonne réponse</span>{% endif %}
                 </li>
                 {% endfor %}
             </ol>

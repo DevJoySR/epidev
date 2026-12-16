@@ -176,7 +176,7 @@ def _get_student_dashboard_data(user_id: int) -> dict:
                 "titre": row["course_title"],
                 "categorie": row["category"] or "",
                 "description": row["description"] or "",
-                "icone": "▣",
+                "icone": "code",
                 "couleur": COURSE_TILE_COLORS[
                     row["course_id"] % len(COURSE_TILE_COLORS)
                 ],
@@ -202,19 +202,19 @@ def _get_student_dashboard_data(user_id: int) -> dict:
 
     for row in activity_rows:
         if row["activity_type"] == "lesson":
-            icon = "✓"
+            icon = "circle-check"
             text = (
                 f"Leçon terminée : {row['activity_title']} "
                 f"— {row['course_title']}"
             )
         elif row["activity_type"] == "quiz_started":
-            icon = "●"
+            icon = "play"
             text = (
                 f"QCM commencé : {row['activity_title']} "
                 f"— {row['course_title']}"
             )
         else:
-            icon = "✓"
+            icon = "checklist"
             result = "Réussi" if row["passed"] else "À retenter"
             text = (
                 f"QCM terminé : {row['activity_title']} "

@@ -1,6 +1,7 @@
 {# Import d'un QCM (fichier JSON) : formulaire, format attendu et bilan avec l'emplacement de chaque erreur. #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Importer un QCM - EpiDev{% endblock %}
 
@@ -109,8 +110,8 @@
             </p>
 
             <div class="form-actions field-wide">
-                <a class="btn" data-variant="outline" href="{{ url_for('admin_learning_content') }}">← Retour aux leçons et QCM</a>
-                <button type="submit" class="btn">Vérifier et importer <span aria-hidden="true">→</span></button>
+                <a class="btn" data-variant="outline" href="{{ url_for('admin_learning_content') }}">{{ icon("arrow-left") }} Retour aux leçons et QCM</a>
+                <button type="submit" class="btn">Vérifier et importer {{ icon("arrow-right") }}</button>
             </div>
         </form>
         {% else %}

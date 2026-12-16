@@ -1,6 +1,7 @@
 {# Gabarit commun des pages d'information : titre, introduction et sections. #}
 
 {% extends "base.html" %}
+{% from "components/icons.html" import icon %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
@@ -23,7 +24,7 @@
                 data-size="sm"
                 data-history-back
             >
-                <span aria-hidden="true">←</span>
+                {{ icon("arrow-left") }}
                 Retour à la page précédente
             </a>
 

@@ -1,6 +1,7 @@
 {% extends "layouts/student.html" %}
 {# Assistance de l'élève : liste de ses tickets et formulaire de création d'un ticket. #}
 {% from "components/ui.html" import page_header, alert, empty_state, badge %}
+{% from "components/icons.html" import icon %}
 {% from "components/ticket_labels.html" import ticket_status_badge %}
 
 {% block title %}Mes tickets - EpiDev{% endblock %}
@@ -25,7 +26,7 @@
     <!-- MESSAGES -->
 
     {% if success %}
-    {% call alert("success") %}✓ Votre demande d'assistance a bien été envoyée.{% endcall %}
+    {% call alert("success") %}Votre demande d'assistance a bien été envoyée.{% endcall %}
     {% endif %}
 
     {% if error %}
@@ -126,7 +127,7 @@
 
             <div class="form-actions form-actions-end">
                 <button type="button" class="btn" data-variant="outline" id="close-ticket-button">Annuler</button>
-                <button type="submit" class="btn">Soumettre <span aria-hidden="true">→</span></button>
+                <button type="submit" class="btn">Soumettre {{ icon("arrow-right") }}</button>
             </div>
 
         </form>

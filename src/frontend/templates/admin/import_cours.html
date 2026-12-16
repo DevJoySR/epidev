@@ -1,6 +1,7 @@
 {# Import d'un cours : formulaire (titre, groupes, fichier HTML, médias) et bilan de chaque fichier, pour l'administrateur (tous les groupes) ou le professeur (ses groupes). #}
 {% extends "layouts/teacher.html" if space == "teacher" else "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Importer un cours - EpiDev{% endblock %}
 
@@ -10,9 +11,9 @@
     {% if space != "teacher" %}{{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}{% endif %}
     {{ badge("PROFESSEUR" if space == "teacher" else "ADMIN") }}
     {% if space == "teacher" %}
-    <a class="btn" data-variant="outline" href="{{ url_for('teacher_courses') }}">← Retour aux cours suivis</a>
+    <a class="btn" data-variant="outline" href="{{ url_for('teacher_courses') }}">{{ icon("arrow-left") }} Retour aux cours suivis</a>
     {% else %}
-    <a class="btn" data-variant="outline" href="{{ url_for('admin_courses') }}">← Retour à Cours &amp; groupes</a>
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_courses') }}">{{ icon("arrow-left") }} Retour à Cours &amp; groupes</a>
     {% endif %}
 {% endcall %}
 

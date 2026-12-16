@@ -2,6 +2,7 @@
 {# Catalogue des cours de l'élève : recherche, filtre par avancement, progression et parcours de chaque cours. #}
 {% from "components/ui.html" import page_header, empty_state, search_field, filter_group, progress %}
 {% from "components/quiz_status.html" import quiz_status %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Mes cours - EpiDev{% endblock %}
 
@@ -41,7 +42,7 @@
             <div class="card-body">
 
                 <div class="course-card-head">
-                    <span class="tile tile-{{ course.couleur }}" aria-hidden="true">&lt;/&gt;</span>
+                    <span class="tile tile-{{ course.couleur }}" aria-hidden="true">{{ icon("code") }}</span>
                     <span class="badge" data-variant="outline">{{ course.categorie }}</span>
                 </div>
 
@@ -129,7 +130,7 @@
                     {% else %}
                         Reprendre la leçon
                     {% endif %}
-                    <span aria-hidden="true">→</span>
+                    {{ icon("arrow-right") }}
                 </a>
             </footer>
             {% endif %}

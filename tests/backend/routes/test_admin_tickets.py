@@ -362,7 +362,8 @@ def test_the_detail_keeps_the_list_state_in_its_forms_and_its_way_back(ticket_bo
     assert {parse_qs(urlsplit(url.replace("&amp;", "&")).query)["q"][0] for url in actions if "/admin/tickets/" in url} == {"Lucas"}
     back = re.search(r'<a class="link link-action" href="([^"]*)">(.*?)</a>', html, re.DOTALL)
     assert parse_qs(urlsplit(back.group(1).replace("&amp;", "&")).query) == {"status": ["all"], "q": ["Lucas"]}
-    assert "← Retour à tous les tickets · recherche « Lucas »" in text_of(back.group(2))
+    assert "Retour à tous les tickets · recherche « Lucas »" in text_of(back.group(2))
+    assert 'class="icon icon-arrow-left"' in back.group(2)
     default = client.get(f"{LIST_URL}/{ticket_id}").get_data(as_text=True)
     assert "Retour aux tickets actifs" in default
     # sans état, les adresses restent celles d'avant la recherche

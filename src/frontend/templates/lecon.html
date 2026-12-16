@@ -2,6 +2,7 @@
 {# Lecture d'une leçon par l'élève (SCRUM-15) : fil d'Ariane, contenu HTML assaini (render_lesson_html), sommaire du cours, bouton « Terminer la leçon ». #}
 {% from "components/course_step.html" import journey_list, step_url, step_status, step_type_label %}
 {% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}{{ page.lesson["title"] }} - EpiDev{% endblock %}
 
@@ -59,7 +60,7 @@
                 {% endcall %}
                 {% else %}
                 <p class="lesson-done">
-                    <span aria-hidden="true">✓</span> Leçon terminée
+                    {{ icon("circle-check", 18) }} Leçon terminée
                 </p>
                 {% endif %}
                 {% else %}
@@ -74,7 +75,7 @@
                         Vous avez lu cette leçon ? Marquez-la comme terminée{% if following and page.step.position is not none %} pour ouvrir l'étape suivante{% endif %}.
                     </p>
                     <button type="submit" class="btn">
-                        Terminer la leçon <span aria-hidden="true">✓</span>
+                        Terminer la leçon {{ icon("check") }}
                     </button>
                 </form>
                 {% endif %}
@@ -82,7 +83,7 @@
                 <nav class="lesson-navigation" aria-label="Étapes voisines">
                     {% if page.previous_step %}
                     <a class="btn" data-variant="outline" href="{{ step_url(page.previous_step) }}">
-                        <span aria-hidden="true">←</span> Précédent : {{ page.previous_step.title }}
+                        {{ icon("arrow-left") }} Précédent : {{ page.previous_step.title }}
                     </a>
                     {% endif %}
                     {# Après la validation, le focus va à la prochaine action (lecon.js) : l'étape suivante, ou le programme du cours en fin de parcours #}
@@ -93,7 +94,7 @@
                         {%- if success_message %} data-focus-after-completion aria-describedby="lesson-completed-message"{% endif %}
                     >
                         {% if following.step_type == "quiz" %}Passer le QCM{% else %}Leçon suivante{% endif %} : {{ following.title }}
-                        <span aria-hidden="true">→</span>
+                        {{ icon("arrow-right") }}
                     </a>
                     {% else %}
                     {% if following %}

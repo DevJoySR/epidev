@@ -1,6 +1,7 @@
 {# Vue d'ensemble de l'administrateur : indicateurs, résultats des QCM, progression des leçons, derniers apprenants, résultats et tickets. #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar, metric_card, progress %}
+{% from "components/icons.html" import icon %}
 {% from "components/ticket_labels.html" import ticket_status_badge %}
 
 {% block title %}Administration - EpiDev{% endblock %}
@@ -222,7 +223,7 @@
                     {% endif %}
                 </div>
                 <footer>
-                    <a class="link link-action" href="{{ url_for('admin_tickets') }}">Voir les tickets →</a>
+                    <a class="link link-action" href="{{ url_for('admin_tickets') }}">Voir les tickets {{ icon("arrow-right") }}</a>
                 </footer>
             </section>
 

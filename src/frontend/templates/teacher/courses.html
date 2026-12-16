@@ -1,6 +1,7 @@
 {# Cours attribués aux groupes du professeur : indicateurs, recherche, filtre par groupe et progression moyenne de chaque cours. #}
 {% extends "layouts/teacher.html" %}
 {% from "components/ui.html" import page_header, badge, search_field, progress, empty_state %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Cours suivis - EpiDev{% endblock %}
 
@@ -8,7 +9,7 @@
 
 {% call page_header("Cours suivis", "Retrouvez les cours attribués à vos groupes et suivez la progression de vos élèves.") %}
     {{ badge("PROFESSEUR") }}
-    <a class="btn" href="{{ url_for('teacher_import_course') }}">Importer un cours <span aria-hidden="true">→</span></a>
+    <a class="btn" href="{{ url_for('teacher_import_course') }}">Importer un cours {{ icon("arrow-right") }}</a>
 {% endcall %}
 
 <div class="stack">
@@ -86,7 +87,7 @@
                 <div class="card-body">
 
                     <div class="course-card-head">
-                        <span class="tile tile-blue" aria-hidden="true">&lt;/&gt;</span>
+                        <span class="tile tile-blue" aria-hidden="true">{{ icon("code") }}</span>
                         {{ badge(item.groupe, "outline") }}
                     </div>
 
@@ -108,7 +109,7 @@
 
                 <footer>
                     <a class="btn" data-variant="outline" href="{{ url_for('teacher_students') }}">
-                        Voir les élèves <span aria-hidden="true">→</span>
+                        Voir les élèves {{ icon("arrow-right") }}
                     </a>
                 </footer>
 
