@@ -24,7 +24,7 @@
             {{ search_field("course-search", "Rechercher un cours ou une technologie…", "Rechercher une formation") }}
         </div>
 
-        {{ filter_group("course-filter", "Filtrer les cours", [("all", "Tous les cours"), ("progress", "En cours"), ("completed", "Terminés")], "all") }}
+        {{ filter_group("course-filter", "Filtrer les cours", [("all", "Tous"), ("not_started", "Non commencés"), ("in_progress", "En cours"), ("completed", "Terminés")], "all") }}
 
     </div>
 
@@ -35,7 +35,7 @@
         <article
             class="card course-card"
             data-title="{{ (course.titre ~ ' ' ~ course.categorie ~ ' ' ~ course.description)|lower }}"
-            data-status="{{ course.statut }}"
+            data-status="{{ course.etat }}"
         >
 
             <div class="card-body">
@@ -142,7 +142,7 @@
 
     <div id="courses-empty" {% if cours %}hidden{% endif %}>
         {% if cours %}
-            {{ empty_state("Aucun cours ne correspond à votre recherche.") }}
+            {{ empty_state("Aucun cours ne correspond à votre recherche ou à ce filtre.") }}
         {% else %}
             {{ empty_state("Aucun cours ne vous est actuellement attribué.") }}
         {% endif %}
