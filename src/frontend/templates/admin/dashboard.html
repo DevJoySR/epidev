@@ -162,7 +162,7 @@
                             <tr>
                                 <td class="cell-strong">{{ learner["first_name"] }} {{ learner["last_name"] }}</td>
                                 <td>{{ learner["email"] }}</td>
-                                <td>{{ learner["created_at"] }}</td>
+                                <td>{{ learner["created_at"] | paris_date }}</td>
                             </tr>
                             {% else %}
                             <tr>

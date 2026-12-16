@@ -1041,6 +1041,34 @@ def test_notifications_page_lists_only_the_notifications_of_the_student(
     assert notifications[0]["lue"] is False
 
 
+def test_notification_date_is_shown_in_paris_time_like_the_admin_pages(
+    app, log_in, database_file
+):
+    client = app.test_client()
+    student_id = log_in(client, level=UserLevel.STUDENT)
+    notification_id = write_returning_id(
+        database_file,
+        "notifications/insert_notification",
+        {
+            "user_id": student_id,
+            "type": "ticket_reply",
+            "title": "Nouvelle réponse",
+            "message": "Votre ticket a reçu une réponse.",
+        },
+    )
+    with closing(get_connection(database_file)) as connection:
+        with connection:
+            connection.execute(
+                "UPDATE notifications SET created_at = ? WHERE id = ?",
+                ("2026-12-10 09:05:00", notification_id),
+            )
+
+    page = client.get("/notifications").get_data(as_text=True)
+
+    assert '<span class="notification-date">10/12/2026 à 10:05</span>' in page
+    assert "2026-12-10" not in page
+
+
 def test_notification_badge_and_mark_as_read_follow_database_state(
     app, log_in, database_file
 ):

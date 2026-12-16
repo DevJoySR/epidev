@@ -259,6 +259,23 @@ def test_every_icon_name_used_by_templates_and_routes_is_drawn_by_the_macro():
     assert used <= drawn, sorted(used - drawn)
 
 
+DATE_FIELD = re.compile(
+    r"\{\{\s*([\w.\[\]\"']*(?:_at|date)[\"'\]]*)\s*(\|[^}]*)?\}\}"
+)
+
+
+def test_every_date_read_from_the_database_goes_through_a_paris_filter():
+    # une date brute s'afficherait en UTC (« 2026-12-16 13:25:20 ») alors que
+    # les pages de l'administrateur affichent l'heure de Paris
+    raw_dates = []
+    for template in (FRONTEND_FOLDER / "templates").rglob("*.html"):
+        for field, filters in DATE_FIELD.findall(template.read_text()):
+            if "paris_date" not in filters:
+                raw_dates.append(f"{template.name}: {field}")
+
+    assert raw_dates == []
+
+
 def test_no_text_glyph_or_emoji_stands_in_for_an_icon_in_pages_scripts_and_styles():
     sources = [
         *(FRONTEND_FOLDER / "templates").rglob("*.html"),
