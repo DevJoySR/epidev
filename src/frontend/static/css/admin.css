@@ -302,6 +302,13 @@ progress.outcome-chart::-moz-progress-bar {
     text-align: center;
 }
 
+/* Filtre actif : le bouton est plein (--primary). La pastille du compteur inverse les deux jetons plutôt que de
+   s'éclaircir de 18 %, ce qui laissait 3,8:1 en clair ; elle fait 5,2:1 en clair et 6,4:1 en sombre. */
+.ticket-filters .btn[aria-current] .ticket-count {
+    background: var(--primary-foreground);
+    color: var(--primary);
+}
+
 .ticket-summary {
     margin: 0.75rem 0 0;
     padding-inline: 1.5rem;

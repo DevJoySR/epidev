@@ -485,7 +485,7 @@
     padding: 0.0625rem 0.5rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--primary) 14%, var(--card));
-    color: var(--primary);
+    color: color-mix(in srgb, var(--primary) 80%, var(--foreground));
     font-size: 0.6875rem;
     font-weight: 700;
 }
