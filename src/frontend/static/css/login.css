@@ -1,0 +1,325 @@
+/* Ordre des couches de Basecoat, déclaré ici en premier : le CSS d'EpiDev n'est dans aucune couche
+   et l'emporte donc toujours sur Basecoat. « properties » vient en premier, comme dans le fichier de Basecoat :
+   placée plus haut, cette couche écraserait les variables --tw-* des composants. */
+@layer properties, theme, base, components, utilities;
+
+/* Socle chargé par toutes les pages : variables, réinitialisation, pied de page.
+   Les pages d'accès, d'information et d'erreur ont leurs feuilles (auth.css, public.css). */
+
+/* ==================================================
+   VARIABLES
+   ================================================== */
+
+:root {
+    --blue: #087ff5;
+    --blue-dark: #075dcc;
+    --gold: #ceab5d;
+    --light-blue: #7ca7b9;
+    --brown: #92542a;
+    --slate-blue: #8b97af;
+
+    --text: #172b4d;
+    --text-light: #718198;
+    --background: #f3f6fb;
+    --white: #ffffff;
+    --border: #e2eaf3;
+
+    --danger: #b91c1c;
+    --danger-background: #fef2f2;
+    --danger-border: #fecaca;
+
+    --shadow:
+        0 20px 55px rgba(31, 61, 100, 0.07),
+        0 3px 12px rgba(31, 61, 100, 0.025);
+}
+
+/* ==================================================
+   RÉINITIALISATION
+   ================================================== */
+
+/* Dans la couche « base » : sans cela, ce « * » non placé dans une couche remettrait à zéro la marge
+   interne des composants de Basecoat, qui sont dans une couche plus haute */
+@layer base {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* Idem : un « a » hors couche donnerait aux boutons-liens de Basecoat la couleur du texte voisin */
+    a {
+        color: inherit;
+    }
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+
+    font-family: "Lucida Bright", Georgia, serif;
+
+    color: var(--text);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+/* ==================================================
+   FORMULAIRE (espace professeur, pas encore migré)
+   ================================================== */
+
+.form-group {
+    margin-bottom: 28px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 12px;
+
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-group input {
+    display: block;
+
+    width: 100%;
+    height: 62px;
+    padding: 0 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+
+    background: #f3f6fb;
+    color: var(--text);
+    font-size: 16px;
+
+    transition:
+        border-color 0.2s,
+        background-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+    color: #8292aa;
+    opacity: 1;
+}
+
+.form-group input:hover {
+    border-color: #dce6f2;
+}
+
+.form-group input:focus {
+    border-color: var(--blue);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(8, 127, 245, 0.1);
+}
+
+/* ==================================================
+   MESSAGES (espace administrateur, pas encore migré)
+   ================================================== */
+
+.error-message {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--danger-border);
+    border-radius: 9px;
+
+    background: var(--danger-background);
+    color: var(--danger);
+
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.success-message {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+
+    border: 1px solid #a7d7b5;
+    border-radius: 8px;
+
+    background-color: #eaf7ee;
+    color: #246b3b;
+
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ==================================================
+   PIED DE PAGE
+   ================================================== */
+
+.site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 20px 25px;
+    width: 100%;
+    padding: 22px 35px;
+
+    background: var(--white);
+    border-top: 1px solid var(--border);
+
+    color: #718198;
+    font-size: 14px;
+}
+
+.copyright {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px 25px;
+}
+
+.footer-links a {
+    color: var(--text-light);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--blue);
+}
+
+.app-version {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.site-footer a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.site-footer a:hover {
+    color: var(--blue);
+}
+
+/* ==================================================
+   ACCESSIBILITÉ CLAVIER
+   ================================================== */
+
+a:focus-visible {
+    outline: 3px solid rgba(8, 127, 245, 0.5);
+    outline-offset: 4px;
+}
+
+.site-footer {
+    width: 100%;
+    min-height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding: 20px 40px;
+
+    background-color: #ffffff;
+
+    border-top: 1px solid #e5e7eb;
+
+    box-sizing: border-box;
+}
+
+/* Copyright */
+
+.site-footer .copyright {
+    margin: 0;
+    font-size: 14px;
+    color: #172b4d;
+}
+
+.site-footer .copyright a {
+    color: #172b4d;
+    text-decoration: none;
+}
+
+/* Liens du footer */
+
+.site-footer .footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.site-footer .footer-links a {
+    display: inline-block;
+
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    transition: color 0.3s ease;
+}
+
+.site-footer .footer-links a:hover {
+    color: #087ff5;
+}
+
+/* Version */
+
+.site-footer .app-version {
+    margin: 0;
+    font-size: 14px;
+}
+
+.site-footer .app-version a {
+    color: #718198;
+    text-decoration: none;
+}
+
+/* ==================================================
+   PIED DE PAGE : MOBILE
+   ================================================== */
+
+@media (max-width: 768px) {
+
+    .site-footer {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .site-footer .footer-links {
+        gap: 15px;
+    }
+
+}

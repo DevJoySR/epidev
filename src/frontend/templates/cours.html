@@ -1,0 +1,86 @@
+{% extends "layouts/student.html" %}
+{# Parcours d'un cours pour l'élève (SCRUM-15) : description, avancement, étapes dans l'ordre avec leur statut, bouton de reprise. #}
+{% from "components/course_step.html" import journey_list, step_url, step_type_label %}
+{% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+
+{% block title %}{{ journey.course["title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set course_progress = journey.progress %}
+
+{{ breadcrumbs([("Mes cours", url_for('mes_cours')), (journey.course["title"], none)]) }}
+{{ page_header(journey.course["title"], journey.course["category"]) }}
+
+<div class="stack">
+
+    <section class="card" aria-labelledby="course-progress-title">
+
+        <header>
+            <h2 id="course-progress-title">Avancement</h2>
+            {% if journey.course["description"] %}
+            <p>{{ journey.course["description"] }}</p>
+            {% endif %}
+        </header>
+
+        <div class="card-body stack-sm">
+
+            <div class="course-progress-summary">
+                <p><strong>{{ course_progress["progress_percent"] }} %</strong> du parcours terminé</p>
+                {{ progress(course_progress["progress_percent"], "Progression du cours " ~ journey.course["title"]) }}
+            </div>
+
+            <dl class="facts">
+                <div>
+                    <dt>Leçons terminées</dt>
+                    <dd>{{ course_progress["completed_lesson_count"] }} / {{ course_progress["lesson_count"] }}</dd>
+                </div>
+                <div>
+                    <dt>Leçons restantes</dt>
+                    <dd>{{ course_progress["lesson_count"] - course_progress["completed_lesson_count"] }}</dd>
+                </div>
+                <div>
+                    <dt>QCM réussis</dt>
+                    <dd>{{ course_progress["passed_quiz_count"] }} / {{ course_progress["quiz_count"] }}</dd>
+                </div>
+            </dl>
+
+            {% if course_progress["is_completed"] %}
+            {% call alert("success") %}Cours terminé : toutes les étapes du parcours sont validées.{% endcall %}
+            {% elif not journey.steps %}
+            <p class="text-muted">Ce cours ne contient encore aucune leçon.</p>
+            {% endif %}
+
+        </div>
+
+        {% if journey.next_step %}
+        <footer>
+            <a class="btn" href="{{ step_url(journey.next_step) }}">
+                {% if course_progress["done_step_count"] == 0 %}Commencer le cours{% elif journey.next_step.step_type == "quiz" %}Passer le QCM{% else %}Reprendre la leçon{% endif %}
+                <span aria-hidden="true">→</span>
+            </a>
+            <p class="text-muted">
+                Prochaine étape : {{ step_type_label(journey.next_step) }} « {{ journey.next_step.title }} »
+            </p>
+        </footer>
+        {% endif %}
+
+    </section>
+
+    {% if journey.steps %}
+    <section class="card" aria-labelledby="course-program-title">
+        <header>
+            <h2 id="course-program-title">Programme</h2>
+            <p>
+                Chaque étape s'ouvre quand toutes les étapes précédentes sont validées : leçon terminée ou QCM réussi.
+            </p>
+        </header>
+        <div class="card-body">
+            {{ journey_list(journey.steps, next_step=journey.next_step) }}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "layouts/student.html" %}
+{# Une question de la tentative en cours : choix sans les bonnes réponses, navigation (Précédent / Question suivante, barre collée en bas d'écran sur mobile), « Terminer le QCM » qui ouvre le récapitulatif sans rien soumettre, sans chronomètre. #}
+{% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+
+{% block title %}Question {{ page.question["position"] }} - {{ page.quiz["title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set position = page.question["position"] %}
+{% set is_multiple = page.question["is_multiple"] %}
+{% set is_last = position >= page.question_count %}
+
+{{ breadcrumbs([
+    ("Mes cours", url_for('mes_cours')),
+    (page.course_title, url_for('cours', course_id=page.quiz['course_id'])),
+    (page.quiz["title"], url_for('qcm', quiz_id=page.quiz['id']))
+]) }}
+{{ page_header(page.quiz["title"], "Seuil de réussite : " ~ page.quiz["pass_threshold"] ~ " % · sans limite de temps") }}
+
+<div class="stack">
+
+    <div class="quiz-progress">
+        <p>
+            <strong>Question {{ position }} / {{ page.question_count }}</strong>
+            <span class="text-muted">· {{ page.answered_count }} question(s) répondue(s)</span>
+        </p>
+        <progress
+            class="progress"
+            max="{{ page.question_count }}"
+            value="{{ position }}"
+            aria-label="Question {{ position }} sur {{ page.question_count }}"
+        >{{ position }} / {{ page.question_count }}</progress>
+    </div>
+
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+    <form
+        method="post"
+        action="{{ url_for('submit_qcm_answer', quiz_id=page.quiz['id'], position=position) }}"
+        class="card quiz-card"
+    >
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input type="hidden" name="attempt_id" value="{{ page.attempt_id }}">
+        {# Entrée dans un choix valide le formulaire avec son premier bouton : celui-ci, invisible et hors tabulation, est « Question suivante » (le récapitulatif sur la dernière question), jamais « Précédent » #}
+        <button type="submit" name="action" value="{{ actions.finish if is_last else actions.next }}" class="visually-hidden" tabindex="-1" aria-hidden="true">Valider la réponse</button>
+
+        <div class="card-body">
+
+            <fieldset class="quiz-question" id="quiz-question" tabindex="-1">
+                <legend>{{ page.question["text"] }}</legend>
+
+                {% if page.question["code_snippet"] %}
+                <pre class="quiz-code"><code>{{ page.question["code_snippet"] }}</code></pre>
+                {% endif %}
+
+                <p class="quiz-hint">
+                    {{ "Plusieurs réponses possibles : cochez toutes les bonnes réponses." if is_multiple else "Une seule réponse possible." }}
+                </p>
+
+                <div class="quiz-options">
+                    {% for option in page.options %}
+                    <label class="quiz-option">
+                        <span class="field" data-orientation="horizontal">
+                            <input
+                                class="input"
+                                type="{{ 'checkbox' if is_multiple else 'radio' }}"
+                                name="option_id"
+                                value="{{ option['id'] }}"
+                                {% if option['id'] in page.chosen_option_ids %}checked{% endif %}
+                            >
+                            <span>{{ option["text"] }}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            {# Sur mobile, cette barre reste en bas de l'écran tant que la question est plus haute que lui : « Suivant » est toujours atteignable #}
+            <div class="quiz-navigation">
+                {% if position > 1 %}
+                <button type="submit" name="action" value="{{ actions.previous }}" class="btn" data-variant="outline">
+                    <span aria-hidden="true">←</span> Précédent
+                </button>
+                {% endif %}
+                {% if is_last %}
+                <button type="submit" name="action" value="{{ actions.finish }}" class="btn" aria-describedby="quiz-finish-hint">
+                    Terminer le QCM <span aria-hidden="true">→</span>
+                </button>
+                {% else %}
+                <button type="submit" name="action" value="{{ actions.next }}" class="btn">
+                    Question suivante <span aria-hidden="true">→</span>
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="quiz-finish">
+                <p class="quiz-hint" id="quiz-finish-hint">
+                    {% if is_last %}
+                    Dernière question. « Terminer le QCM » ouvre d'abord un récapitulatif : rien n'est soumis sans votre confirmation.
+                    {% else %}
+                    Vous avez fini ? « Terminer le QCM » ouvre d'abord un récapitulatif : rien n'est soumis sans votre confirmation.
+                    {% endif %}
+                </p>
+                {% if not is_last %}
+                <button type="submit" name="action" value="{{ actions.finish }}" class="btn" data-variant="outline" aria-describedby="quiz-finish-hint">
+                    Terminer le QCM
+                </button>
+                {% endif %}
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/qcm.js') }}"></script>
+{% endblock %}

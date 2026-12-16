@@ -1,0 +1,9 @@
+# Outils de contrôle de la CI (scripts/security-checks.sh). Ce ne sont pas des
+# dépendances de l'application : ni requirements.txt, ni l'image Docker ne les
+# contiennent. Versions épinglées, à valider par l'équipe avant la première
+# exécution en CI (docs/documentation-technique.md, §9).
+# Installer avec `pip install -r requirements-ci.txt`.
+-r requirements-dev.txt
+
+pip-audit==2.10.1  # failles connues des dépendances Python (PyPA)
+bandit==1.9.4  # analyse statique du code Python (PyCQA)

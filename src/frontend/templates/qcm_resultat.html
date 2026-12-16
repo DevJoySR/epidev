@@ -1,0 +1,118 @@
+{% extends "layouts/student.html" %}
+{# Résultat d'une tentative soumise : score et réussite mis en avant, correction détaillée (réponses données et bonnes réponses), lien vers le certificat lié (certificate_id) s'il est délivré. #}
+{% from "components/quiz_status.html" import quiz_status %}
+{% from "components/ui.html" import page_header, breadcrumbs, alert %}
+
+{% block title %}Résultat - {{ result.attempt["quiz_title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set attempt = result.attempt %}
+
+{{ breadcrumbs([
+    ("Mes cours", url_for('mes_cours')),
+    (attempt["course_title"], url_for('cours', course_id=attempt['course_id'])),
+    (attempt["quiz_title"], url_for('qcm', quiz_id=attempt['quiz_id']))
+]) }}
+{{ page_header("Résultat du QCM", attempt["quiz_title"] ~ " · cours « " ~ attempt["course_title"] ~ " »") }}
+
+<div class="stack">
+
+    <section class="card quiz-score {{ 'quiz-score-passed' if attempt['passed'] else 'quiz-score-failed' }}" aria-labelledby="quiz-score-title">
+
+        <header>
+            <h2 id="quiz-score-title">Votre score : {{ attempt["score_percent"]|int }} %</h2>
+            <p class="quiz-score-status">{{ quiz_status("passed" if attempt["passed"] else "failed") }}</p>
+        </header>
+
+        <div class="card-body">
+
+            {% if attempt["passed"] %}
+            {% call alert("success") %}
+            Bravo, vous avez réussi ce test ! Continuez sur cette belle lancée.
+            {% if certificate_id %}
+            <br>Votre certificat du cours « {{ attempt["course_title"] }} » est disponible.
+            {% endif %}
+            {% endcall %}
+            {% else %}
+            {% call alert("destructive") %}
+            Vous n'avez pas atteint le seuil de réussite ({{ attempt["pass_threshold_at_submission"] }} %).
+            {% if attempt["is_retakable"] %}
+            Relisez la correction ci-dessous : vous pouvez repasser ce QCM, la meilleure note est retenue.
+            {% else %}
+            Ce QCM n'est pas repassable : cette note est définitive.
+            {% endif %}
+            {% endcall %}
+            {% endif %}
+
+            <dl class="facts">
+                <div>
+                    <dt>Seuil de réussite</dt>
+                    <dd>{{ attempt["pass_threshold_at_submission"] }} %</dd>
+                </div>
+                <div>
+                    <dt>Questions réussies</dt>
+                    <dd>{{ result.correct_count }} / {{ result.questions|length }}</dd>
+                </div>
+            </dl>
+
+            {% if attempt["passed"] and attempt["is_final_quiz"] and not certificate_id %}
+            <p class="text-muted">Le certificat de ce cours est délivré lorsque toutes ses étapes sont terminées.</p>
+            {% endif %}
+
+        </div>
+
+        <footer>
+            {% if certificate_id %}
+            <a class="btn" href="{{ url_for('certificats', _anchor='certificat-' ~ certificate_id) }}">
+                Voir mon certificat <span aria-hidden="true">→</span>
+            </a>
+            {% endif %}
+            <a class="btn"{% if certificate_id %} data-variant="outline"{% endif %} href="{{ url_for('qcm', quiz_id=attempt['quiz_id']) }}">
+                Retour au QCM <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" data-variant="outline" href="{{ url_for('mes_cours') }}">Mes cours</a>
+        </footer>
+
+    </section>
+
+    <h2 class="section-title">Correction</h2>
+
+    {% for question in result.questions %}
+    <article class="card quiz-correction {{ 'quiz-correction-right' if question.is_correct else 'quiz-correction-wrong' }}">
+
+        <header>
+            <h3>
+                Question {{ question.position }} :
+                {{ "réussie" if question.is_correct else "ratée" }}
+            </h3>
+        </header>
+
+        <div class="card-body">
+            <p>{{ question.text }}</p>
+            {% if question.code_snippet %}
+            <pre class="quiz-code"><code>{{ question.code_snippet }}</code></pre>
+            {% endif %}
+            <p class="quiz-hint">
+                {{ "Choix multiples : toutes les bonnes réponses, et elles seules, devaient être cochées." if question.is_multiple else "Choix unique." }}
+            </p>
+            <ul class="quiz-correction-options">
+                {% for option in question.options %}
+                <li class="{{ 'is-correct' if option.is_correct else '' }} {{ 'is-chosen' if option.is_chosen else '' }}">
+                    <span>{{ option.text }}</span>
+                    {% if option.is_chosen %}<span class="badge" data-variant="secondary">Votre réponse</span>{% endif %}
+                    {% if option.is_correct %}<span class="badge" data-variant="success">✓ Bonne réponse</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not question.options|selectattr("is_chosen")|list %}
+            <p class="text-muted">Aucune réponse donnée.</p>
+            {% endif %}
+        </div>
+
+    </article>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

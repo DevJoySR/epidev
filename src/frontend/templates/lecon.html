@@ -1,0 +1,146 @@
+{% extends "layouts/student.html" %}
+{# Lecture d'une leçon par l'élève (SCRUM-15) : fil d'Ariane, contenu HTML assaini (render_lesson_html), sommaire du cours, bouton « Terminer la leçon ». #}
+{% from "components/course_step.html" import journey_list, step_url, step_status, step_type_label %}
+{% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+
+{% block title %}{{ page.lesson["title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set journey = page.journey %}
+{% set course = journey.course %}
+{% set following = page.following_step %}
+
+{% set lesson_description %}
+    {{ step_type_label(page.step) }}
+    {% if page.step.position is not none %}· étape {{ page.step.position }} sur {{ journey.progress["step_count"] }} du parcours{% endif %}
+    · {{ step_status(page.step) }}
+{% endset %}
+
+{{ breadcrumbs([
+    ("Mes cours", url_for('mes_cours')),
+    (course["title"], url_for('cours', course_id=course['id'])),
+    (page.lesson["title"], none)
+]) }}
+{{ page_header(page.lesson["title"], lesson_description, "lesson-title") }}
+
+{% if error %}
+{% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+{% endif %}
+
+<div class="lesson-layout">
+
+    <div class="lesson-main">
+
+        <article class="card" aria-labelledby="lesson-title">
+            <div class="card-body lesson-content">
+                {{ page.html|safe }}
+            </div>
+        </article>
+
+        <section class="card lesson-actions" id="suite-du-parcours" tabindex="-1" aria-labelledby="lesson-actions-title">
+
+            <h2 id="lesson-actions-title" class="visually-hidden">Suite du parcours</h2>
+
+            <div class="card-body">
+
+                {% if page.step.status == "done" %}
+                {% if success_message %}
+                {# Confirmation juste après la validation : lue avec la prochaine action (aria-describedby), dans la même carte #}
+                {% call alert("success") %}
+                <div id="lesson-completed-message">
+                    <p><strong>{{ success_message }}</strong></p>
+                    {% if following and following.status != "locked" %}
+                    <p>L'étape suivante est ouverte : {{ step_type_label(following) }} « {{ following.title }} ».</p>
+                    {% elif not following and journey.progress["progress_percent"] == 100 %}
+                    <p>Vous avez terminé toutes les étapes de ce cours.</p>
+                    {% endif %}
+                </div>
+                {% endcall %}
+                {% else %}
+                <p class="lesson-done">
+                    <span aria-hidden="true">✓</span> Leçon terminée
+                </p>
+                {% endif %}
+                {% else %}
+                <form
+                    method="post"
+                    action="{{ url_for('submit_lesson_completion', lesson_id=page.lesson['id']) }}"
+                    class="lesson-complete-form"
+                    data-pending-label="Enregistrement…"
+                >
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <p>
+                        Vous avez lu cette leçon ? Marquez-la comme terminée{% if following and page.step.position is not none %} pour ouvrir l'étape suivante{% endif %}.
+                    </p>
+                    <button type="submit" class="btn">
+                        Terminer la leçon <span aria-hidden="true">✓</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                <nav class="lesson-navigation" aria-label="Étapes voisines">
+                    {% if page.previous_step %}
+                    <a class="btn" data-variant="outline" href="{{ step_url(page.previous_step) }}">
+                        <span aria-hidden="true">←</span> Précédent : {{ page.previous_step.title }}
+                    </a>
+                    {% endif %}
+                    {# Après la validation, le focus va à la prochaine action (lecon.js) : l'étape suivante, ou le programme du cours en fin de parcours #}
+                    {% if following and following.status != "locked" %}
+                    <a
+                        class="btn"
+                        href="{{ step_url(following) }}"
+                        {%- if success_message %} data-focus-after-completion aria-describedby="lesson-completed-message"{% endif %}
+                    >
+                        {% if following.step_type == "quiz" %}Passer le QCM{% else %}Leçon suivante{% endif %} : {{ following.title }}
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    {% else %}
+                    {% if following %}
+                    <p class="text-muted">
+                        Étape suivante verrouillée : {{ step_type_label(following) }} « {{ following.title }} ».
+                    </p>
+                    {% endif %}
+                    {% if success_message or not following %}
+                    <a
+                        class="btn"
+                        {%- if page.step.status != "done" %} data-variant="outline"{% endif %}
+                        href="{{ url_for('cours', course_id=course['id']) }}"
+                        {%- if success_message %} data-focus-after-completion aria-describedby="lesson-completed-message"{% endif %}
+                    >
+                        Retour au programme du cours
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                </nav>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <aside class="card lesson-summary" aria-labelledby="lesson-summary-title">
+
+        <header>
+            <h2 id="lesson-summary-title">Sommaire du cours</h2>
+        </header>
+
+        <div class="card-body">
+            <div class="course-progress-summary">
+                <p><strong>{{ journey.progress["progress_percent"] }} %</strong> du parcours terminé</p>
+                {{ progress(journey.progress["progress_percent"], "Progression du cours " ~ course["title"]) }}
+            </div>
+            {{ journey_list(journey.steps, page.lesson["id"], journey.next_step) }}
+            <a class="lesson-summary-link link" href="{{ url_for('cours', course_id=course['id']) }}">Voir le programme du cours</a>
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/lecon.js') }}"></script>
+{% endblock %}

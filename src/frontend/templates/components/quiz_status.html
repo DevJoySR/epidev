@@ -1,0 +1,14 @@
+{# Statut de note d'un QCM pour l'élève (vue student_quiz_results), ou « Verrouillé » si son bloc n'est pas ouvert : un badge Basecoat. #}
+{% macro quiz_status(status, is_open=True) -%}
+{%- if not is_open -%}
+<span class="badge quiz-status quiz-status-locked" data-variant="muted">Verrouillé</span>
+{%- elif status == "passed" -%}
+<span class="badge quiz-status quiz-status-passed" data-variant="success">Réussi</span>
+{%- elif status == "failed" -%}
+<span class="badge quiz-status quiz-status-failed" data-variant="destructive">Échoué</span>
+{%- elif status == "in_progress" -%}
+<span class="badge quiz-status quiz-status-in-progress" data-variant="warning">En cours</span>
+{%- else -%}
+<span class="badge quiz-status quiz-status-not-started" data-variant="muted">Non commencé</span>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,266 @@
+{# Import d'un cours : formulaire (titre, groupes, fichier HTML, médias) et bilan de chaque fichier, pour l'administrateur (tous les groupes) ou le professeur (ses groupes). #}
+{% extends "layouts/teacher.html" if space == "teacher" else "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, alert %}
+
+{% block title %}Importer un cours - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Importer un cours", "Créez un cours à partir d'un fichier HTML et de ses images et vidéos.") %}
+    {% if space != "teacher" %}{{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}{% endif %}
+    {{ badge("PROFESSEUR" if space == "teacher" else "ADMIN") }}
+    {% if space == "teacher" %}
+    <a class="btn" data-variant="outline" href="{{ url_for('teacher_courses') }}">← Retour aux cours suivis</a>
+    {% else %}
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_courses') }}">← Retour à Cours &amp; groupes</a>
+    {% endif %}
+{% endcall %}
+
+<div class="stack">
+
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+    {% if report and report.course_id %}
+    {% call alert("success") %}
+        Le cours « {{ report.title }} » a été importé en <strong>brouillon</strong> avec
+        {{ report.lesson_titles|length }} leçon(s) : il n'est visible par aucun élève
+        tant qu'il n'est pas publié {% if space == "teacher" %}par un administrateur{% else %}depuis « Cours &amp; groupes »{% endif %}. Aucune notification n'a été envoyée.
+        {% if space != "teacher" %}
+        <a class="link" href="{{ url_for('admin_course_preview', course_id=report.course_id) }}">Voir l'aperçu du cours</a>
+        {% endif %}
+    {% endcall %}
+    {% elif report %}
+    {% call alert("destructive", "alert") %}
+        Import refusé : aucun cours n'a été créé et aucun fichier n'a été enregistré.
+        Corrigez les points ci-dessous puis renvoyez tous les fichiers.
+    {% endcall %}
+    {% endif %}
+
+    {% if report and report.form_errors %}
+    <section class="card" aria-labelledby="form-errors-title">
+        <header>
+            <h2 id="form-errors-title">Formulaire</h2>
+        </header>
+        <div>
+            <ul class="bullet-list">
+                {% for form_error in report.form_errors %}
+                <li>{{ form_error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if report and report.files %}
+    <section class="card" aria-labelledby="report-title">
+
+        <header>
+            <h2 id="report-title">Bilan des fichiers</h2>
+            <p>
+                {% if report.course_id %}
+                Tous les fichiers ont été acceptés et associés au cours.
+                {% else %}
+                Un fichier accepté n'est enregistré que si tous les autres le sont aussi.
+                {% endif %}
+            </p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fichier</th>
+                            <th>Type</th>
+                            <th>Taille</th>
+                            <th>Statut</th>
+                            <th>Motifs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in report.files %}
+                        <tr>
+                            <td class="cell-strong">{{ file.name or "—" }}</td>
+                            <td>
+                                {% if file.role == "html" %}HTML
+                                {% elif file.role == "image" %}Image PNG
+                                {% elif file.role == "video" %}Vidéo MP4
+                                {% else %}Non reconnu{% endif %}
+                            </td>
+                            <td>{{ (file.size_bytes / 1024)|round(1) }} Ko</td>
+                            <td>
+                                {% if file.reasons %}
+                                {{ badge("Refusé", "destructive") }}
+                                {% else %}
+                                {{ badge("Accepté", "success") }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if file.reasons %}
+                                <ul class="bullet-list">
+                                    {% for reason in file.reasons %}
+                                    <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if report.lesson_titles or report.group_names or report.removed_items %}
+        <div class="stack">
+
+            {% if report.lesson_titles %}
+            <div>
+                <h3 class="section-title">Leçons trouvées dans le fichier HTML</h3>
+                <ol class="bullet-list">
+                    {% for lesson_title in report.lesson_titles %}
+                    <li>{{ lesson_title }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+
+            {% if report.group_names %}
+            <div>
+                <h3 class="section-title">Groupes</h3>
+                <p>{{ report.group_names|join(", ") }}</p>
+            </div>
+            {% endif %}
+
+            {% if report.removed_items %}
+            <div>
+                <h3 class="section-title">Éléments retirés du HTML par sécurité</h3>
+                <ul class="bullet-list">
+                    {% for removed_name, removed_count in report.removed_items %}
+                    <li>
+                        {% if removed_name.startswith("@") %}attribut <code>{{ removed_name[1:] }}</code>{% else %}balise <code>{{ removed_name }}</code>{% endif %}
+                        × {{ removed_count }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="new-course-title">
+
+        <header>
+            <h2 id="new-course-title">Nouveau cours</h2>
+            <p>
+                {% if space == "teacher" %}
+                Le cours est créé en brouillon, pour un ou plusieurs de vos groupes : un administrateur le publiera.
+                {% else %}
+                Le cours est créé en brouillon : publiez-le ensuite depuis
+                <a class="link" href="{{ url_for('admin_courses') }}">Cours &amp; groupes</a>.
+                {% endif %}
+            </p>
+        </header>
+
+        {% if groups is none %}
+        <div>
+            {% call alert("destructive", "note") %}
+                Aucun groupe ne vous est attribué : vous ne pouvez importer aucun cours.
+                Un administrateur doit d'abord vous attribuer un groupe.
+            {% endcall %}
+        </div>
+        {% else %}
+        <form action="{{ url_for(submit_endpoint) }}"
+              method="POST"
+              enctype="multipart/form-data"
+              class="card-body form-grid">
+
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <input type="hidden" name="{{ import_token_field }}" value="{{ import_token }}">
+
+            <div role="group" class="field">
+                <label for="title">Titre du cours</label>
+                <input type="text" id="title" name="title" maxlength="{{ limits.title_length }}" required>
+            </div>
+
+            <div role="group" class="field">
+                <label for="category">Catégorie (facultative)</label>
+                <input type="text" id="category" name="category" maxlength="{{ limits.category_length }}" placeholder="Ex : PROGRAMMATION">
+            </div>
+
+            <div role="group" class="field field-wide">
+                <label for="description">Description (facultative)</label>
+                <textarea id="description" name="description" rows="3" maxlength="{{ limits.description_length }}"></textarea>
+            </div>
+
+            <div class="field-wide">
+                {% if groups %}
+                <fieldset class="checkbox-group">
+                    <legend>{{ "Groupes du cours (au moins un de vos groupes)" if space == "teacher" else "Groupes du cours (facultatif : le cours pourra être associé plus tard)" }}</legend>
+                    <div class="checkbox-list">
+                        {% for group in groups %}
+                        <label class="checkbox-item">
+                            <input class="input" type="checkbox" name="group_ids" value="{{ group['id'] }}">
+                            <span>{{ group["name"] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                {% else %}
+                <p class="text-muted">Aucun groupe : le cours pourra être associé à un groupe plus tard.</p>
+                {% endif %}
+            </div>
+
+            <div role="group" class="field">
+                <label for="html_file">Fichier HTML du cours (.html, UTF-8, {{ limits.html_megabytes }} Mo au maximum)</label>
+                <input type="file" id="html_file" name="html_file" accept=".html,text/html" required>
+            </div>
+
+            <div role="group" class="field">
+                <label for="media_files">Images et vidéos citées par le HTML ({{ limits.media_files }} fichiers au maximum)</label>
+                <input type="file" id="media_files" name="media_files" accept=".png,image/png,.mp4,video/mp4" multiple>
+            </div>
+
+            <div class="form-actions field-wide">
+                <button type="submit" class="btn">Vérifier et importer</button>
+            </div>
+        </form>
+        {% endif %}
+
+    </section>
+
+    <section class="card" aria-labelledby="rules-title">
+
+        <header>
+            <h2 id="rules-title">Règles de l'import</h2>
+        </header>
+
+        <div class="stack">
+            <ul class="bullet-list">
+                <li>Chaque leçon est une balise <code>&lt;section data-lesson="Titre de la leçon"&gt;</code>, dans l'ordre du cours ({{ limits.lessons }} leçons au maximum). Sans ces balises, tout le fichier forme une seule leçon, au titre du cours.</li>
+                <li>Formats acceptés : <code>.png</code> pour les images ({{ limits.image_megabytes }} Mo au maximum chacune) et <code>.mp4</code> pour les vidéos ({{ limits.video_megabytes }} Mo au maximum chacune) ; {{ limits.request_megabytes }} Mo au total par envoi.</li>
+                <li>Le HTML cite chaque média par son seul nom de fichier, à l'identique (casse comprise) : <code>&lt;img src="schema.png" alt="…"&gt;</code>, <code>&lt;video src="demo.mp4"&gt;&lt;/video&gt;</code>. Les adresses externes, les chemins (<code>../</code>, <code>/</code>) et les médias non envoyés sont refusés, ainsi qu'un média envoyé mais jamais cité.</li>
+                <li>Les scripts, les attributs <code>on…</code>, les styles, les cadres et les liens <code>javascript:</code> sont retirés du HTML.</li>
+                <li>Au moindre fichier refusé, rien n'est créé : corrigez puis renvoyez l'ensemble.</li>
+            </ul>
+            <pre class="code-sample"><code>&lt;section data-lesson="Introduction"&gt;
+  &lt;h2&gt;Les variables&lt;/h2&gt;
+  &lt;p&gt;Une variable garde une valeur.&lt;/p&gt;
+  &lt;img src="schema.png" alt="Schéma d'une variable"&gt;
+&lt;/section&gt;
+&lt;section data-lesson="En vidéo"&gt;
+  &lt;video src="demo.mp4"&gt;&lt;/video&gt;
+&lt;/section&gt;</code></pre>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

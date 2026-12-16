@@ -1,0 +1,175 @@
+{# Détail d'un ticket (administrateur) : conversation, réponse, résolution, archivage et restauration ; le titre de la page suit l'état du ticket. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, feedback, alert %}
+{% from "components/ticket_labels.html" import ticket_status_badge, ticket_category_badge %}
+
+{% if ticket.archived_at %}
+    {% set page_title = "Ticket archivé" %}
+    {% set page_description = "Ce ticket est archivé : consultez son historique ou restaurez-le pour le retrouver parmi les tickets résolus." %}
+{% elif ticket.status == "active" %}
+    {% set page_title = "Répondre au ticket" %}
+    {% set page_description = "Répondez à la demande, puis résolvez le ticket une fois le problème traité." %}
+{% else %}
+    {% set page_title = "Ticket résolu" %}
+    {% set page_description = "Ce ticket est résolu : il n'accepte plus de réponse. Archivez-le pour le sortir des tickets résolus." %}
+{% endif %}
+{% set back_labels = {
+    "active": "Retour aux tickets actifs",
+    "resolved": "Retour aux tickets résolus",
+    "archived": "Retour aux tickets archivés",
+    "all": "Retour à tous les tickets",
+} %}
+{% set list_arguments = list_state.as_arguments() %}
+
+{% block title %}{{ page_title }} #{{ ticket.ticket_number }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header(page_title, page_description) %}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    {{ feedback(success, error) }}
+
+    <section class="card" aria-labelledby="ticket-title">
+
+        <header>
+            <h2 id="ticket-title">
+                Ticket #{{ ticket.ticket_number }}
+                — {{ ticket.subject }}
+            </h2>
+            <p class="ticket-heading-meta">
+                <span>{{ ticket.first_name }} {{ ticket.last_name }} ({% if ticket.level == 1 %}Professeur{% else %}Élève{% endif %})</span>
+                {{ ticket_category_badge(ticket.category) }}
+                <span>Ouvert le {{ ticket.created_at | paris_datetime }}</span>
+                {{ ticket_status_badge(ticket.status, ticket.archived_at) }}
+            </p>
+        </header>
+
+        <div class="stack">
+
+            <div class="ticket-conversation">
+
+                {% for message in messages %}
+                <article class="ticket-message{% if message.author_level == 2 %} admin-message{% else %} user-message{% endif %}">
+
+                    <div class="message-head">
+                        <strong>
+                            {{ message.author_first_name }} {{ message.author_last_name }}
+                            {% if message.author_level == 2 %}(Administrateur){% elif message.author_level == 1 %}(Professeur){% else %}(Élève){% endif %}
+                        </strong>
+                        <time>{{ message.created_at | paris_datetime }}</time>
+                    </div>
+
+                    <p>{{ message.message }}</p>
+
+                </article>
+                {% else %}
+                <p class="text-muted">Aucun message enregistré pour ce ticket.</p>
+                {% endfor %}
+
+            </div>
+
+            {% if ticket.archived_at %}
+
+                {% call alert("default") %}
+                    Ce ticket est archivé depuis le {{ ticket.archived_at | paris_datetime }}.
+                    Son historique est conservé.
+                    <a class="link" href="{{ url_for('admin_tickets', **list_state.as_arguments(status='archived')) }}">Voir les tickets archivés</a>
+                {% endcall %}
+
+                <section class="ticket-action" aria-labelledby="restore-title">
+                    <h3 id="restore-title">Restaurer le ticket</h3>
+                    <p class="text-muted">Le ticket redevient un ticket résolu : il quitte les archives, rien n'est supprimé.</p>
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin_restore_ticket', ticket_id=ticket.id, **list_arguments) }}"
+                        class="form-actions"
+                        data-confirm="Restaurer ce ticket parmi les tickets résolus ? Son historique est conservé."
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                        <button type="submit" class="btn" data-variant="outline">Restaurer le ticket</button>
+                    </form>
+                </section>
+
+            {% elif ticket.status == 'active' %}
+
+                <section class="ticket-action" aria-labelledby="reply-title">
+                    <h3 id="reply-title">Répondre à l'utilisateur</h3>
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin_reply_ticket', ticket_id=ticket.id, **list_arguments) }}"
+                        class="form-grid form-grid-single"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+                        <div role="group" class="field">
+                            <label for="message">Votre réponse</label>
+                            <textarea
+                                id="message"
+                                name="message"
+                                rows="5"
+                                maxlength="5000"
+                                placeholder="Rédiger une réponse à l'utilisateur..."
+                                aria-describedby="message-help"
+                                required
+                            ></textarea>
+                            <p id="message-help" class="text-muted">L'auteur est prévenu par une notification. Le ticket reste actif tant que vous ne l'avez pas résolu.</p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn">Envoyer la réponse</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="ticket-action" aria-labelledby="resolve-title">
+                    <h3 id="resolve-title">Résoudre le ticket</h3>
+                    <p class="text-muted">Quand le problème est traité, passez le ticket à « Résolu ». Il n'acceptera plus de réponse ; vous pourrez ensuite l'archiver.</p>
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin_resolve_ticket', ticket_id=ticket.id, **list_arguments) }}"
+                        class="form-actions"
+                        data-confirm="Résoudre ce ticket ? Il passera à « Résolu » et n'acceptera plus de réponse."
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                        <button type="submit" class="btn" data-variant="outline">Résoudre le ticket</button>
+                    </form>
+                </section>
+
+            {% else %}
+
+                {% call alert("default") %}
+                    Ce ticket est résolu depuis le {{ ticket.resolved_at | paris_datetime }}.
+                    <a class="link" href="{{ url_for('admin_tickets', **list_state.as_arguments(status='resolved')) }}">Voir les tickets résolus</a>
+                {% endcall %}
+
+                <section class="ticket-action" aria-labelledby="archive-title">
+                    <h3 id="archive-title">Archiver le ticket</h3>
+                    <p class="text-muted">L'archivage sort le ticket des tickets résolus. Son historique est conservé et vous pourrez le restaurer.</p>
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin_archive_ticket', ticket_id=ticket.id, **list_arguments) }}"
+                        class="form-actions"
+                        data-confirm="Archiver ce ticket résolu ? Son historique sera conservé."
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                        <button type="submit" class="btn" data-variant="outline">Archiver le ticket</button>
+                    </form>
+                </section>
+
+            {% endif %}
+
+        </div>
+
+        <footer>
+            <a class="link link-action" href="{{ url_for('admin_tickets', **list_arguments) }}">← {{ back_labels[list_state.status] }}{% if list_state.search %} · recherche « {{ list_state.search }} »{% endif %}</a>
+        </footer>
+
+    </section>
+
+</div>
+
+{% endblock %}

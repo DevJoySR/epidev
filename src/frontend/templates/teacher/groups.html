@@ -1,0 +1,77 @@
+{# Groupes attribués au professeur par l'administrateur : une carte par groupe, avec ses cours et un seul lien vers ses élèves. #}
+{% extends "layouts/teacher.html" %}
+{% from "components/ui.html" import page_header, badge, empty_state %}
+
+{% block title %}Mes groupes - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mes groupes", "Consultez vos groupes, leurs cours et leurs élèves.") %}
+    {{ badge("PROFESSEUR") }}
+    {{ badge("Groupes attribués par l'administrateur", "outline") }}
+{% endcall %}
+
+<section aria-label="Liste des groupes attribués">
+
+    {% if groupes %}
+    <div class="course-grid">
+
+        {% for groupe in groupes %}
+        {% set cours = groupe.cours | default([]) %}
+        {% set eleves = groupe.eleves | default(0) %}
+        <article class="card course-card">
+
+            <header>
+                <h2>{{ groupe.nom }}</h2>
+                <p>
+                    {{ eleves }} {{ "élève" if eleves == 1 else "élèves" }}
+                    <span aria-hidden="true">·</span>
+                    {{ cours | length }} cours
+                </p>
+            </header>
+
+            <div class="card-body">
+                {% if cours %}
+                <ul class="group-course-list" aria-label="Cours du groupe {{ groupe.nom }}">
+                    {% for cours_groupe in cours %}
+                    <li class="group-course-item">
+                        <span class="group-course-title">{{ cours_groupe.titre }}</span>
+                        <span class="group-course-meta">
+                            {{ cours_groupe.lecons | default(0) }} {{ "leçon" if cours_groupe.lecons | default(0) == 1 else "leçons" }}
+                            {% if cours_groupe.brouillon | default(false) %}
+                            {{ badge("Brouillon", "warning") }}
+                            {% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucun cours n'est associé à ce groupe.</p>
+                {% endif %}
+            </div>
+
+            <footer>
+                <a
+                    class="btn"
+                    data-variant="outline"
+                    href="{{ groupe.eleves_url }}"
+                    aria-label="Voir les élèves du groupe {{ groupe.nom }}"
+                >
+                    Voir les élèves <span aria-hidden="true">→</span>
+                </a>
+            </footer>
+
+        </article>
+        {% endfor %}
+
+    </div>
+    {% else %}
+    {{ empty_state(
+        "Aucun groupe attribué",
+        "Aucun groupe ne vous a encore été attribué. Les groupes apparaîtront ici lorsqu'un administrateur vous les aura affectés."
+    ) }}
+    {% endif %}
+
+</section>
+
+{% endblock %}

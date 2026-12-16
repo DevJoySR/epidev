@@ -1,0 +1,176 @@
+{% extends "layouts/student.html" %}
+{# Assistance de l'élève : liste de ses tickets et formulaire de création d'un ticket. #}
+{% from "components/ui.html" import page_header, alert, empty_state, badge %}
+{% from "components/ticket_labels.html" import ticket_status_badge %}
+
+{% block title %}Mes tickets - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mes tickets", "Suivez vos demandes d'assistance.") %}
+    {{ badge("ÉTUDIANT") }}
+    <button
+        type="button"
+        class="btn"
+        id="new-ticket-button"
+        aria-expanded="false"
+        aria-controls="ticket-form-section"
+    >
+        + Nouveau ticket
+    </button>
+{% endcall %}
+
+<div class="stack">
+
+    <!-- MESSAGES -->
+
+    {% if success %}
+    {% call alert("success") %}✓ Votre demande d'assistance a bien été envoyée.{% endcall %}
+    {% endif %}
+
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+
+    <!-- LISTE DES TICKETS -->
+
+    <section class="card" id="tickets-list-section" aria-labelledby="tickets-title">
+
+        <header>
+            <h2 id="tickets-title">Mes demandes d'assistance</h2>
+        </header>
+
+        {% if tickets %}
+        <div class="card-body card-body-flush">
+            <div class="ticket-list">
+                {% for ticket in tickets %}
+                <article class="ticket-row">
+
+                    <span class="ticket-ref">#TK-{{ "%03d"|format(ticket.id) }}</span>
+
+                    <a class="ticket-subject" href="{{ url_for('assistance_ticket', ticket_id=ticket.id) }}">
+                        {{ ticket.sujet }}
+                    </a>
+
+                    {{ ticket_status_badge(ticket.statut) }}
+
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card-body">
+            {{ empty_state("Vous n'avez encore envoyé aucune demande d'assistance.", "Un souci sur un cours ou un QCM ? Créez un ticket, l'administration vous répondra ici.") }}
+        </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- FORMULAIRE NOUVEAU TICKET -->
+
+    <section class="card" id="ticket-form-section" aria-labelledby="ticket-form-title" hidden>
+
+        <header>
+            <h2 id="ticket-form-title">Nouvelle demande d'assistance</h2>
+        </header>
+
+        <form
+            action="{{ url_for('submit_support_ticket') }}"
+            method="POST"
+            class="card-body ticket-form"
+            data-pending-label="Envoi en cours…"
+        >
+
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+            <div role="group" class="field">
+                <label for="ticket-subject">Sujet</label>
+                <input
+                    type="text"
+                    id="ticket-subject"
+                    name="subject"
+                    placeholder="Ex. Je n'arrive pas à ouvrir une leçon"
+                    minlength="5"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div role="group" class="field">
+                <label for="ticket-category">Catégorie</label>
+                <select id="ticket-category" class="select" name="category" required>
+                    <option value="" disabled selected>Choisir une catégorie</option>
+                    <option value="cours">Problème avec un cours</option>
+                    <option value="qcm">Problème avec un QCM</option>
+                    <option value="certificat">Certificats</option>
+                    <option value="compte">Compte utilisateur</option>
+                    <option value="technique">Problème technique</option>
+                    <option value="autre">Autre demande</option>
+                </select>
+            </div>
+
+            <div role="group" class="field">
+                <label for="ticket-description">Description du problème</label>
+                <textarea
+                    id="ticket-description"
+                    name="description"
+                    rows="6"
+                    minlength="10"
+                    maxlength="5000"
+                    placeholder="Décrivez votre problème et les étapes pour le reproduire..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-actions form-actions-end">
+                <button type="button" class="btn" data-variant="outline" id="close-ticket-button">Annuler</button>
+                <button type="submit" class="btn">Soumettre <span aria-hidden="true">→</span></button>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const newTicketButton = document.getElementById("new-ticket-button");
+    const closeTicketButton = document.getElementById("close-ticket-button");
+
+    const ticketsList = document.getElementById("tickets-list-section");
+    const ticketForm = document.getElementById("ticket-form-section");
+
+    function showTicketForm() {
+        ticketsList.hidden = true;
+        ticketForm.hidden = false;
+        newTicketButton.setAttribute("aria-expanded", "true");
+        document.getElementById("ticket-subject").focus();
+    }
+
+    function showTicketsList() {
+        ticketForm.hidden = true;
+        ticketsList.hidden = false;
+        newTicketButton.setAttribute("aria-expanded", "false");
+        newTicketButton.focus();
+    }
+
+    newTicketButton.addEventListener("click", showTicketForm);
+    closeTicketButton.addEventListener("click", showTicketsList);
+
+    {% if error %}
+    showTicketForm();
+    {% endif %}
+
+});
+
+</script>
+{% endblock %}

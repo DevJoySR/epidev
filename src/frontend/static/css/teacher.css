@@ -1,0 +1,88 @@
+/* ==================================================
+   ESPACE PROFESSEUR : MOTIFS DE PAGE
+   --------------------------------------------------
+   Pages « Tableau de bord », « Mes élèves », « Mes groupes », « Cours suivis », « Résultats » et « Assistance ».
+   Elles assemblent les composants de Basecoat (components.css) et les motifs communs à l'espace connecté de
+   student.css (cartes de cours, indicateurs, tickets) ; ce fichier n'ajoute que ce qui est propre au professeur.
+   Couleurs : uniquement les variables de theme.css.
+   ================================================== */
+
+/* Progression d'un élève dans une ligne de tableau */
+.progress-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 9rem;
+}
+
+.progress-cell .progress {
+    flex: 1;
+    min-width: 4rem;
+}
+
+.progress-cell strong {
+    min-width: 2.75rem;
+    font-size: 0.8125rem;
+    text-align: right;
+}
+
+/* Accès rapides */
+.quick-actions {
+    display: grid;
+    gap: 0.5rem;
+}
+
+/* Progression des groupes */
+.group-progress-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.group-progress-item {
+    display: grid;
+    gap: 0.375rem;
+}
+
+/* Cours d'un groupe (« Mes groupes ») */
+.group-course-list {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.group-course-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+}
+
+.group-course-title {
+    font-weight: 500;
+}
+
+.group-course-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+/* Précision sous une valeur de tableau (« 3 / 4 étapes » sous la progression) */
+.cell-detail {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+/* « Suivi de mes élèves » : cinq colonnes, les en-têtes passent à la ligne pour tenir sur mobile sans défilement */
+.table.follow-up-table th {
+    white-space: normal;
+}

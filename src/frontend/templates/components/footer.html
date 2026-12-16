@@ -1,0 +1,31 @@
+<footer class="site-footer">
+
+    <p class="copyright">
+        &copy; EpiDev - Tous droits réservés.
+    </p>
+
+    <nav class="footer-links">
+
+        <a href="{{ url_for('informations', section='confidentialite') }}">
+            Confidentialité
+        </a>
+
+        <a href="{{ url_for('informations', section='mentions-legales') }}">
+            Mentions légales
+        </a>
+
+        <a href="{{ url_for('informations', section='aide') }}">
+            Aide
+        </a>
+
+        <a href="{{ url_for('informations', section='securite') }}">
+            Sécurité
+        </a>
+
+    </nav>
+
+    <p class="app-version">
+        Version 1.0.0
+    </p>
+
+</footer>

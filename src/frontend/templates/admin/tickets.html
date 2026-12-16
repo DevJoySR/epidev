@@ -1,0 +1,145 @@
+{# Tickets d'assistance (administrateur) : recherche par référence, sujet ou demandeur, filtres par statut (les compteurs sont les filtres) et liste des demandes. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, feedback, empty_state %}
+{% from "components/icons.html" import icon %}
+{% from "components/ticket_labels.html" import ticket_status_badge, ticket_category_badge %}
+
+{% set filters = [
+    ("active", "Actifs", counts.active),
+    ("resolved", "Résolus", counts.resolved),
+    ("archived", "Archivés", counts.archived),
+    ("all", "Tous", counts.total),
+] %}
+{% set ticket_total = tickets | length %}
+{% set filter_words = {"active": ("actif", "actifs"), "resolved": ("résolu", "résolus"), "archived": ("archivé", "archivés")} %}
+
+{% block title %}Tickets d'assistance - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Tickets d'assistance", "Traitez les demandes envoyées par les utilisateurs.") %}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    {{ feedback(success, error) }}
+
+    <section class="card" aria-labelledby="tickets-title">
+
+        <header>
+            <h2 id="tickets-title">Gestion des tickets</h2>
+            <p>Retrouvez un ticket par sa référence, son sujet ou son demandeur, puis filtrez par statut.</p>
+        </header>
+
+        <div class="ticket-tools">
+
+            <form method="get" action="{{ url_for('admin_tickets') }}" class="ticket-search" role="search">
+                <input type="hidden" name="status" value="{{ list_state.status }}">
+                <div role="group" class="field ticket-search-field">
+                    <label for="ticket-search" class="visually-hidden">Rechercher un ticket par référence, sujet ou demandeur</label>
+                    <div class="input-group">
+                        <input
+                            type="search"
+                            id="ticket-search"
+                            name="q"
+                            value="{{ list_state.search }}"
+                            maxlength="100"
+                            placeholder="Référence, sujet ou demandeur"
+                            autocomplete="off"
+                            aria-describedby="ticket-search-help"
+                        >
+                        <span data-align="start" aria-hidden="true">{{ icon("search") }}</span>
+                    </div>
+                    <p id="ticket-search-help" class="ticket-search-help text-muted">Exemples : TK-007, « certificat », « Lucas Moreau ».</p>
+                </div>
+                <div class="ticket-search-actions">
+                    <button type="submit" class="btn">Rechercher</button>
+                    {% if list_state.search %}
+                    <a class="btn" data-variant="outline" href="{{ url_for('admin_tickets', **list_state.as_arguments(search='')) }}">Effacer la recherche</a>
+                    {% endif %}
+                </div>
+            </form>
+
+            <nav class="ticket-filters" aria-label="Filtrer les tickets par statut">
+                {% for value, label, count in filters %}
+                <a
+                    class="btn"
+                    {% if value != list_state.status %}data-variant="outline"{% endif %}
+                    data-size="sm"
+                    href="{{ url_for('admin_tickets', **list_state.as_arguments(status=value)) }}"
+                    {% if value == list_state.status %}aria-current="true"{% endif %}
+                >
+                    {{ label }}
+                    <span class="ticket-count"><span class="visually-hidden">: </span>{{ count }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+
+        </div>
+
+        <p class="ticket-summary" role="status">
+            <strong>{{ ticket_total }} ticket{{ "s" if ticket_total > 1 }}</strong>
+            {% if list_state.status == "all" %}
+            (tous statuts)
+            {% else %}
+            {{ filter_words[list_state.status][1 if ticket_total > 1 else 0] }}
+            {% endif %}
+            {% if list_state.search %}pour « {{ list_state.search }} »{% endif %}
+        </p>
+
+        {% if tickets %}
+        <div class="card-body card-body-flush">
+            <div class="ticket-list">
+                {% for ticket in tickets %}
+                <article class="ticket-row ticket-row-admin">
+
+                    <span class="ticket-ref">#{{ ticket.ticket_number }}</span>
+
+                    <a class="ticket-subject" href="{{ url_for('admin_ticket_detail', ticket_id=ticket.id, **list_state.as_arguments()) }}">
+                        {{ ticket.subject }}
+                    </a>
+
+                    <span class="ticket-status">{{ ticket_status_badge(ticket.status, ticket.archived_at) }}</span>
+
+                    <span class="ticket-open" aria-hidden="true">{{ icon("chevron-right") }}</span>
+
+                    <span class="ticket-meta text-muted">
+                        <span>{{ ticket.first_name }} {{ ticket.last_name }} ({% if ticket.level == 1 %}Professeur{% else %}Élève{% endif %})</span>
+                        {{ ticket_category_badge(ticket.category) }}
+                        <span>Ouvert le {{ ticket.created_at | paris_date }}</span>
+                        {% if ticket.resolved_at %}<span>Résolu le {{ ticket.resolved_at | paris_date }}</span>{% endif %}
+                    </span>
+
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% elif list_state.search %}
+        <div class="card-body">
+            {% call empty_state("Aucun ticket ne correspond à « " ~ list_state.search ~ " ».", "Vérifiez la référence, le sujet ou le nom du demandeur.") %}
+                <a class="btn" data-variant="outline" href="{{ url_for('admin_tickets', **list_state.as_arguments(search='')) }}">Effacer la recherche</a>
+                {% if counts.total and list_state.status != "all" %}
+                <a class="btn" href="{{ url_for('admin_tickets', **list_state.as_arguments(status='all')) }}">
+                    {% if counts.total == 1 %}Voir le ticket trouvé dans un autre statut{% else %}Voir les {{ counts.total }} tickets trouvés dans les autres statuts{% endif %}
+                </a>
+                {% endif %}
+            {% endcall %}
+        </div>
+        {% elif counts.total %}
+        <div class="card-body">
+            {% call empty_state("Aucun ticket " ~ filter_words.get(list_state.status, ("", ""))[0] ~ ".", "Aucun ticket n'a ce statut pour le moment.") %}
+                <a class="btn" href="{{ url_for('admin_tickets', status='all') }}">Voir tous les tickets</a>
+            {% endcall %}
+        </div>
+        {% else %}
+        <div class="card-body">
+            {{ empty_state("Aucun ticket pour le moment.", "Les demandes envoyées par les élèves et les professeurs apparaîtront ici.") }}
+        </div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

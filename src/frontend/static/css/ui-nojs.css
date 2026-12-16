@@ -1,0 +1,13 @@
+/* Variante sans JavaScript du socle commun : le menu des petits écrans reste déplié. */
+
+.sidebar-toggle {
+    display: none !important;
+}
+
+.sidebar-panel {
+    display: flex !important;
+}
+
+.skip-link {
+    display: none !important;
+}

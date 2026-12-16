@@ -1,0 +1,69 @@
+{# Mot de passe temporaire d'un compte réinitialisé, affiché une seule fois à l'administrateur. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, alert %}
+
+{% block title %}Mot de passe réinitialisé - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mot de passe réinitialisé", "Un nouveau mot de passe temporaire a été créé pour ce compte.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<section class="card" aria-labelledby="reset-title">
+
+    <header>
+        <h2 id="reset-title">{{ reset.first_name }} {{ reset.last_name }}</h2>
+        <p>
+            Transmettez ce mot de passe temporaire à son titulaire.
+            Il devra le remplacer à sa prochaine connexion, et
+            l'ancien mot de passe ne fonctionne plus.
+        </p>
+    </header>
+
+    <div class="stack">
+
+        {% call alert("warning", "alert") %}
+            <strong>Attention :</strong>
+            ce mot de passe n'est affiché qu'une seule fois.
+            Il ne pourra pas être retrouvé après avoir quitté cette page.
+        {% endcall %}
+
+        <div class="table-container">
+            <table class="table table-stack">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>E-mail</th>
+                        <th>Rôle</th>
+                        <th>Mot de passe temporaire</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td class="cell-strong" data-label="Nom">
+                            {{ reset.first_name }} {{ reset.last_name }}
+                        </td>
+                        <td data-label="E-mail">{{ reset.email }}</td>
+                        <td data-label="Rôle">
+                            {{ badge("Professeur" if reset.level == 1 else "Étudiant") }}
+                        </td>
+                        <td data-label="Mot de passe temporaire">
+                            <code class="password-code" data-testid="temporary-password">{{ reset.temporary_password }}</code>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <footer>
+        <a class="btn" data-variant="outline" href="{{ url_for('admin_users') }}">Retour aux utilisateurs</a>
+    </footer>
+
+</section>
+
+{% endblock %}

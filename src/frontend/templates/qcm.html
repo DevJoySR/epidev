@@ -1,0 +1,148 @@
+{% extends "layouts/student.html" %}
+{# Présentation d'un QCM pour l'élève : seuil, questions, statut, tentative en cours et historique, jamais les bonnes réponses. #}
+{% from "components/quiz_status.html" import quiz_status %}
+{% from "components/ui.html" import page_header, breadcrumbs, alert %}
+
+{% block title %}{{ overview.quiz["title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set quiz_description = ("QCM final" if overview.step["is_final_quiz"] else "QCM") ~ " du cours « " ~ overview.course_title ~ " » · bloc n° " ~ overview.step["position"] %}
+
+{{ breadcrumbs([
+    ("Mes cours", url_for('mes_cours')),
+    (overview.course_title, url_for('cours', course_id=overview.quiz['course_id'])),
+    (overview.quiz["title"], none)
+]) }}
+{{ page_header(overview.quiz["title"], quiz_description) }}
+
+<div class="stack">
+
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+    <section class="card" aria-labelledby="quiz-facts-title">
+
+        <header>
+            <h2 id="quiz-facts-title">Informations</h2>
+        </header>
+
+        <div class="card-body stack-sm">
+
+            <dl class="facts">
+                <div>
+                    <dt>Questions</dt>
+                    <dd>{{ overview.question_count }}</dd>
+                </div>
+                <div>
+                    <dt>Seuil de réussite</dt>
+                    <dd>{{ overview.quiz["pass_threshold"] }} %</dd>
+                </div>
+                <div>
+                    <dt>Tentatives</dt>
+                    <dd>{{ "Illimitées, meilleure note retenue" if overview.quiz["is_retakable"] else "Une seule tentative" }}</dd>
+                </div>
+                <div>
+                    <dt>Durée</dt>
+                    <dd>Sans limite de temps</dd>
+                </div>
+                <div>
+                    <dt>Statut</dt>
+                    <dd>{{ quiz_status(overview.step["status"]) }}</dd>
+                </div>
+                {% if overview.step["best_score_percent"] is not none %}
+                <div>
+                    <dt>Meilleur score</dt>
+                    <dd>{{ overview.step["best_score_percent"]|int }} %</dd>
+                </div>
+                {% endif %}
+            </dl>
+
+            {% if overview.attempt_in_progress %}
+            {% set attempt_progress = overview.attempt_in_progress %}
+            <p>
+                Tentative en cours : {{ attempt_progress.answered_count }} question(s) répondue(s)
+                sur {{ overview.question_count }}. Vos réponses sont enregistrées à chaque question.
+            </p>
+            {% elif not overview.step["can_start_attempt"] %}
+            <p>Ce QCM n'est pas repassable : votre tentative soumise est conservée ci-dessous.</p>
+            {% endif %}
+
+        </div>
+
+        {% if overview.attempt_in_progress %}
+        <footer>
+            <a
+                class="btn"
+                href="{{ url_for('qcm_question', quiz_id=overview.quiz['id'], position=(attempt_progress.unanswered_positions[0] if attempt_progress.unanswered_positions else 1)) }}"
+            >
+                Reprendre la tentative <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn" data-variant="outline" href="{{ url_for('qcm_terminer', quiz_id=overview.quiz['id']) }}">
+                Terminer le QCM
+            </a>
+        </footer>
+        {% elif overview.step["can_start_attempt"] %}
+        <footer>
+            <form method="post" action="{{ url_for('submit_qcm_start', quiz_id=overview.quiz['id']) }}">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <button type="submit" class="btn">
+                    {{ "Repasser le QCM" if overview.submitted_attempts else "Commencer le QCM" }}
+                    <span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </footer>
+        {% endif %}
+
+    </section>
+
+    <section class="card" aria-labelledby="quiz-history-title">
+
+        <header>
+            <h2 id="quiz-history-title">Mes tentatives</h2>
+        </header>
+
+        <div class="card-body">
+
+            {% if overview.submitted_attempts %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tentative</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Score</th>
+                            <th scope="col">Résultat</th>
+                            <th scope="col"><span class="visually-hidden">Correction</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in overview.submitted_attempts %}
+                        <tr>
+                            <td>n° {{ overview.submitted_attempts|length - loop.index0 }}</td>
+                            <td>{{ attempt["submitted_at"][8:10] }}/{{ attempt["submitted_at"][5:7] }}/{{ attempt["submitted_at"][:4] }}</td>
+                            <td>{{ attempt["score_percent"]|int }} %</td>
+                            <td>
+                                {{ quiz_status("passed" if attempt["passed"] else "failed") }}
+                                <span class="text-muted">(seuil {{ attempt["pass_threshold_at_submission"] }} %)</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('qcm_resultat', attempt_id=attempt['id']) }}">Voir la correction</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">Aucune tentative soumise pour l'instant.</p>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,119 @@
+{% from "components/icons.html" import icon %}
+{% set users_active = request.endpoint in ('admin_users', 'admin_import_users', 'submit_admin_import_users', 'admin_reset_user_password') %}
+{% set courses_active = request.endpoint in ('admin_courses', 'admin_import_course', 'submit_admin_import_course', 'admin_course_preview') %}
+{% set content_active = request.endpoint in ('admin_learning_content', 'admin_import_quiz', 'submit_admin_import_quiz', 'admin_quiz_preview', 'admin_lesson_preview', 'admin_edit_lesson', 'submit_admin_edit_lesson') %}
+{% set tickets_active = request.endpoint in ('admin_tickets', 'admin_ticket_detail') %}
+<aside class="dashboard-sidebar">
+
+    <div class="sidebar-top">
+
+        <!-- LOGO -->
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-brand">
+            <img
+                src="{{ url_for('static', filename='img/logo4.png') }}"
+                alt="Logo EpiDev"
+                class="sidebar-logo"
+            >
+            <span class="sidebar-brand-name">EpiDev</span>
+        </a>
+
+        <!-- Bouton du menu, visible seulement sur petit écran -->
+        <button
+            type="button"
+            class="sidebar-toggle"
+            aria-expanded="false"
+            aria-controls="sidebar-panel"
+        >
+            <span class="sidebar-toggle-icon" aria-hidden="true">{{ icon("menu") }}{{ icon("close") }}</span>
+            <span class="sidebar-toggle-label">Menu</span>
+        </button>
+
+    </div>
+
+    <div class="sidebar-panel" id="sidebar-panel">
+
+        <!-- NAVIGATION ADMINISTRATEUR -->
+        <nav class="sidebar-navigation" aria-label="Navigation administrateur">
+
+            <a
+                href="{{ url_for('admin_dashboard') }}"
+                class="sidebar-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+                {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("home") }}</span>
+                <span>Vue d'ensemble</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin_users') }}"
+                class="sidebar-link {% if users_active %}active{% endif %}"
+                {% if users_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("users") }}</span>
+                <span>Utilisateurs</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin_courses') }}"
+                class="sidebar-link {% if courses_active %}active{% endif %}"
+                {% if courses_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("layers") }}</span>
+                <span>Cours &amp; groupes</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin_learning_content') }}"
+                class="sidebar-link {% if content_active %}active{% endif %}"
+                {% if content_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("checklist") }}</span>
+                <span>Leçons &amp; QCM</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin_results') }}"
+                class="sidebar-link {% if request.endpoint == 'admin_results' %}active{% endif %}"
+                {% if request.endpoint == 'admin_results' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("bars") }}</span>
+                <span>Notes</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin_tickets') }}"
+                class="sidebar-link {% if tickets_active %}active{% endif %}"
+                {% if tickets_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("mail") }}</span>
+                <span>Tickets</span>
+            </a>
+
+        </nav>
+
+        <!-- ACTIONS EN BAS -->
+        <div class="sidebar-bottom">
+
+            <button
+                type="button"
+                class="sidebar-link sidebar-button"
+                id="theme-toggle"
+            >
+                <span class="nav-icon theme-icons" aria-hidden="true">{{ icon("moon") }}{{ icon("sun") }}</span>
+                <span id="theme-icon" hidden></span>
+                <span id="theme-label">Mode sombre</span>
+            </button>
+
+            <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                <button type="submit" class="sidebar-link sidebar-button">
+                    <span class="nav-icon">{{ icon("logout") }}</span>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</aside>

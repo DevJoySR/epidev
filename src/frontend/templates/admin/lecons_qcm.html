@@ -1,0 +1,59 @@
+{# Page « Leçons & QCM » de l'administrateur : renvois vers l'aperçu des cours et l'import d'un QCM. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar %}
+
+{% block title %}Leçons & QCM - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Leçons & QCM", "Gérez les leçons et les questionnaires de vos cours.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) if admin_name is defined }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<section class="course-grid" aria-label="Contenus pédagogiques">
+
+    <article class="card course-card">
+
+        <header>
+            <p class="eyebrow">CONTENU PÉDAGOGIQUE</p>
+            <h2>Leçons</h2>
+            <p>
+                Les leçons se consultent et se modifient depuis l'aperçu
+                de leur cours : ouvrez « Cours &amp; groupes », puis
+                « Aperçu » sur le cours voulu.
+            </p>
+        </header>
+
+        <footer>
+            <a href="{{ url_for('admin_courses') }}" class="btn">
+                Ouvrir Cours &amp; groupes
+                <span aria-hidden="true">→</span>
+            </a>
+        </footer>
+
+    </article>
+
+    <article class="card course-card">
+
+        <header>
+            <p class="eyebrow">ÉVALUATIONS</p>
+            <h2>QCM</h2>
+            <p>
+                Importez le QCM d'un cours depuis un fichier JSON. Les
+                QCM d'un cours se retrouvent dans son aperçu.
+            </p>
+        </header>
+
+        <footer>
+            <a href="{{ url_for('admin_import_quiz') }}" class="btn">
+                Importer un QCM
+                <span aria-hidden="true">→</span>
+            </a>
+        </footer>
+
+    </article>
+
+</section>
+
+{% endblock %}

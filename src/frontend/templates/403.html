@@ -1,0 +1,37 @@
+{# Page « Accès refusé » (erreur 403), avec un lien vers l'espace de l'utilisateur. #}
+{% extends "base.html" %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+{% endblock %}
+
+{% block title %}Erreur 403 - EpiDev{% endblock %}
+
+{% block content %}
+
+<main class="status-page">
+
+    <div class="card status-card">
+        <div class="status-content">
+
+            <h1 class="status-code">403</h1>
+
+            <h2>Accès refusé</h2>
+
+            <p>
+                Vous n'avez pas les droits nécessaires pour ouvrir cette page.
+            </p>
+
+            <a
+                class="btn"
+                href="{{ url_for(dashboard_endpoint) }}"
+            >
+                Retour à l'accueil
+            </a>
+
+        </div>
+    </div>
+
+</main>
+
+{% endblock %}

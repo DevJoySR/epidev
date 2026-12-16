@@ -1,0 +1,104 @@
+{# Formulaire de modification d'une leçon et d'ajout de ses médias. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, feedback %}
+
+{% block title %}Modifier une leçon - EpiDev{% endblock %}
+
+{# La CSP de cette page interdit tout script en ligne : le mode sombre vient d'un fichier du site. #}
+{% block theme_script %}
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% endblock %}
+
+{% block page %}
+
+{% call page_header("Modifier une leçon") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_course_preview', course_id=lesson['course_id']) }}">
+        Retour à l'aperçu du cours
+    </a>
+{% endcall %}
+
+<div class="stack">
+
+    {{ feedback(success, error) }}
+
+    <form
+        class="card"
+        method="post"
+        enctype="multipart/form-data"
+        aria-label="Modification de la leçon"
+    >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-grid form-grid-single">
+
+            <div role="group" class="field">
+                <label for="lesson-title">Titre</label>
+                <input
+                    id="lesson-title"
+                    name="title"
+                    type="text"
+                    maxlength="200"
+                    required
+                    value="{{ lesson['title'] }}"
+                >
+            </div>
+
+            <div role="group" class="field">
+                <label for="lesson-content">Contenu HTML</label>
+                <textarea
+                    id="lesson-content"
+                    class="code-field"
+                    name="html_content"
+                    rows="18"
+                    required
+                    aria-describedby="lesson-content-help"
+                >{{ lesson['html_content'] }}</textarea>
+                <p id="lesson-content-help">
+                    Le contenu est assaini avant enregistrement. Les balises
+                    <code>img</code> et <code>video</code> peuvent citer les
+                    noms de fichiers des médias associés au cours.
+                </p>
+            </div>
+
+            <div role="group" class="field">
+                <label for="lesson-media">Ajouter des médias PNG ou MP4</label>
+                <input
+                    id="lesson-media"
+                    name="media_files"
+                    type="file"
+                    accept=".png,.mp4"
+                    multiple
+                    aria-describedby="lesson-media-help"
+                >
+                <p id="lesson-media-help">
+                    Les nouveaux médias doivent porter un nom inédit dans le
+                    cours. Après l'ajout, référencez leur nom dans le HTML.
+                </p>
+            </div>
+
+            <section aria-labelledby="existing-media-title">
+                <h2 class="section-title" id="existing-media-title">Médias déjà associés au cours</h2>
+                {% if assets %}
+                <ul class="bullet-list">
+                    {% for asset in assets %}
+                    <li>{{ asset['file_name'] }} ({{ 'image' if asset['kind'] == 'image' else 'vidéo' }})</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucun média n'est actuellement associé à ce cours.</p>
+                {% endif %}
+            </section>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Enregistrer les modifications</button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

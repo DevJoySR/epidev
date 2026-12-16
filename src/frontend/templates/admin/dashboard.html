@@ -1,0 +1,235 @@
+{# Vue d'ensemble de l'administrateur : indicateurs, résultats des QCM, progression des leçons, derniers apprenants, résultats et tickets. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, metric_card, progress %}
+{% from "components/ticket_labels.html" import ticket_status_badge %}
+
+{% block title %}Administration - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Vue d'ensemble", "Bienvenue " ~ admin_name ~ ", voici les données de votre plateforme.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- INDICATEURS -->
+    <section class="metric-grid" aria-label="Indicateurs de la plateforme">
+        {{ metric_card("Apprenants", stats["learners"], "Étudiants enregistrés") }}
+        {{ metric_card("Professeurs", stats["teachers"], "Comptes professeurs") }}
+        {{ metric_card("Administrateurs", stats["administrators"], "Comptes administrateurs") }}
+        {{ metric_card("Utilisateurs au total", stats["all_users"], "Tous les rôles confondus") }}
+        {{ metric_card("Cours publiés", stats["active_courses"], "Cours disponibles aux groupes") }}
+        {{ metric_card("Cours en brouillon", stats["draft_courses"], "Sur " ~ stats["total_courses"] ~ " cours") }}
+        {{ metric_card("Groupes", stats["groups"], "Groupes enregistrés") }}
+        {{ metric_card("QCM terminés", stats["completed_quizzes"], "Tentatives soumises") }}
+        {{ metric_card("Tickets actifs", stats["active_tickets"], "Tickets non résolus") }}
+    </section>
+
+    <!-- GRAPHIQUES DES QCM -->
+    <section class="chart-grid" aria-label="Graphiques des résultats QCM">
+
+        <article class="card">
+            <header>
+                <h2>Résultats des QCM</h2>
+                <p>{{ quiz_outcomes["submitted_count"] }} tentatives soumises</p>
+            </header>
+            <div>
+                {% if quiz_outcomes["submitted_count"] %}
+                <progress
+                    class="outcome-chart"
+                    max="100"
+                    value="{{ quiz_outcomes['passed_percent'] }}"
+                    aria-label="{{ quiz_outcomes['passed_count'] }} réussites et {{ quiz_outcomes['failed_count'] }} échecs"
+                >{{ quiz_outcomes['passed_percent'] }} %</progress>
+                <ul class="chart-legend">
+                    <li>
+                        <span class="chart-legend-swatch chart-legend-passed" aria-hidden="true"></span>
+                        Réussis : {{ quiz_outcomes["passed_count"] }}
+                        ({{ quiz_outcomes["passed_percent"] }} %)
+                    </li>
+                    <li>
+                        <span class="chart-legend-swatch chart-legend-failed" aria-hidden="true"></span>
+                        Échoués : {{ quiz_outcomes["failed_count"] }}
+                        ({{ quiz_outcomes["failed_percent"] }} %)
+                    </li>
+                </ul>
+                {% else %}
+                <p class="text-muted">Aucune tentative QCM soumise pour le moment.</p>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="card">
+            <header>
+                <h2>Répartition des notes</h2>
+                <p>Nombre de tentatives soumises par tranche</p>
+            </header>
+            <div>
+                {% if quiz_outcomes["submitted_count"] %}
+                <div class="score-chart">
+                    {% for band in quiz_score_bands %}
+                    <div class="score-chart-row">
+                        <span class="score-chart-label">{{ band["label"] }}</span>
+                        {{ progress(band["width_percent"], "Tentatives de la tranche " ~ band["label"]) }}
+                        <span class="score-chart-count">{{ band["count"] }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune note à représenter pour le moment.</p>
+                {% endif %}
+            </div>
+        </article>
+
+    </section>
+
+    <!-- PROGRESSION DES LEÇONS -->
+    <section class="card" aria-labelledby="lesson-progress-title">
+
+        <header>
+            <h2 id="lesson-progress-title">Progression des leçons par groupe et par cours</h2>
+            <p>
+                Moyenne des leçons terminées par les élèves. Chaque
+                leçon a le même poids ; les QCM ne sont pas comptés.
+            </p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Groupe</th>
+                            <th scope="col">Cours</th>
+                            <th scope="col">Élèves</th>
+                            <th scope="col">Progression des leçons</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lesson_row in lesson_progress %}
+                        <tr>
+                            <td class="cell-strong">{{ lesson_row["group_name"] }}</td>
+                            <td>{{ lesson_row["course_title"] }}</td>
+                            <td>{{ lesson_row["student_count"] }}</td>
+                            <td>
+                                {% if lesson_row["average_lesson_progress_percent"] is not none %}
+                                    {{ lesson_row["average_lesson_progress_percent"] }} %
+                                {% else %}
+                                    Non disponible
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="cell-empty">
+                                Aucun cours publié avec des leçons n'est
+                                actuellement attribué à un groupe.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="split">
+
+        <!-- DERNIERS APPRENANTS -->
+        <section class="card" aria-labelledby="learners-title">
+
+            <header>
+                <h2 id="learners-title">Derniers apprenants inscrits</h2>
+                <p>Comptes récemment créés</p>
+            </header>
+
+            <div class="card-body card-body-flush">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Apprenant</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Inscription</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for learner in learners %}
+                            <tr>
+                                <td class="cell-strong">{{ learner["first_name"] }} {{ learner["last_name"] }}</td>
+                                <td>{{ learner["email"] }}</td>
+                                <td>{{ learner["created_at"] }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="cell-empty">Aucun apprenant enregistré pour le moment.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- COLONNE DE DROITE -->
+        <div class="stack">
+
+            <section class="card" aria-labelledby="results-title">
+                <header>
+                    <h2 id="results-title">Derniers résultats QCM</h2>
+                </header>
+                <div>
+                    {% if recent_results %}
+                    <ul class="plain-list">
+                        {% for result in recent_results %}
+                        <li>
+                            <strong>{{ result["first_name"] }} {{ result["last_name"] }}</strong>
+                            — {{ result["quiz_title"] }} : {{ result["score_percent"] | round | int }} %
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">Aucun QCM soumis pour le moment.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="tickets-title">
+                <header>
+                    <h2 id="tickets-title">Tickets d'assistance</h2>
+                    <p>{{ stats["active_tickets"] }} actifs</p>
+                </header>
+                <div>
+                    {% if recent_tickets %}
+                    <ul class="plain-list">
+                        {% for ticket in recent_tickets %}
+                        <li>
+                            <strong>{{ ticket["subject"] }}</strong>
+                            <small class="text-muted">
+                                {{ ticket["first_name"] }} {{ ticket["last_name"] }}
+                                — {{ ticket["created_at"] | paris_date }}
+                            </small>
+                            {{ ticket_status_badge(ticket["status"]) }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">Aucun ticket pour le moment.</p>
+                    {% endif %}
+                </div>
+                <footer>
+                    <a class="link link-action" href="{{ url_for('admin_tickets') }}">Voir les tickets →</a>
+                </footer>
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

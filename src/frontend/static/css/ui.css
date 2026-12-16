@@ -1,0 +1,892 @@
+/* ==================================================
+   SOCLE COMMUN D'INTERFACE EPIDEV
+   --------------------------------------------------
+   Chargé en dernier par base.html : il harmonise les trois espaces
+   (élève, professeur, administrateur) sans refaire l'identité visuelle.
+   Il contient le menu adaptatif, les en-têtes, les règles de largeur,
+   le focus visible et les correctifs du mode sombre.
+   ================================================== */
+
+
+/* ==================================================
+   VARIABLES
+   ================================================== */
+
+:root {
+    --ui-blue: #087ff5;
+    --ui-blue-strong: #0b5fc4;
+    --ui-navy: #0b1d3d;
+    --ui-text: #172b4d;
+    --ui-muted: #51617a;
+    --ui-border: #d7e2f1;
+    --ui-surface: #ffffff;
+    --ui-focus: #087ff5;
+
+    --ui-radius: 12px;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-5: 24px;
+    --ui-space-6: 32px;
+
+    --ui-topbar-height: 60px;
+    --ui-tap-size: 44px;
+}
+
+body.dashboard-dark {
+    --ui-text: #f3f4f6;
+    --ui-muted: #b6c2d4;
+    --ui-border: #374151;
+    --ui-surface: #1f2937;
+    --ui-focus: #6db4ff;
+}
+
+html[data-theme="dark"],
+body.dashboard-dark {
+    /* le script du mode sombre pose body.dashboard-dark : sans cette règle,
+       les contrôles natifs (boutons radio, cases du QCM) restaient clairs */
+    color-scheme: dark;
+}
+
+
+/* ==================================================
+   CONTRASTES (WCAG 2.2 AA, 4,5:1 pour le texte)
+   --------------------------------------------------
+   Les pages définissent chacune leurs variables de couleur. Le gris
+   (#718198, 3,7:1 sur blanc) et le bleu de marque (#087ff5, 3,9:1) sont trop
+   clairs pour du texte : en thème clair, leurs variables sont remplacées
+   par des valeurs plus foncées. Le bleu #087ff5 reste celui des
+   décorations (traits, barres de progression).
+   ================================================== */
+
+body:not(.dashboard-dark) {
+    --text-light: #55657d;
+    --blue: #0a62c9;
+    --blue-dark: #084ea3;
+}
+
+body:not(.dashboard-dark) main {
+    --dashboard-muted: #55657d;
+    --dashboard-blue: #0a62c9;
+    --admin-muted: #55657d;
+    --admin-blue: #0a62c9;
+    --teacher-muted: #55657d;
+    --teacher-blue: #0a62c9;
+    --quiz-muted: #55657d;
+    --quiz-blue: #0a62c9;
+    --quiz-blue-hover: #084ea3;
+    --blue: #0a62c9;
+}
+
+/* Textes secondaires restés en couleur fixe dans les feuilles de chaque page */
+body:not(.dashboard-dark) :is(
+    .app-version, .app-version a,
+    .groups-course-details span, .course-card-details span, .course-path-kind,
+    .course-path-status, .course-path-content span, .course-progress-heading span,
+    .course-meta span, .course-progress-info span, .course-description,
+    .courses-heading span, .courses-stat-card span, .students-stat-card span,
+    .achievement-item p, .locked-header p, .locked-description,
+    .earned-information p, .certificate-details,
+    .notification-content p, .notification-date,
+    .results-information, .results-legend, .students-card-header p,
+    .header-title p, .tickets-header-left p, .certificates-heading p,
+    .results-header p, .results-header-text p, .groups-header-text p,
+    .students-header-text p, .courses-header-text p, .courses-section-header p,
+    .page-header p, .ticket-page-header p, .ticket-detail-heading p,
+    .ticket-author small, .ticket-subject small, .tickets-empty,
+    .message-heading time, .card-label, .card-content p,
+    .breadcrumb, .breadcrumb a, .breadcrumb span, .filter-btn:not(.active)
+) {
+    color: #55657d;
+}
+
+body:not(.dashboard-dark) :is(
+    .results-status.not-started, .students-status.not-started, .status-badge.status-not-started
+) {
+    color: #46556c;
+}
+
+/* Liens et libellés en bleu de marque : bleu plus foncé pour le texte */
+body:not(.dashboard-dark) :is(
+    .course-path-content a, .course-card-group, .course-progress-heading strong,
+    .courses-stat-card p, .students-stat-card p, .teacher-stat-card p,
+    .course-category, .notification-read-button, .ticket-id, .back-to-tickets,
+    .students-action-button, .groups-students-button, .course-details-button,
+    .students-status.in-progress, .results-status-filter,
+    .status-filter input, .status-filter select, .status-filter button, .ticket-filter select,
+    .admin-badge, .student-badge, .teacher-badge, .csv-format-badge,
+    .page-eyebrow, .import-eyebrow, .import-section-label,
+    .stat-detail, .rule-number, .see-all-link, .teacher-groups-link, .lesson-summary-link
+) {
+    color: #0a62c9;
+}
+
+/* Boutons à fond bleu : le fond est assombri pour que le texte blanc reste lisible (les deux thèmes) */
+:is(
+    .course-button, .new-ticket-button, .card-button,
+    .filter-btn.active, .mes-cours-page .filter-btn.active, .groups-admin-notice,
+    .send-reply-button, .management-button,
+    .import-submit-button, .teacher-quick-button.primary, .users-search-form button,
+    .csv-file-label, .certificate-download-button:not(:disabled)
+) {
+    background-color: #0a62c9;
+}
+
+/* En thème sombre, le bouton de QCM est bleu clair à texte sombre : il reste tel quel */
+body.dashboard-dark .mes-cours-page .filter-btn.active {
+    background-color: #0a62c9;
+}
+body:not(.dashboard-dark) .quiz-button:not(.quiz-button-secondary),
+body:not(.dashboard-dark) .continue-card {
+    background-color: #0a62c9;
+}
+
+body:not(.dashboard-dark) .groups-admin-notice {
+    color: #ffffff;
+}
+
+body:not(.dashboard-dark) .continue-text p {
+    color: #ffffff;
+}
+
+/* États : vert, orange et rouge assombris sur leurs fonds pâles */
+body:not(.dashboard-dark) :is(
+    .management-status.published, .user-access-badge.ready, .file-status-accepted,
+    .results-status.success, .import-alert.success
+) {
+    color: #0d6a47;
+}
+
+body:not(.dashboard-dark) :is(
+    .ticket-status.active, .tickets-count, .user-access-badge.pending
+) {
+    color: #9a5200;
+}
+
+body:not(.dashboard-dark) :is(
+    .results-status.failure, .error-message, .file-status-rejected, .import-alert.error,
+    .rejection-reasons
+) {
+    color: #b3321a;
+}
+
+/* Pastilles qui gardent leur fond pâle en thème sombre : même texte foncé dans les deux thèmes */
+:is(
+    .summary-resolved, .resolve-button, .student-status.success, .status-badge.status-passed,
+    .ticket-status.resolved, .ticket-status.status-resolved, .students-status.completed,
+    .resolved-notice, .earned-badge
+) {
+    color: #0d6a47;
+}
+
+/* L'écran d'assistance a ses propres couleurs d'état : en thème clair, le vert est assombri aussi */
+body:not(.dashboard-dark) .assistance-page .ticket-status.resolved {
+    color: #0d6a47;
+}
+
+:is(
+    .ticket-status.status-active, .summary-active, .teacher-groups-count
+) {
+    color: #9a5200;
+}
+
+:is(
+    .student-status.failure, .status-badge.status-failed
+) {
+    color: #b3321a;
+}
+
+:is(
+    .students-status.not-started, .status-badge.status-not-started
+) {
+    color: #46556c;
+}
+
+:is(
+    .profile-avatar, .teacher-badge, .students-status.in-progress
+) {
+    color: #0a62c9;
+}
+
+/* Thème sombre : textes secondaires et liens sur les surfaces sombres */
+body.dashboard-dark :is(
+    .stat-detail, .course-path-content a, .teacher-stat-card p, .course-card-group,
+    .course-progress-heading strong, .import-section-label, .courses-stat-card p,
+    .course-category, .teacher-group-info span, .students-stat-card p,
+    .teacher-groups-link, .back-to-tickets, .ticket-id, .breadcrumb a
+) {
+    color: #7dbbff;
+}
+
+body.dashboard-dark :is(
+    .course-path-kind, .score-chart-label, .course-path-status, .course-path-content span,
+    .chart-legend li, .import-back-button, .users-results-count, .selected-file,
+    .message-heading time
+),
+body.dashboard-dark .mes-cours-page .course-path-content > span:last-child {
+    color: #b6c2d4;
+}
+
+
+/* ==================================================
+   ACCESSIBILITÉ : FOCUS, LIEN D'ÉVITEMENT, MOUVEMENT
+   ================================================== */
+
+/* Contour de focus plein (3 px, décalé de 2 px) : la couleur --ui-focus a au moins 3:1 sur les fonds de page et de carte
+   dans les deux thèmes ; une surface qui porte la couleur du contour la redéfinit (voir .card-primary).
+   Basecoat y ajoute un halo à 50 % de transparence (2,14:1 sur blanc) qui démarre d'un contour translucide : le halo
+   est supprimé et la couleur du contour n'est jamais animée, le contour est plein dès la première image. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--ui-focus) !important;
+    outline-offset: 2px !important;
+    --tw-ring-color: transparent;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity;
+}
+
+.dashboard-sidebar a:focus-visible,
+.dashboard-sidebar button:focus-visible {
+    outline-color: #ffffff !important;
+    outline-offset: -3px !important;
+}
+
+#contenu-principal:focus {
+    outline: none;
+}
+
+.skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1000;
+
+    padding: 10px 16px;
+
+    border-radius: 8px;
+    background: var(--ui-navy);
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+    transform: none;
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ==================================================
+   BARRE LATÉRALE : STRUCTURE COMMUNE
+   ================================================== */
+
+.dashboard-sidebar {
+    overflow-y: auto;
+}
+
+.sidebar-top {
+    display: block;
+}
+
+.sidebar-toggle {
+    display: none;
+}
+
+.sidebar-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.nav-icon svg,
+.sidebar-toggle-icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+/* Une seule des deux icônes du bouton de thème s'affiche, selon le thème actif */
+.theme-icons .icon-sun,
+body.dashboard-dark .theme-icons .icon-moon {
+    display: none;
+}
+
+body.dashboard-dark .theme-icons .icon-sun {
+    display: block;
+}
+
+.sidebar-link {
+    min-width: 0;
+}
+
+.sidebar-link > span:not(.nav-icon):not(.notification-badge) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   MENU ADAPTATIF (TABLETTE ET MOBILE)
+   La barre latérale devient une barre supérieure ; le menu s'ouvre
+   sous la barre, il ne pousse pas le contenu.
+   ================================================== */
+
+@media (max-width: 1024px) {
+
+    /* La barre supérieure reste fixée en haut : un élément focalisé ne doit pas passer dessous */
+    html {
+        scroll-padding-top: calc(var(--ui-topbar-height) + var(--ui-space-4));
+    }
+
+    .dashboard-page {
+        flex-direction: column;
+    }
+
+    .dashboard-page .dashboard-sidebar {
+        position: sticky;
+        top: 0;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        z-index: 100;
+
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 0 var(--ui-space-4);
+        overflow: visible;
+
+        border-right: 0;
+        border-radius: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ui-space-3);
+
+        min-height: var(--ui-topbar-height);
+    }
+
+    .dashboard-page .sidebar-brand {
+        min-height: 0;
+        margin: 0;
+        border-bottom: 0;
+    }
+
+    .dashboard-page .sidebar-logo {
+        width: 44px;
+    }
+
+    .sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+
+        min-width: var(--ui-tap-size);
+        min-height: var(--ui-tap-size);
+        padding: 0 var(--ui-space-4);
+
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 10px;
+
+        background: transparent;
+        color: #ffffff;
+
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sidebar-toggle:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-toggle .icon-close,
+    .sidebar-toggle[aria-expanded="true"] .icon-menu {
+        display: none;
+    }
+
+    .sidebar-toggle[aria-expanded="true"] .icon-close {
+        display: block;
+    }
+
+    .sidebar-panel {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+
+        display: none;
+        padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4);
+        max-height: calc(100vh - var(--ui-topbar-height));
+        max-height: calc(100dvh - var(--ui-topbar-height));
+        overflow-y: auto;
+
+        background: inherit;
+        box-shadow: 0 18px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .dashboard-sidebar.is-open .sidebar-panel {
+        display: flex;
+    }
+
+    .dashboard-page .sidebar-navigation {
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    .dashboard-page .sidebar-bottom {
+        flex-direction: column;
+        margin-top: var(--ui-space-3);
+    }
+
+    .dashboard-page .sidebar-link {
+        width: 100%;
+        min-height: var(--ui-tap-size);
+        padding: var(--ui-space-3);
+        font-size: 15px;
+    }
+
+    .dashboard-page .dashboard-content {
+        width: auto;
+        min-height: 0;
+        margin-left: 0;
+        padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-6);
+    }
+}
+
+@media (max-width: 640px) {
+
+    .dashboard-page .dashboard-content {
+        padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-5);
+    }
+}
+
+
+/* ==================================================
+   EN-TÊTES DE PAGE
+   Tous les en-têtes des espaces passent à la ligne au lieu de déborder.
+   ================================================== */
+
+.dashboard-page .dashboard-content > header {
+    flex-wrap: wrap;
+    gap: var(--ui-space-3) var(--ui-space-5);
+}
+
+.dashboard-page .dashboard-content > header > * {
+    min-width: 0;
+}
+
+.dashboard-page .dashboard-content h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .dashboard-content h1 span {
+    font-size: inherit;
+}
+
+.dashboard-page .header-actions {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.dashboard-page .search-form {
+    width: min(300px, 100%);
+}
+
+@media (max-width: 640px) {
+
+    .dashboard-page .header-actions {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .dashboard-page .search-form {
+        flex: 1 1 auto;
+    }
+}
+
+
+/* ==================================================
+   LARGEURS : RIEN NE DOIT SORTIR DE SA COLONNE
+   ================================================== */
+
+.dashboard-content > *,
+.dashboard-content section,
+.dashboard-content article,
+.dashboard-content form {
+    min-width: 0;
+}
+
+.dashboard-content img,
+.dashboard-content video,
+.dashboard-content svg {
+    max-width: 100%;
+}
+
+.dashboard-content input,
+.dashboard-content select,
+.dashboard-content textarea {
+    max-width: 100%;
+}
+
+.dashboard-content pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Les tableaux défilent dans leur cadre, jamais dans la page */
+[class*="table-wrapper"],
+[class*="table-container"] {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    /* ombres latérales : elles signalent qu'il reste des colonnes à faire défiler */
+    background:
+        linear-gradient(to right, var(--ui-surface) 30%, rgba(255, 255, 255, 0)) left center / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--ui-surface) 30%, rgba(255, 255, 255, 0)) right center / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(23, 43, 77, 0.22), rgba(23, 43, 77, 0)) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(23, 43, 77, 0.22), rgba(23, 43, 77, 0)) right center / 12px 100% no-repeat scroll;
+}
+
+[class*="table-wrapper"]:focus-visible,
+[class*="table-container"]:focus-visible {
+    outline-offset: -3px;
+}
+
+
+/* ==================================================
+   TABLEAUX DE GESTION : EN-TÊTES DE COLONNES VISIBLES
+   Les tableaux de gestion affichent plusieurs nombres et actions par ligne :
+   sans en-tête, les colonnes ne se distinguent pas.
+   ================================================== */
+
+.management-table thead {
+    display: table-header-group;
+}
+
+.management-table thead tr {
+    height: auto;
+    border-top: 0;
+}
+
+.management-table th {
+    padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-3);
+    color: var(--ui-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.management-table th:first-child {
+    padding-left: 2px;
+}
+
+.management-table td {
+    vertical-align: middle;
+}
+
+/* Dans un tableau qui défile, les actions d'une ligne restent côte à côte */
+.management-table .course-actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+@media (max-width: 640px) {
+
+    .management-table tr,
+    .results-table tr {
+        height: auto;
+    }
+
+    .management-table td {
+        padding-top: var(--ui-space-3);
+        padding-bottom: var(--ui-space-3);
+    }
+}
+
+
+/* ==================================================
+   TABLEAUX EN FICHES SUR TÉLÉPHONE
+   Un tableau marqué « table-stack » devient, sur un écran étroit, une liste de
+   fiches : chaque cellule affiche son libellé (data-label) au-dessus de sa
+   valeur. Les colonnes qui portent une action (réinitialiser un mot de passe,
+   changer de groupe) ou un mot de passe temporaire affiché une seule fois ne
+   se cachent plus hors écran.
+   ================================================== */
+
+@media (max-width: 700px) {
+
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tbody tr,
+    .table-stack tbody td {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .table-stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .table-stack tbody tr {
+        height: auto;
+        padding: var(--ui-space-3) 0;
+    }
+
+    .table-stack tbody td {
+        padding: 6px 2px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        color: var(--ui-muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+}
+
+
+/* ==================================================
+   BOUTONS : LES LIENS STYLÉS EN BOUTONS ONT LA MÊME MISE EN PAGE QUE LES BOUTONS
+   ================================================== */
+
+.management-button,
+.small-management-button,
+.primary-action,
+.secondary-action,
+.help-button,
+.new-ticket-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    text-align: center;
+    text-decoration: none;
+}
+
+.card-heading .management-button {
+    margin-top: var(--ui-space-4);
+}
+
+
+/* ==================================================
+   PROFIL, BADGES ET ACTIONS D'EN-TÊTE
+   ================================================== */
+
+.profile-avatar {
+    cursor: default;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+}
+
+@media (max-width: 640px) {
+
+    /* L'avatar est décoratif : sur mobile, seul le badge de rôle est gardé */
+    .dashboard-page .admin-profile .profile-avatar,
+    .dashboard-page .header-actions .profile-avatar {
+        display: none;
+    }
+}
+
+
+/* ==================================================
+   BOUTONS ET LIENS D'ACTION : ZONES TACTILES
+   Au moins 44 px de haut sur écran tactile (WCAG 2.2, critère 2.5.8).
+   ================================================== */
+
+/* Liens isolés (hors paragraphe) : fils d'Ariane, titres de cours, pied de page */
+.breadcrumb a,
+.quiz-breadcrumb a,
+.course-title-link,
+.course-step-title,
+.lesson-summary-link,
+.back-to-tickets,
+.course-path-content a {
+    display: inline-block;
+    padding-block: 5px;
+}
+
+/* Sujet d'un ticket : lien de 44 px de haut, sur toute la largeur de sa colonne (tous les espaces) */
+.ticket-row a.ticket-subject {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ui-tap-size);
+    padding-block: 0;
+}
+
+@media (max-width: 1024px) {
+
+    .site-footer .footer-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--ui-tap-size);
+        padding-inline: var(--ui-space-2);
+    }
+
+    .site-footer .footer-links {
+        gap: 0 var(--ui-space-2);
+    }
+
+    .dashboard-content details > summary {
+        display: flex;
+        align-items: center;
+        min-height: var(--ui-tap-size);
+        padding-block: var(--ui-space-2);
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .dashboard-content :is(
+        button,
+        input[type="submit"],
+        .management-button,
+        .small-management-button,
+        .primary-action,
+        .secondary-action,
+        .quiz-button,
+        .help-button,
+        .resolve-button,
+        .new-ticket-button,
+        .continue-link,
+        .filter-btn
+    ) {
+        min-height: var(--ui-tap-size);
+    }
+
+    .dashboard-content :is(.see-all-link, .back-to-tickets, .course-preview-actions a) {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--ui-tap-size);
+    }
+}
+
+
+/* ==================================================
+   CHAMPS DE FORMULAIRE
+   16 px minimum sur mobile : le navigateur ne zoome plus à la saisie.
+   ================================================== */
+
+@media (max-width: 640px) {
+
+    .dashboard-content :is(input, select, textarea) {
+        font-size: 16px;
+    }
+
+    .dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        min-height: var(--ui-tap-size);
+    }
+}
+
+.dashboard-content input[type="file"] {
+    max-width: 100%;
+}
+
+
+/* ==================================================
+   MESSAGES D'ÉTAT (ALERTES)
+   ================================================== */
+
+[role="alert"],
+[role="status"] {
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   COMPOSANTS PARTAGÉS : INDICATEURS, BADGES
+   ================================================== */
+
+.admin-badge,
+.teacher-badge,
+.student-badge {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+
+/* ==================================================
+   INDICATEURS EN PETIT ÉCRAN
+   (le pied de page et le thème sombre sont définis dans shell.css et theme.css)
+   ================================================== */
+
+@media (max-width: 640px) {
+
+    .admin-stats,
+    .teacher-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--ui-space-3);
+    }
+
+    .stat-card {
+        min-height: 0;
+        padding: var(--ui-space-4);
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .stat-label,
+    .stat-detail {
+        overflow-wrap: anywhere;
+    }
+}

@@ -1,0 +1,77 @@
+{% extends "layouts/student.html" %}
+{# Détail d'un ticket de l'élève ou du professeur (`space`) : ses messages et les réponses de l'administrateur, en lecture seule (ni réponse ni résolution). #}
+{% from "components/ui.html" import page_header, badge, alert %}
+{% from "components/ticket_labels.html" import ticket_status_badge %}
+
+{% block title %}{{ ticket.ticket_number }} - EpiDev{% endblock %}
+
+{% block sidebar %}{% include ("components/sidebar_professeur.html" if space == "teacher" else "components/sidebar.html") %}{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mon ticket", "Suivez les échanges avec l'administration.") %}
+    {% if space == "teacher" %}
+    {{ badge("PROFESSEUR") }}
+    {% else %}
+    {{ badge("ÉTUDIANT") }}
+    {% endif %}
+{% endcall %}
+
+<section class="card" aria-labelledby="ticket-title">
+
+    <header>
+        <h2 id="ticket-title">
+            Ticket #{{ ticket.ticket_number }}
+            — {{ ticket.subject }}
+        </h2>
+        <p>
+            Ouvert le {{ ticket.created_at }} ·
+            {{ ticket_status_badge(ticket.status) }}
+        </p>
+    </header>
+
+    <div class="card-body stack-sm">
+
+        <div class="ticket-conversation">
+
+            {% for message in messages %}
+
+                <article class="ticket-message {{ 'admin-message' if message.author_level == 2 else 'user-message' }}">
+
+                    <div class="message-head">
+                        <strong>
+                            {{ message.author_first_name }} {{ message.author_last_name }}
+                            {{ '(Administrateur)' if message.author_level == 2 else '(Vous)' }}
+                        </strong>
+                        <time>{{ message.created_at }}</time>
+                    </div>
+
+                    <p>{{ message.message }}</p>
+
+                </article>
+
+            {% else %}
+
+                <p class="text-muted">Aucun message enregistré pour ce ticket.</p>
+
+            {% endfor %}
+
+        </div>
+
+        {% if ticket.status == 'resolved' %}
+            {% call alert("success") %}Ce ticket est résolu depuis le {{ ticket.resolved_at }}.{% endcall %}
+        {% else %}
+            <p class="text-muted">Votre demande est en cours de traitement par l'administration.</p>
+        {% endif %}
+
+    </div>
+
+    <footer>
+        <a href="{{ url_for(back_endpoint) }}" class="btn" data-variant="outline">
+            ← Retour à mes tickets
+        </a>
+    </footer>
+
+</section>
+
+{% endblock %}

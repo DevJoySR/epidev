@@ -1,0 +1,30 @@
+services:
+  epidev:
+    build: .
+
+    ports:
+      - "127.0.0.1:${EPIDEV_PORT:-5000}:5000"
+
+    environment:
+      DATABASE_PATH: /app/data/epidev.db
+      UPLOADS_PATH: /app/data/uploads
+      SECRET_KEY: "${SECRET_KEY:?SECRET_KEY manquante, copier .env.example en .env puis la renseigner}"
+      # Limitation des tentatives de connexion : vide = valeur par défaut
+      LOGIN_THROTTLE_WINDOW_SECONDS: "${LOGIN_THROTTLE_WINDOW_SECONDS:-}"
+      LOGIN_MAX_FAILURES_PER_ACCOUNT_AND_IP: "${LOGIN_MAX_FAILURES_PER_ACCOUNT_AND_IP:-}"
+      LOGIN_MAX_FAILURES_PER_IP: "${LOGIN_MAX_FAILURES_PER_IP:-}"
+      LOGIN_MAX_FAILURES_PER_ACCOUNT: "${LOGIN_MAX_FAILURES_PER_ACCOUNT:-}"
+      LOGIN_TRUSTED_DEVICE_DAYS: "${LOGIN_TRUSTED_DEVICE_DAYS:-}"
+      TRUSTED_PROXY_COUNT: "${TRUSTED_PROXY_COUNT:-}"
+      # Cookies en HTTPS seulement : vide = false (HTTP local)
+      SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-}"
+
+    # Le conteneur n'a besoin d'aucun privilège : ni capacité Linux, ni
+    # élévation par un binaire setuid.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    volumes:
+      - ./data:/app/data

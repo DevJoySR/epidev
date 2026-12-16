@@ -1,0 +1,408 @@
+/* ==================================================
+   COQUE EPIDEV : BARRE LATÉRALE, CONTENU, PIED DE PAGE, EN-TÊTE DE PAGE
+   --------------------------------------------------
+   Les noms de classes sont ceux que partagent les trois espaces (élève,
+   professeur, administrateur) : leurs gabarits et leurs tests en dépendent.
+   Les couleurs viennent des jetons de theme.css, donc des deux thèmes.
+   La barre latérale d'EpiDev reste la sienne (barre supérieure repliable sous
+   1025 px, repli sans JavaScript) : ses contrats testés ne correspondent pas
+   au composant Sidebar de Basecoat, qui n'est donc pas chargé.
+   ================================================== */
+
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
+}
+
+.dashboard-page {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+    box-sizing: border-box;
+}
+
+.dashboard-sidebar {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    flex: 0 0 var(--sidebar-width);
+    flex-direction: column;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: 0.75rem;
+
+    border-right: 1px solid var(--sidebar-border);
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+
+    min-height: 3.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0 0.5rem;
+
+    border-bottom: 1px solid var(--sidebar-border);
+
+    color: var(--sidebar-accent-foreground);
+    text-decoration: none;
+}
+
+.sidebar-logo {
+    display: block;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: auto;
+    object-fit: contain;
+}
+
+.sidebar-brand-name {
+    color: var(--sidebar-accent-foreground);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+
+    border: 0;
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--sidebar-foreground);
+
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.sidebar-link:hover,
+.sidebar-link:focus-visible {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+}
+
+/* La page courante garde la teinte du survol, mais seule elle porte la couleur de marque (liseré et icône) :
+   sans ce repère, un survol et la page sur laquelle on se trouve se distinguaient à peine (même fond). */
+.sidebar-link.active {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+    font-weight: 600;
+    box-shadow: inset 0.1875rem 0 0 0 var(--sidebar-primary);
+}
+
+.sidebar-link.active .nav-icon {
+    color: var(--sidebar-primary);
+}
+
+.nav-icon {
+    display: inline-flex;
+    flex: 0 0 1.25rem;
+    align-items: center;
+    justify-content: center;
+
+    color: inherit;
+}
+
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 1.375rem;
+    height: 1.375rem;
+    margin-left: auto;
+    padding: 0 0.375rem;
+
+    border-radius: 999px;
+    background: var(--notification);
+    color: var(--sidebar-accent-foreground);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    margin-top: auto;
+    padding-top: 0.75rem;
+
+    border-top: 1px solid var(--sidebar-border);
+}
+
+.sidebar-button {
+    width: 100%;
+}
+
+/* La déconnexion est un formulaire POST : son bouton s'affiche comme un lien du menu */
+.logout-form {
+    display: contents;
+}
+
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.5rem 2rem 2.5rem;
+}
+
+/* Colonne de lecture centrée des pages refaites */
+.page {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+}
+
+.dashboard-page + .site-footer {
+    display: flex;
+    width: 100%;
+}
+
+
+/* ==================================================
+   PIED DE PAGE
+   ================================================== */
+
+.site-footer {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+
+    padding: 1rem 2rem;
+
+    border-top: 1px solid var(--border);
+    background: var(--background);
+}
+
+.site-footer .copyright,
+.site-footer .app-version,
+.site-footer .app-version a {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.site-footer .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+}
+
+.site-footer .footer-links a {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+
+.site-footer .footer-links a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+}
+
+
+/* ==================================================
+   EN-TÊTE DE PAGE, FIL D'ARIANE, TITRES DE SECTION
+   ================================================== */
+
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+
+    margin-bottom: 1.5rem;
+}
+
+.page-heading-text {
+    min-width: 0;
+}
+
+.dashboard-page .page-title {
+    margin: 0;
+    color: var(--foreground);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.page-description {
+    margin: 0.375rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Fil d'Ariane : structure et séparateurs de Basecoat, tailles et couleurs d'EpiDev */
+.breadcrumb {
+    margin: 0 0 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.breadcrumb > ol {
+    gap: 0.25rem 0.5rem;
+}
+
+.breadcrumb li {
+    gap: 0.5rem;
+}
+
+.breadcrumb li[aria-hidden="true"] {
+    color: var(--muted-foreground);
+    opacity: 0.6;
+}
+
+.breadcrumb a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--muted-foreground);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+}
+
+/* Une seule page courante est marquée (aria-current) : celle du menu */
+.breadcrumb .breadcrumb-current {
+    color: var(--foreground);
+    font-weight: 500;
+}
+
+/* Écran tactile ou étroit : chaque lien du fil d'Ariane est une cible de 44 px de haut ; les lignes se touchent
+   (l'écart vient de la hauteur des liens), le texte garde sa taille */
+@media (max-width: 1024px), (pointer: coarse) {
+
+    .breadcrumb > ol {
+        row-gap: 0;
+    }
+
+    .breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding-block: 0;
+    }
+}
+
+.section-title {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+
+    margin-bottom: 1rem;
+}
+
+.text-muted {
+    color: var(--muted-foreground);
+}
+
+/* Une grille à une colonne ne doit pas s'élargir au contenu de ses enfants (tableaux, code) */
+.stack,
+.stack-sm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.stack {
+    gap: 1.5rem;
+}
+
+.stack-sm {
+    gap: 0.75rem;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   TABLETTE ET MOBILE
+   La barre latérale devient une barre supérieure : sa structure est dans ui.css.
+   ================================================== */
+
+@media (max-width: 1024px) {
+
+    .site-footer {
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .page-actions {
+        width: 100%;
+    }
+}

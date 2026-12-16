@@ -1,0 +1,262 @@
+{% extends "layouts/student.html" %}
+{# Tableau de bord de l'élève : reprise du dernier cours, cours en cours, activité récente et aide. #}
+{% from "components/ui.html" import page_header, empty_state, search_field, avatar, progress %}
+
+{% block title %}Tableau de bord - EpiDev{% endblock %}
+
+{% block page %}
+
+{# Progression du dernier cours consulté, bornée entre 0 et 100 #}
+{% set nb_lecons_terminees = lecons_terminees | default(0) | int %}
+{% set nb_total_lecons = total_lecons | default(0) | int %}
+{% if nb_total_lecons > 0 %}
+    {% set progression_calculee = ((nb_lecons_terminees / nb_total_lecons) * 100) | round | int %}
+{% else %}
+    {% set progression_calculee = 0 %}
+{% endif %}
+{% set progression_calculee = [0, [progression_calculee, 100] | min] | max %}
+
+{% call page_header("Bonjour " ~ prenom, "Retrouve tes cours et continue ton apprentissage.") %}
+    <form class="search-field" id="search-form" role="search">
+        {{ search_field("course-search", "Rechercher un cours…", "Rechercher un cours") }}
+    </form>
+    {{ avatar(prenom[:1] | upper, "Connecté : " ~ prenom) }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- REPRISE DE L'APPRENTISSAGE -->
+
+    <section class="card card-primary continue-card" aria-labelledby="continue-title">
+
+        <header>
+            <h2 id="continue-title">Continue sur ta lancée</h2>
+        </header>
+
+        <div class="card-body">
+
+            <div class="continue-lines">
+                {% if derniere_lecon is defined and derniere_lecon %}
+
+                    <p>
+                        {{ dernier_cours | default("Mon cours") }}
+                        <span aria-hidden="true">•</span>
+                        {{ derniere_lecon }}
+                    </p>
+
+                    {% if prochaine_etape %}
+                        <p>
+                            Prochaine étape dans {{ prochaine_etape.cours }} :
+                            {{ prochaine_etape.titre }}
+                        </p>
+                    {% endif %}
+
+                {% elif prochaine_etape %}
+
+                    <p>
+                        Commence par {{ prochaine_etape.titre }}
+                        dans {{ prochaine_etape.cours }}.
+                    </p>
+
+                {% else %}
+
+                    <p>Tu n'as pas encore de cours à consulter.</p>
+
+                {% endif %}
+            </div>
+
+            <div class="continue-bottom">
+
+                <div class="continue-progress">
+                    <span>{{ progression_calculee }} % du parcours terminé</span>
+                    {{ progress(progression_calculee, "Progression du dernier cours consulté") }}
+                </div>
+
+                {% if prochaine_etape %}
+
+                    <a href="{{ prochaine_etape.url }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
+                        {% if prochaine_etape.type == "quiz" %}
+                            Passer le QCM
+                        {% elif derniere_lecon %}
+                            Reprendre la leçon
+                        {% else %}
+                            Commencer le cours
+                        {% endif %}
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                {% elif cours %}
+
+                    <a href="{{ url_for('mes_cours') }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
+                        Découvrir mes cours <span aria-hidden="true">→</span>
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MES COURS -->
+
+    <section aria-labelledby="courses-title">
+
+        <div class="section-heading">
+            <h2 class="section-title" id="courses-title">Mes cours</h2>
+            <a href="{{ url_for('mes_cours') }}" class="btn" data-variant="link">Voir tous les cours →</a>
+        </div>
+
+        <div class="course-grid" id="courses-grid">
+
+            {% for cours_item in cours %}
+
+                {% set cours_terminees = cours_item.lecons_terminees | default(0) | int %}
+                {% set cours_total = cours_item.total_lecons | default(0) | int %}
+                {% if cours_total > 0 %}
+                    {% set cours_progression = ((cours_terminees / cours_total) * 100) | round | int %}
+                {% else %}
+                    {% set cours_progression = 0 %}
+                {% endif %}
+                {% set cours_progression = [0, [cours_progression, 100] | min] | max %}
+
+                <article
+                    class="card course-card"
+                    data-search="{{ cours_item.titre }} {{ cours_item.categorie }} {{ cours_item.description }}"
+                >
+
+                    <div class="card-body">
+
+                        <div class="course-card-head">
+                            <span class="tile tile-{{ cours_item.couleur }}" aria-hidden="true">{{ cours_item.icone }}</span>
+                        </div>
+
+                        <h3 class="course-title">
+                            <a href="{{ url_for('cours', course_id=cours_item.id) }}">{{ cours_item.titre }}</a>
+                        </h3>
+
+                        <p class="course-description">{{ cours_item.description }}</p>
+
+                        <div class="progress-row">
+                            <span>Progression</span>
+                            <strong>{{ cours_progression }} % terminé</strong>
+                        </div>
+                        {{ progress(cours_progression, "Progression : " ~ cours_item.titre) }}
+
+                    </div>
+
+                    <footer>
+
+                        <a
+                            class="btn"
+                            data-variant="outline"
+                            href="{{ cours_item.prochaine_etape.url if cours_item.prochaine_etape else url_for('mes_cours') }}"
+                        >
+                            {% if cours_item.prochaine_etape and cours_item.prochaine_etape.type == "quiz" %}
+                                Passer le QCM
+                            {% elif cours_item.prochaine_etape %}
+                                Consulter la prochaine leçon
+                            {% else %}
+                                Voir le parcours
+                            {% endif %}
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                        {% if cours_item.certificat_id %}
+                        <a
+                            class="btn"
+                            data-variant="secondary"
+                            href="{{ url_for('certificat_pdf', certificate_id=cours_item.certificat_id) }}"
+                        >
+                            Certificat obtenu : télécharger le PDF
+                            <span aria-hidden="true">↓</span>
+                        </a>
+                        {% endif %}
+
+                    </footer>
+
+                </article>
+
+            {% else %}
+
+                {{ empty_state("Aucun cours n'est disponible pour le moment.") }}
+
+            {% endfor %}
+
+        </div>
+
+        <div id="search-empty" hidden>
+            {{ empty_state("Aucun cours ne correspond à ta recherche.") }}
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVITÉS ET ASSISTANCE -->
+
+    <section class="split">
+
+        <article class="card" aria-labelledby="activity-title">
+            <header>
+                <h2 id="activity-title">Activité récente</h2>
+            </header>
+            <div class="card-body">
+                <ul class="activity-list">
+                    {% for activite in activites %}
+                        <li>
+                            <span class="activity-icon" aria-hidden="true">{{ activite.icone }}</span>
+                            <span>{{ activite.texte }}</span>
+                        </li>
+                    {% else %}
+                        <li class="activity-empty">Aucune activité récente.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </article>
+
+        <article class="card" aria-labelledby="help-title">
+            <header>
+                <h2 id="help-title">Besoin d'aide ?</h2>
+                <p>Un souci sur un cours ou un QCM ?</p>
+            </header>
+            <div class="card-body">
+                <a href="{{ url_for('assistance') }}" class="btn" data-variant="secondary">Créer un ticket</a>
+            </div>
+        </article>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Recherche des cours par nom, catégorie ou description
+    const searchInput = document.getElementById("course-search");
+    const courseCards = document.querySelectorAll(".course-card");
+    const searchEmpty = document.getElementById("search-empty");
+
+    document.getElementById("search-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+    searchInput.addEventListener("input", function () {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        courseCards.forEach(function (card) {
+            const matches = card.dataset.search.toLowerCase().includes(query);
+            card.hidden = !matches;
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        searchEmpty.hidden = visibleCount !== 0 || courseCards.length === 0;
+    });
+</script>
+{% endblock %}

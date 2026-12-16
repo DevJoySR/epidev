@@ -1,0 +1,65 @@
+{# Étape du parcours d'un cours pour l'élève (SCRUM-15) : type, adresse et statut (bloc : Validée, En cours, Verrouillée ; leçon spéciale : Terminée, Débloquée). #}
+{% macro step_type_label(step) -%}
+{%- if step.step_type == "quiz" -%}
+{{ "QCM final" if step.is_final_quiz else "QCM" }}
+{%- elif step.step_type == "remedial" -%}
+Leçon de rattrapage
+{%- elif step.step_type == "bonus" -%}
+Leçon bonus
+{%- else -%}
+Leçon
+{%- endif -%}
+{%- endmacro %}
+
+{% macro step_url(step) -%}
+{%- if step.step_type == "quiz" -%}
+{{ url_for('qcm', quiz_id=step.quiz_id) }}
+{%- else -%}
+{{ url_for('lecon', lesson_id=step.lesson_id) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro step_status(step) -%}
+{%- if step.position is none -%}
+{%- if step.status == "done" -%}
+<span class="badge quiz-status quiz-status-passed" data-variant="success">Terminée</span>
+{%- else -%}
+<span class="badge quiz-status quiz-status-in-progress" data-variant="warning">Débloquée</span>
+{%- endif -%}
+{%- elif step.status == "done" -%}
+<span class="badge quiz-status quiz-status-passed" data-variant="success">Validée</span>
+{%- elif step.status == "current" -%}
+<span class="badge quiz-status quiz-status-in-progress" data-variant="warning">En cours</span>
+{%- else -%}
+<span class="badge quiz-status quiz-status-locked" data-variant="muted">Verrouillée</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro journey_list(steps, current_lesson_id=none, next_step=none) -%}
+<ol class="course-journey">
+    {% for step in steps %}
+    {% set is_current = current_lesson_id is not none and step.lesson_id == current_lesson_id %}
+    {% set is_next = next_step is not none and (step.lesson_id, step.quiz_id) == (next_step.lesson_id, next_step.quiz_id) %}
+    <li class="course-step course-step-{{ step.status }}{% if is_current %} course-step-active{% endif %}{% if is_next %} course-step-next{% endif %}">
+        <span class="course-step-number" aria-hidden="true">{{ step.position if step.position is not none else "★" }}</span>
+        <span class="course-step-body">
+            <span class="course-step-type">
+                {{ step_type_label(step) }}
+                {% if is_next %}<span class="course-step-next-flag">Prochaine étape</span>{% endif %}
+            </span>
+            {% if step.status == "locked" %}
+            <span class="course-step-title">{{ step.title }}</span>
+            {% elif is_current %}
+            <a class="course-step-title" href="{{ step_url(step) }}" aria-current="page">{{ step.title }}</a>
+            {% else %}
+            <a class="course-step-title" href="{{ step_url(step) }}">{{ step.title }}</a>
+            {% endif %}
+            {% if step.step_type == "quiz" and step.best_score_percent is not none %}
+            <span class="course-step-score">Meilleur score : {{ step.best_score_percent|int }} % (seuil {{ step.pass_threshold }} %)</span>
+            {% endif %}
+        </span>
+        {{ step_status(step) }}
+    </li>
+    {% endfor %}
+</ol>
+{%- endmacro %}

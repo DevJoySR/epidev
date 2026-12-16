@@ -1,0 +1,67 @@
+{# Aperçu administrateur d'un QCM importé : questions dans l'ordre, choix et bonnes réponses (jamais montré aux élèves). #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, alert %}
+
+{% block title %}Aperçu du QCM - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header(preview.quiz["title"]) %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_course_preview', course_id=preview.course['id']) }}">Aperçu du cours</a>
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_import_quiz') }}">Importer un autre QCM</a>
+{% endcall %}
+
+<div class="stack">
+
+    <p class="course-status">
+        Cours « {{ preview.course["title"] }} »
+        {% if preview.course["is_published"] %}
+        {{ badge("Publié", "success") }}
+        {% else %}
+        {{ badge("Brouillon", "warning") }}
+        {% endif %}
+        · {% if preview.position %}bloc n° {{ preview.position }} ({{ "QCM final" if preview.is_final else "QCM intermédiaire" }}){% else %}hors du parcours{% endif %}
+        · réussite à {{ preview.quiz["pass_threshold"] }} %
+        · {{ "repassable" if preview.quiz["is_retakable"] else "une seule tentative" }}
+    </p>
+
+    {% call alert("warning", "note") %}
+        Page réservée aux administrateurs : elle affiche les bonnes réponses, que les élèves ne voient qu'après avoir soumis leur tentative.
+    {% endcall %}
+
+    {% for question in preview.questions %}
+    <article class="card">
+
+        <header>
+            <h2>Question {{ question.position }}</h2>
+        </header>
+
+        <div class="stack">
+            <p>{{ question.text }}</p>
+            {% if question.code_snippet %}
+            <pre class="code-sample"><code>{{ question.code_snippet }}</code></pre>
+            {% endif %}
+            <p class="text-muted">
+                {{ "Choix multiples : toutes les bonnes réponses doivent être cochées." if question.is_multiple else "Choix unique." }}
+                {% if question.lesson_title %}Leçon liée : « {{ question.lesson_title }} ».{% endif %}
+            </p>
+            <ol class="bullet-list">
+                {% for option in question.options %}
+                <li>
+                    {{ option.text }}
+                    {% if option.is_correct %}{{ badge("✓ Bonne réponse", "success") }}{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+    </article>
+    {% else %}
+    <p class="text-muted">Ce QCM n'a aucune question.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

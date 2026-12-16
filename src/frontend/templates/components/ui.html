@@ -1,0 +1,153 @@
+{#- Macros du design system, sur les composants de Basecoat (CSS : vendor/basecoat/ et css/components.css).
+    Usage : {% from "components/ui.html" import badge, progress, breadcrumbs, page_header, alert, empty_state, dialog, avatar, search_field, filter_group, password_field, metric_card, feedback %}
+    « page_header », « alert », « empty_state » et « dialog » acceptent un bloc {% call %} pour leur contenu libre.
+    Aucun gestionnaire en ligne (onclick…) ni style en ligne : la CSP de la page d'une leçon les interdit. -#}
+{% from "components/icons.html" import icon %}
+
+{#- variant : secondary (défaut), default, outline, destructive (Basecoat), success, warning, muted (EpiDev). -#}
+{% macro badge(text, variant="secondary") -%}
+<span class="badge"{% if variant != "default" %} data-variant="{{ variant }}"{% endif %}>{{ text }}</span>
+{%- endmacro %}
+
+{#- Barre de progression native : lisible par les lecteurs d'écran et sans style en ligne. -#}
+{% macro progress(value, label, max=100) -%}
+<progress class="progress" max="{{ max }}" value="{{ value }}" aria-label="{{ label }}">{{ value }} %</progress>
+{%- endmacro %}
+
+{#- items : liste de (libellé, adresse) ; le dernier n'a pas d'adresse et désigne la page courante (le menu porte déjà aria-current). -#}
+{% macro breadcrumbs(items) -%}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+    <ol>
+        {%- for label, url in items %}
+        {%- if not loop.first %}
+        <li aria-hidden="true">{{ icon("chevron-right") }}</li>
+        {%- endif %}
+        <li>
+            {%- if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<span class="breadcrumb-current">{{ label }}</span>{% endif -%}
+        </li>
+        {%- endfor %}
+    </ol>
+</nav>
+{%- endmacro %}
+
+{% macro page_header(title, description=none, title_id=none) -%}
+<header class="page-heading">
+    <div class="page-heading-text">
+        <h1 class="page-title"{% if title_id %} id="{{ title_id }}"{% endif %}>{{ title }}</h1>
+        {% if description %}<p class="page-description">{{ description }}</p>{% endif %}
+    </div>
+    {% if caller %}<div class="page-actions">{{ caller() }}</div>{% endif %}
+</header>
+{%- endmacro %}
+
+{#- variant : default, success, warning ou destructive. Une erreur utilise role="alert", une information role="status". -#}
+{% macro alert(variant="default", role="status", title=none) -%}
+{%- set icon_names = {"success": "circle-check", "warning": "triangle-alert", "destructive": "circle-alert"} -%}
+<div class="alert"{% if variant != "default" %} data-variant="{{ variant }}"{% endif %} role="{{ role }}">
+    {{ icon(icon_names.get(variant, "info")) }}
+    {% if title %}<h2>{{ title }}</h2>{% endif %}
+    <section>{{ caller() }}</section>
+</div>
+{%- endmacro %}
+
+{% macro empty_state(title, description=none) -%}
+<section class="empty">
+    <header>
+        <h2>{{ title }}</h2>
+        {% if description %}<p>{{ description }}</p>{% endif %}
+    </header>
+    {% if caller %}<footer>{{ caller() }}</footer>{% endif %}
+</section>
+{%- endmacro %}
+
+{#- Boîte de dialogue native : un bouton portant data-dialog-open="<id>" l'ouvre (navigation.js). -#}
+{% macro dialog(id, title, description=none) -%}
+<dialog id="{{ id }}" class="dialog" aria-labelledby="{{ id }}-title"{% if description %} aria-describedby="{{ id }}-description"{% endif %}>
+    <div>
+        <header>
+            <h2 id="{{ id }}-title">{{ title }}</h2>
+            {% if description %}<p id="{{ id }}-description">{{ description }}</p>{% endif %}
+        </header>
+        <section>{{ caller() }}</section>
+        <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Fermer" data-dialog-close>{{ icon("close") }}</button>
+    </div>
+</dialog>
+{%- endmacro %}
+
+{% macro avatar(initials, label) -%}
+<span class="avatar" role="img" aria-label="{{ label }}" title="{{ label }}"><span aria-hidden="true">{{ initials }}</span></span>
+{%- endmacro %}
+
+{#- Indicateur chiffré : libellé, valeur, précision (cartes « metric-card », dans une grille « metric-grid »). -#}
+{% macro metric_card(label, value, detail=none) -%}
+<article class="card metric-card">
+    <div class="card-body">
+        <p class="metric-label">{{ label }}</p>
+        <p class="metric-value">{{ value }}</p>
+        {% if detail %}<p class="metric-label">{{ detail }}</p>{% endif %}
+    </div>
+</article>
+{%- endmacro %}
+
+{#- Retour d'une action de l'administrateur : un succès (role="status") et/ou une erreur (role="alert"). -#}
+{% macro feedback(success=none, error=none) -%}
+{% if success %}{% call alert("success") %}{{ success }}{% endcall %}{% endif %}
+{% if error %}{% call alert("destructive", "alert") %}{{ error }}{% endcall %}{% endif %}
+{%- endmacro %}
+
+{#- Champ de recherche avec loupe (« Input Group » de Basecoat). -#}
+{% macro search_field(id, placeholder, label, name=none, value=none) -%}
+<div class="input-group">
+    <input type="search" id="{{ id }}" placeholder="{{ placeholder }}" aria-label="{{ label }}"
+        {%- if name %} name="{{ name }}"{% endif %}
+        {%- if value %} value="{{ value }}"{% endif %}>
+    <span data-align="start" aria-hidden="true">{{ icon("search") }}</span>
+</div>
+{%- endmacro %}
+
+{#- Champ de mot de passe avec son bouton « Afficher / Masquer » (« Input Group » de Basecoat ; script : js/password-toggle.js).
+    toggle_label est le nom accessible du bouton (« Afficher la confirmation »), hide_label celui qu'il prend une fois le mot de passe visible. -#}
+{% macro password_field(id, name, label, placeholder, autocomplete, min_length=none, max_length=none, autofocus=false, toggle_label="Afficher le mot de passe", hide_label="Masquer le mot de passe") -%}
+<div role="group" class="field">
+    <label for="{{ id }}">{{ label }}</label>
+    <div class="input-group">
+        <input
+            type="password"
+            id="{{ id }}"
+            name="{{ name }}"
+            placeholder="{{ placeholder }}"
+            autocomplete="{{ autocomplete }}"
+            {%- if min_length %} minlength="{{ min_length }}"{% endif %}
+            {%- if max_length %} maxlength="{{ max_length }}"{% endif %}
+            {%- if autofocus %} autofocus{% endif %}
+            required
+        >
+        <div role="group" data-align="inline-end">
+            <button
+                type="button"
+                class="btn"
+                data-variant="ghost"
+                data-size="sm"
+                data-password-toggle="{{ id }}"
+                data-show-label="{{ toggle_label }}"
+                data-hide-label="{{ hide_label }}"
+                aria-label="{{ toggle_label }}"
+                aria-pressed="false"
+            >Afficher</button>
+        </div>
+    </div>
+</div>
+{%- endmacro %}
+
+{#- Filtre à choix unique : groupe de boutons radio (« Toggle Group » de Basecoat). options : liste de (valeur, libellé). -#}
+{% macro filter_group(name, label, options, checked) -%}
+<fieldset class="filter-group">
+    <legend class="visually-hidden">{{ label }}</legend>
+    {%- for value, text in options %}
+    <label class="btn" data-variant="outline" data-size="sm">
+        <input type="radio" name="{{ name }}" value="{{ value }}"{% if value == checked %} checked{% endif %}>
+        {{ text }}
+    </label>
+    {%- endfor %}
+</fieldset>
+{%- endmacro %}

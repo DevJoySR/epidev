@@ -1,0 +1,230 @@
+{# Tableau de bord du professeur : indicateurs, suivi des élèves de ses groupes (avec recherche) et progression des groupes. #}
+{% extends "layouts/teacher.html" %}
+{% from "components/ui.html" import page_header, badge, search_field, avatar, progress %}
+
+{% block title %}Tableau de bord professeur - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set statistiques = statistiques | default({}, true) %}
+{% set eleves = eleves | default([], true) %}
+{% set groupes = groupes | default([], true) %}
+
+{% call page_header("Tableau de bord professeur", "Suivez les groupes et la progression de vos élèves.") %}
+    <form class="search-field" id="teacher-search-form" role="search">
+        {{ search_field("teacher-search", "Rechercher…", "Rechercher un élève") }}
+    </form>
+    {{ avatar(session.get('user_first_name', 'P')[:1] | upper, "Profil professeur") }}
+    {{ badge("PROFESSEUR") }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- INDICATEURS -->
+
+    <section class="metric-grid" aria-label="Statistiques professeur">
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Élèves suivis</p>
+                <p class="metric-value">{{ statistiques.get('eleves', 0) }}</p>
+                <p class="metric-label">Dans mes groupes</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Groupes attribués</p>
+                <p class="metric-value">{{ statistiques.get('groupes', 0) }}</p>
+                <p class="metric-label">Attribués par l'admin</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">QCM consultés</p>
+                <p class="metric-value">{{ statistiques.get('qcm', 0) }}</p>
+                <p class="metric-label">Ce mois-ci</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Progression moyenne</p>
+                <p class="metric-value">{{ statistiques.get('progression', 0) }} %</p>
+                <p class="metric-label">De mes élèves</p>
+            </div>
+        </article>
+
+    </section>
+
+    <div class="split">
+
+        <!-- SUIVI DES ÉLÈVES -->
+
+        <section class="card" aria-labelledby="students-title">
+
+            <header>
+                <h2 id="students-title">Suivi de mes élèves</h2>
+                <p>Résultats de mes groupes</p>
+            </header>
+
+            <div class="card-body card-body-flush">
+                <div class="table-container">
+                    <table class="table follow-up-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Élève</th>
+                                <th scope="col">Cours</th>
+                                <th scope="col">Progression</th>
+                                <th scope="col">Note du QCM</th>
+                                <th scope="col">Résultat</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="teacher-students-body">
+
+                            {% for eleve in eleves %}
+                            {% set progression = [0, [eleve.progression | default(0) | int, 100] | min] | max %}
+                            <tr
+                                class="teacher-student-row"
+                                data-search="{{ eleve.nom | default('') }} {{ eleve.cours | default('') }}"
+                            >
+                                <td class="cell-strong">{{ eleve.nom }}</td>
+                                <td>{{ eleve.cours }}</td>
+                                <td>
+                                    {{ progression }} %
+                                    {% if eleve.etapes | default(0) %}
+                                    <span class="cell-detail">{{ eleve.etapes_faites }} / {{ eleve.etapes }} étapes</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if eleve.note is defined and eleve.note is not none %}
+                                    {{ eleve.note }} %
+                                    {% else %}
+                                    <span class="text-muted">Non passé</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if eleve.reussi | default(false) %}
+                                    {{ badge("Réussi", "success") }}
+                                    {% else %}
+                                    {{ badge("Échoué", "destructive") }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr class="teacher-empty-row">
+                                <td colspan="5" class="cell-empty">Aucun résultat d'élève disponible.</td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <p class="cell-empty" id="teacher-search-empty" hidden>
+                    Aucun élève ne correspond à votre recherche.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- COLONNE DE DROITE -->
+
+        <div class="stack">
+
+            <section class="card" aria-labelledby="quick-title">
+
+                <header>
+                    <h2 id="quick-title">Accès rapides</h2>
+                </header>
+
+                <div class="quick-actions">
+                    <a class="btn" href="{{ url_for('teacher_students') }}">Voir mes élèves <span aria-hidden="true">→</span></a>
+                    <a class="btn" data-variant="outline" href="{{ url_for('teacher_results') }}">Voir les résultats <span aria-hidden="true">→</span></a>
+                </div>
+
+            </section>
+
+            <section class="card" aria-labelledby="groups-title">
+
+                <header>
+                    <h2 id="groups-title">Progression des groupes</h2>
+                    <p>{{ groupes | length }} {{ "groupe" if groupes | length == 1 else "groupes" }}</p>
+                </header>
+
+                <div>
+                    {% if groupes %}
+                    <ul class="group-progress-list">
+                        {% for groupe in groupes %}
+                        {% set progression = [0, [groupe.progression | default(0) | int, 100] | min] | max %}
+                        <li class="group-progress-item">
+                            <div class="progress-row">
+                                <strong>{{ groupe.nom }}</strong>
+                                <span>{{ progression }} %</span>
+                            </div>
+                            {{ progress(progression, "Progression du groupe " ~ groupe.nom) }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">Aucun groupe attribué pour le moment.</p>
+                    {% endif %}
+                </div>
+
+                <footer>
+                    <a class="link link-action" href="{{ url_for('teacher_groups') }}">Voir mes groupes →</a>
+                </footer>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Recherche d'un élève ou d'un cours dans le tableau de suivi
+    const searchForm = document.getElementById("teacher-search-form");
+    const searchInput = document.getElementById("teacher-search");
+    const studentRows = document.querySelectorAll(".teacher-student-row");
+    const searchEmpty = document.getElementById("teacher-search-empty");
+
+    if (!searchForm || !searchInput || !searchEmpty) {
+        return;
+    }
+
+    searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+    searchInput.addEventListener("input", function () {
+
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        studentRows.forEach(function (row) {
+            const matches = row.dataset.search.toLowerCase().includes(query);
+            row.hidden = !matches;
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        searchEmpty.hidden = (visibleCount !== 0 || studentRows.length === 0);
+
+    });
+
+});
+</script>
+{% endblock %}

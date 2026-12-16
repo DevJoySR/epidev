@@ -1,0 +1,544 @@
+/* ==================================================
+   EXTENSIONS EPIDEV DES COMPOSANTS BASECOAT
+   --------------------------------------------------
+   Basecoat fournit le bouton, le badge, la carte, l'alerte, le champ, le
+   tableau, l'état vide, le dialogue et le fil d'Ariane. Ce fichier ne contient
+   que ce qu'il ne couvre pas : les états « réussi » et « attention »
+   (Basecoat n'a pas ces variantes), la barre de progression native (le
+   composant officiel écrit un style en ligne, interdit par la CSP de la page
+   d'une leçon), le texte des boutons qui passe à la ligne, les choix de QCM
+   et les cibles tactiles. Le CSS d'EpiDev n'est pas dans une couche : il
+   l'emporte sur les couches de Basecoat sans !important.
+   ================================================== */
+
+
+/* ==================================================
+   BOUTON
+   Le libellé passe à la ligne : un texte long ne déborde plus à 320 px.
+   ================================================== */
+
+/* ui.css limite les svg à 100 % de leur colonne : dans un conteneur sans largeur propre (bouton, groupe
+   de champ, alerte), une icône tombait à 0 */
+.dashboard-content svg.icon {
+    max-width: none;
+    flex-shrink: 0;
+}
+
+.btn {
+    height: auto;
+    min-height: 2.25rem;
+    white-space: normal;
+    text-align: center;
+}
+
+.btn[data-size="sm"] {
+    min-height: 2rem;
+}
+
+.btn[data-size="lg"] {
+    min-height: 2.75rem;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* Bouton d'envoi en cours (data-pending-label sur son formulaire, navigation.js) : Basecoat l'estompe déjà
+   (opacity 50 %, pointer-events none), ce curseur annonce en plus l'attente plutôt qu'un simple blocage. */
+.btn[aria-busy="true"] {
+    cursor: progress;
+}
+
+/* Cibles tactiles d'au moins 44 px (WCAG 2.2, critère 2.5.8). Les cases et boutons radio en sont exclus : leur étiquette,
+   plus grande que 44 px, sert de cible, et une hauteur imposée les déformerait en pastilles */
+@media (max-width: 1024px), (pointer: coarse) {
+
+    .btn,
+    .btn[data-size="sm"],
+    .input:not([type="radio"], [type="checkbox"]),
+    .select {
+        min-height: 2.75rem;
+    }
+
+    .btn[data-size^="icon"] {
+        min-width: 2.75rem;
+    }
+}
+
+
+/* ==================================================
+   BADGE ET ALERTE : ÉTATS ABSENTS DE BASECOAT
+   « quiz-status » est le statut d'un QCM ou d'une étape, rendu comme un badge.
+   ================================================== */
+
+.badge[data-variant="success"] {
+    border-color: transparent;
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.badge[data-variant="warning"] {
+    border-color: transparent;
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.badge[data-variant="muted"] {
+    border-color: transparent;
+    background: var(--muted);
+    color: var(--muted-foreground);
+}
+
+.badge[data-variant="destructive"] {
+    border-color: transparent;
+    background: var(--destructive-soft);
+    color: var(--destructive);
+}
+
+.alert[data-variant="success"] {
+    border-color: color-mix(in srgb, var(--success) 30%, transparent);
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.alert[data-variant="warning"] {
+    border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.alert[data-variant="destructive"] {
+    border-color: color-mix(in srgb, var(--destructive) 30%, transparent);
+    background: var(--destructive-soft);
+    color: var(--destructive);
+}
+
+.alert > :is(h2, p, section) {
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   CARTE
+   ================================================== */
+
+/* Lien de texte (Basecoat n'a pas de classe pour un lien dans un paragraphe) */
+.link {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.link:hover {
+    color: color-mix(in srgb, var(--primary) 80%, var(--foreground));
+}
+
+/* Lien isolé (hors phrase), comme « ← Retour aux tickets » : cible de 44 px de haut */
+.link-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+/* « Afficher / Masquer le mot de passe » : 44 px de haut et de large au moins ; le champ grandit avec lui
+   et la saisie garde toute la hauteur du groupe */
+.input-group:has([data-password-toggle]) {
+    height: auto;
+    min-height: 2.75rem;
+}
+
+.input-group:has([data-password-toggle]) > input {
+    align-self: stretch;
+}
+
+.input-group [data-password-toggle] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+}
+
+/* Champ à bouton intégré (mot de passe, recherche) : Basecoat entoure le groupe d'un halo à 50 % de transparence quand
+   sa saisie a le focus (2,14:1 sur blanc). Le contour plein de l'interface entoure le groupe entier, au lieu de la seule
+   saisie ; un bouton du groupe qui a le focus garde son propre contour. */
+.input-group:focus-within {
+    --tw-ring-color: transparent;
+}
+
+.input-group:has(> input:focus-visible) {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 2px;
+}
+
+.input-group > input:focus-visible {
+    outline: none !important;
+}
+
+/* Carte mise en avant (reprise du dernier cours) : son fond a la couleur du contour de focus, qui devient celle du texte */
+.card.card-primary {
+    --ui-focus: var(--primary-foreground);
+    border-color: transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.card-primary > header > p {
+    color: inherit;
+    opacity: 0.9;
+}
+
+/* L'action de reprise est la plus utile de la page : fond plein (au lieu du gris pâle habituel d'un bouton
+   secondaire) et texte en gras de la couleur de marque, pour qu'elle reste la chose la plus visible de la carte. */
+.continue-cta {
+    background: var(--primary-foreground);
+    color: var(--primary);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+}
+
+.continue-cta:hover {
+    background: color-mix(in srgb, var(--primary-foreground) 90%, var(--primary));
+}
+
+/* Liste en pleine largeur (tickets, notifications, progression) : les lignes portent leur marge */
+.card-body-flush {
+    padding: 0;
+}
+
+.card > header + .card-body-flush {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+/* Basecoat aligne le pied de carte sans espacer ses boutons */
+.card > footer {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Sur écran étroit, l'action d'un en-tête de carte passe sous le titre au lieu de l'écraser */
+@media (max-width: 640px) {
+    .card > header:has(> .card-action) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card > header > .card-action {
+        grid-column: 1;
+        grid-row: auto;
+        place-self: start;
+        margin-top: 0.5rem;
+    }
+}
+
+
+/* ==================================================
+   BARRE DE PROGRESSION
+   Élément <progress> natif : accessible, sans style en ligne.
+   ================================================== */
+
+progress.progress {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+
+    background: var(--secondary);
+    color: var(--primary);
+}
+
+progress.progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--secondary);
+}
+
+progress.progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 0.3s ease;
+}
+
+progress.progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+.card-primary progress.progress,
+.card-primary progress.progress::-webkit-progress-bar {
+    background: color-mix(in srgb, var(--primary-foreground) 30%, transparent);
+}
+
+.card-primary progress.progress::-webkit-progress-value,
+.card-primary progress.progress::-moz-progress-bar {
+    background: var(--primary-foreground);
+}
+
+
+/* ==================================================
+   TABLEAU
+   ================================================== */
+
+/* Le cadre de défilement de Basecoat remplace les ombres latérales des feuilles héritées */
+.table-container {
+    background: none;
+}
+
+.table th,
+.table td {
+    white-space: normal;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.cell-strong {
+    font-weight: 600;
+}
+
+.cell-empty {
+    padding: 1.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+/* Filtre « select » de Basecoat placé dans une barre d'outils : largeur naturelle plutôt que pleine largeur */
+.select-field {
+    flex: 0 1 15rem;
+    min-width: 11rem;
+}
+
+
+/* ==================================================
+   ÉTAT VIDE
+   ================================================== */
+
+.empty {
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--input);
+    border-radius: var(--radius-lg);
+}
+
+
+/* ==================================================
+   BOÎTE DE DIALOGUE (élément <dialog> natif, ouverte par navigation.js)
+   ================================================== */
+
+.dialog {
+    /* La remise à zéro « * { margin: 0 } » (login.css, Basecoat) annule le centrage natif du <dialog> */
+    margin: auto;
+    max-height: calc(100% - 2rem);
+}
+
+.dialog > * {
+    max-width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+}
+
+.dialog::backdrop {
+    background: var(--overlay);
+}
+
+
+/* ==================================================
+   CHOIX D'UN QCM : un grand rectangle cliquable (cible de 44 px au moins)
+   Le bouton radio ou la case est celui de Basecoat (.input) ; le choix
+   coché prend la couleur principale.
+   ================================================== */
+
+.quiz-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+}
+
+.quiz-option {
+    display: block;
+
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--card);
+    color: var(--foreground);
+
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    cursor: pointer;
+
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.quiz-option:hover {
+    border-color: var(--input);
+    background: var(--muted);
+}
+
+.quiz-option:has(input:checked) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+
+.quiz-option:has(input:focus-visible) {
+    border-color: var(--ring);
+}
+
+.quiz-option .field {
+    align-items: flex-start;
+}
+
+.quiz-option span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+
+    .quiz-option {
+        min-height: 3rem;
+    }
+}
+
+
+/* ==================================================
+   FILTRE (groupe de boutons radio, comme le « Toggle Group » de Basecoat)
+   ================================================== */
+
+.filter-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.filter-group .btn {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+}
+
+.filter-group .btn:hover {
+    color: var(--foreground);
+}
+
+.filter-group .btn:has(input:checked) {
+    background: var(--background);
+    box-shadow: var(--shadow-sm);
+    color: var(--foreground);
+}
+
+.filter-group .btn:has(input:focus-visible) {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 2px;
+}
+
+
+/* ==================================================
+   FORMULAIRES EN GRILLE
+   « field-wide » prend toute la largeur, « form-grid-single » une seule colonne.
+   ================================================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem 1.25rem;
+    align-items: end;
+}
+
+.form-grid-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.form-grid .field-wide {
+    grid-column: 1 / -1;
+}
+
+/* Basecoat ne remplit que les div et section d'une carte : un formulaire porte son propre retrait */
+.card > form.form-grid {
+    padding-inline: 1.5rem;
+}
+
+.code-field {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+}
+
+.checkbox-group {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.checkbox-group legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.checkbox-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+.checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+}
+
+
+/* ==================================================
+   LISTES DE TEXTE ET CODE
+   Le préflight de Basecoat retire puces et numéros : les listes de texte les gardent.
+   ================================================== */
+
+.bullet-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+ol.bullet-list {
+    list-style: decimal;
+}
+
+.bullet-list li + li {
+    margin-top: 0.375rem;
+}
+
+.code-sample {
+    overflow-x: auto;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+}
+
+code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+}

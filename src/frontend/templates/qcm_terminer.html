@@ -1,0 +1,99 @@
+{% extends "layouts/student.html" %}
+{# Récapitulatif de la tentative en cours avant soumission : réponses données et manquantes, conséquences de la soumission, puis bouton de soumission. #}
+{% from "components/ui.html" import page_header, breadcrumbs, alert %}
+
+{% block title %}Terminer - {{ overview.quiz["title"] }} - EpiDev{% endblock %}
+
+{% block page %}
+
+{% set attempt_progress = overview.attempt_in_progress %}
+{% set unanswered_count = attempt_progress.unanswered_positions | length %}
+{% set first_unanswered = attempt_progress.unanswered_positions[0] if attempt_progress.unanswered_positions else 1 %}
+
+{{ breadcrumbs([
+    ("Mes cours", url_for('mes_cours')),
+    (overview.course_title, url_for('cours', course_id=overview.quiz['course_id'])),
+    (overview.quiz["title"], url_for('qcm', quiz_id=overview.quiz['id']))
+]) }}
+{{ page_header(
+    "Terminer le QCM",
+    attempt_progress.answered_count ~ " question(s) répondue(s) sur " ~ overview.question_count ~ ". Vérifiez-les avant de soumettre : une fois soumise, la tentative ne peut plus être modifiée."
+) }}
+
+<section class="card" aria-labelledby="quiz-recap-title">
+
+    <header>
+        <h2 id="quiz-recap-title">Récapitulatif</h2>
+    </header>
+
+    <div class="card-body stack-sm">
+
+        <dl class="facts">
+            <div>
+                <dt>Questions</dt>
+                <dd>{{ overview.question_count }}</dd>
+            </div>
+            <div>
+                <dt>Répondues</dt>
+                <dd>{{ attempt_progress.answered_count }}</dd>
+            </div>
+            <div>
+                <dt>Sans réponse</dt>
+                <dd>{{ unanswered_count }}</dd>
+            </div>
+        </dl>
+
+        {% if attempt_progress.unanswered_positions %}
+        {% call alert("warning", "note") %}Questions sans réponse : elles compteront comme fausses.{% endcall %}
+        <ul class="quiz-unanswered">
+            {% for position in attempt_progress.unanswered_positions %}
+            <li>
+                <a href="{{ url_for('qcm_question', quiz_id=overview.quiz['id'], position=position) }}">
+                    Question {{ position }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Vous avez répondu à toutes les questions.</p>
+        {% endif %}
+
+        <div class="quiz-consequences" id="quiz-consequences">
+            <h3>Si vous soumettez maintenant</h3>
+            <ul>
+                <li>Votre tentative est corrigée tout de suite et ne peut plus être modifiée.</li>
+                {% if unanswered_count %}
+                <li>{{ unanswered_count }} question{{ "s" if unanswered_count > 1 }} sans réponse compte{{ "nt" if unanswered_count > 1 }} comme fausse{{ "s" if unanswered_count > 1 }}.</li>
+                {% endif %}
+                <li>Le seuil de réussite est de {{ overview.quiz["pass_threshold"] }} %.</li>
+                {% if overview.quiz["is_retakable"] %}
+                <li>Vous pourrez repasser ce QCM : la meilleure note est retenue.</li>
+                {% else %}
+                <li>Ce QCM n'est pas repassable : cette note sera définitive.</li>
+                {% endif %}
+            </ul>
+        </div>
+
+    </div>
+
+    <footer>
+        <form
+            method="post"
+            action="{{ url_for('submit_qcm_attempt', quiz_id=overview.quiz['id']) }}"
+            class="form-actions"
+            data-pending-label="Correction en cours…"
+        >
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <input type="hidden" name="attempt_id" value="{{ attempt_progress.attempt_id }}">
+            <a class="btn" data-variant="outline" href="{{ url_for('qcm_question', quiz_id=overview.quiz['id'], position=first_unanswered) }}">
+                <span aria-hidden="true">←</span> {% if unanswered_count %}Répondre aux questions manquantes{% else %}Revoir mes réponses{% endif %}
+            </a>
+            <button type="submit" class="btn" aria-describedby="quiz-consequences">
+                Soumettre le QCM <span aria-hidden="true">→</span>
+            </button>
+        </form>
+    </footer>
+
+</section>
+
+{% endblock %}

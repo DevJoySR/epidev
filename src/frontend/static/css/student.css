@@ -1,0 +1,1582 @@
+/* ==================================================
+   ESPACE ÉLÈVE : MOTIFS DE PAGE
+   --------------------------------------------------
+   Assemble les composants de Basecoat (et leurs extensions, components.css) pour les pages de l'élève :
+   tableau de bord, cours, leçons, QCM, certificats, assistance,
+   notifications et progression. Les couleurs viennent des variables de thème
+   (la palette des pastilles de cours est définie ci-dessous).
+   ================================================== */
+
+:root {
+    --tile-blue: hsl(217 91% 60%);
+    --tile-green: hsl(152 60% 45%);
+    --tile-orange: hsl(28 90% 55%);
+    --tile-purple: hsl(262 70% 62%);
+    --tile-gold: hsl(45 90% 50%);
+}
+
+
+/* ==================================================
+   MISES EN PAGE
+   ================================================== */
+
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-field {
+    flex: 1 1 16rem;
+    max-width: 24rem;
+}
+
+.page-heading .search-field {
+    flex: 0 0 auto;
+    width: 16rem;
+    max-width: 100%;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.facts > div {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.facts dt {
+    margin: 0 0 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.facts dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.form-actions-end {
+    justify-content: flex-end;
+}
+
+
+/* Les grilles à une colonne rétrécissent avec leur conteneur (tableau défilant, code, titres longs) */
+.continue-card .card-body,
+.continue-lines,
+.lesson-main,
+.lesson-actions .card-body,
+.lesson-complete-form,
+.quiz-progress,
+.quiz-score .card-body,
+.quiz-correction .card-body,
+.quiz-options,
+.quiz-correction-options,
+.course-journey,
+.course-progress-summary,
+.course-path,
+.metric-card .card-body,
+.certificate-info,
+.locked-certificate .card-body,
+.progress-global,
+.ticket-form,
+.ticket-conversation,
+.activity-list,
+.notification-list,
+.ticket-list,
+.progress-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+
+/* ==================================================
+   TABLEAU DE BORD : REPRISE
+   ================================================== */
+
+.continue-card .card-body {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.continue-card > header h2 {
+    font-size: 1.375rem;
+}
+
+.continue-lines {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    opacity: 0.95;
+}
+
+.continue-lines p {
+    margin: 0;
+}
+
+.continue-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.continue-progress {
+    display: grid;
+    flex: 1 1 16rem;
+    gap: 0.5rem;
+    max-width: 28rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* ==================================================
+   CARTES DE COURS
+   ================================================== */
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+}
+
+.course-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.course-card[hidden] {
+    display: none;
+}
+
+.course-card .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.course-card > footer {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.course-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 2.5rem;
+    height: 2.5rem;
+
+    border-radius: var(--radius);
+    background: var(--secondary);
+    color: var(--foreground);
+
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.tile-blue {
+    background: color-mix(in srgb, var(--tile-blue) 16%, var(--card));
+}
+
+.tile-green {
+    background: color-mix(in srgb, var(--tile-green) 16%, var(--card));
+}
+
+.tile-orange {
+    background: color-mix(in srgb, var(--tile-orange) 16%, var(--card));
+}
+
+.tile-purple {
+    background: color-mix(in srgb, var(--tile-purple) 16%, var(--card));
+}
+
+.tile-gold {
+    background: color-mix(in srgb, var(--tile-gold) 18%, var(--card));
+}
+
+.course-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.course-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.course-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.course-description {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+.course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.progress-row strong {
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.course-details {
+    border-top: 1px solid var(--border);
+    padding-top: 0.5rem;
+}
+
+.course-details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+}
+
+.course-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.course-details summary::after {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: 0.25rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.course-details[open] summary::after {
+    transform: rotate(-135deg);
+}
+
+.course-details summary:hover {
+    color: var(--foreground);
+}
+
+.course-details[open] summary {
+    margin-bottom: 0.5rem;
+}
+
+.course-path {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-path-step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.course-path-number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 1.5rem;
+    height: 1.5rem;
+
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.course-path-step-completed .course-path-number {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.course-path-step-open .course-path-number {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.course-path-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.course-path-kind {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+}
+
+.course-path-content a {
+    color: var(--primary);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.course-path-content > span:last-child {
+    overflow-wrap: anywhere;
+}
+
+.course-path-step-locked .course-path-content > span:last-child {
+    color: var(--muted-foreground);
+}
+
+.course-path-status {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   ACTIVITÉ ET AIDE
+   ================================================== */
+
+.activity-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.9375rem;
+}
+
+.activity-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--secondary);
+}
+
+.activity-empty {
+    color: var(--muted-foreground);
+}
+
+
+/* ==================================================
+   PARCOURS D'UN COURS ET SOMMAIRE D'UNE LEÇON
+   ================================================== */
+
+.course-journey {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--card);
+}
+
+.course-step-active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+
+/* Prochaine étape recommandée (identifiée par le backend, pas seulement « status == current » : une leçon
+   spéciale déjà débloquée est aussi « current » sans être la suite à faire) : liseré et bandeau de couleur, comme
+   la page courante du menu (shell.css), pour que l'étape à faire ressorte même au milieu de plusieurs « En cours ». */
+.course-step-next {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 6%, var(--card));
+    box-shadow: inset 0.1875rem 0 0 0 var(--primary);
+}
+
+.course-step-next-flag {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 14%, var(--card));
+    color: var(--primary);
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+.course-step-number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 1.75rem;
+    height: 1.75rem;
+
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.course-step-done .course-step-number {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.course-step-current .course-step-number {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.course-step-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.course-step-type {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+}
+
+.course-step-title {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+a.course-step-title {
+    display: inline-block;
+    padding-block: 0.125rem;
+    text-decoration: none;
+}
+
+a.course-step-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.course-step-locked .course-step-title {
+    color: var(--muted-foreground);
+}
+
+.course-step-score {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.course-progress-summary {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.course-progress-summary p {
+    margin: 0;
+}
+
+
+/* ==================================================
+   LEÇON
+   ================================================== */
+
+.lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.lesson-main {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+.lesson-summary {
+    position: sticky;
+    top: 1.5rem;
+}
+
+.lesson-summary .course-step {
+    padding: 0.5rem 0.625rem;
+}
+
+.lesson-summary-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.lesson-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius);
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.lesson-complete-form {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+}
+
+.lesson-complete-form p {
+    margin: 0;
+}
+
+.lesson-actions .card-body {
+    display: grid;
+    gap: 1.25rem;
+}
+
+/* La redirection de « Terminer la leçon » vise cette carte : elle s'ouvre avec un peu d'air au-dessus */
+.lesson-actions {
+    scroll-margin-top: 1rem;
+}
+
+/* La carte reçoit le focus de l'ancre (tabindex="-1") : pas de cadre, le focus passe ensuite à la prochaine action */
+.lesson-actions:focus {
+    outline: none;
+}
+
+/* Focus donné par script après la validation : le navigateur ne le tient pas pour « visible » sur une page qu'on vient de
+   charger, or la prochaine action doit se voir (clavier comme souris) */
+[data-focus-after-completion]:focus {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 2px;
+}
+
+/* La confirmation reste lisible dans la carte (les paragraphes du composant d'alerte n'ont pas de marge) */
+.lesson-actions .alert p {
+    margin: 0;
+}
+
+.lesson-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.lesson-navigation p {
+    margin: 0;
+}
+
+/* Le bouton « Terminer la leçon » prend ce curseur pendant l'envoi : voir .btn[aria-busy="true"] (components.css) */
+
+/* Contenu HTML d'une leçon (balises de la liste blanche de course_html.py) */
+
+.lesson-content {
+    font-size: 1rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+}
+
+/* Largeur de ligne confortable pour le texte (environ 70 caractères) : au-delà d'environ 1100 px de fenêtre,
+   la colonne de lecture s'élargit jusqu'à ~800 px (page-max-width moins le sommaire), trop large pour suivre
+   une ligne des yeux. Images, vidéos, tableaux et code gardent toute la largeur disponible, utile pour eux. */
+.lesson-content :is(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote) {
+    max-width: 68ch;
+}
+
+.lesson-content h1,
+.lesson-content h2,
+.lesson-content h3,
+.lesson-content h4,
+.lesson-content h5,
+.lesson-content h6 {
+    margin: 1.75em 0 0.5em;
+    color: var(--foreground);
+    line-height: 1.3;
+}
+
+.lesson-content h1 {
+    font-size: 1.75rem;
+}
+
+.lesson-content h2 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.375rem;
+}
+
+.lesson-content h3 {
+    font-size: 1.125rem;
+}
+
+.lesson-content > :first-child,
+.lesson-content section > :first-child {
+    margin-top: 0;
+}
+
+.lesson-content p,
+.lesson-content ul,
+.lesson-content ol,
+.lesson-content table,
+.lesson-content figure,
+.lesson-content blockquote,
+.lesson-content pre {
+    margin: 0 0 1.25em;
+}
+
+.lesson-content ul,
+.lesson-content ol {
+    padding-left: 1.5rem;
+}
+
+/* Le préflight de Basecoat retire puces et numéros, et la taille des titres : le contenu d'une leçon les garde */
+.lesson-content ul {
+    list-style: disc;
+}
+
+.lesson-content ol {
+    list-style: decimal;
+}
+
+.lesson-content h4 {
+    font-size: 1rem;
+}
+
+.lesson-content h5,
+.lesson-content h6 {
+    font-size: 0.875rem;
+}
+
+.lesson-content li + li {
+    margin-top: 0.25em;
+}
+
+.lesson-content img,
+.lesson-content video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+}
+
+.lesson-content video {
+    width: 100%;
+    background: var(--media-background);
+}
+
+.lesson-content a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.lesson-content pre {
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--muted);
+    color: var(--foreground);
+
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.lesson-content code {
+    font-family: var(--font-mono);
+}
+
+.lesson-content :not(pre) > code {
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--muted);
+    font-size: 0.875em;
+}
+
+.lesson-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+
+.lesson-content th,
+.lesson-content td {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+}
+
+.lesson-content th {
+    background: var(--muted);
+    font-weight: 600;
+}
+
+.lesson-content blockquote {
+    padding: 0.5rem 1rem;
+    border-left: 4px solid var(--primary);
+    background: var(--muted);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.lesson-content figcaption {
+    margin-top: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+
+/* ==================================================
+   QCM
+   ================================================== */
+
+.quiz-code {
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--muted);
+    color: var(--foreground);
+
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.quiz-question {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.quiz-question legend {
+    margin-bottom: 1rem;
+    padding: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.quiz-hint {
+    margin: 0 0 1rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.quiz-navigation {
+    /* marge intérieure du corps de carte : la barre collée en bas d'écran (mobile) la compense pour toucher les bords */
+    --quiz-bar-gutter: 1.5rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* Sans « Précédent » (première question), le bouton principal reste à droite */
+.quiz-navigation > :only-child {
+    margin-inline-start: auto;
+}
+
+/* « Terminer le QCM » : séparé de la navigation, avec ce qu'il déclenche (un récapitulatif, pas une soumission) */
+.quiz-finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.quiz-finish .quiz-hint {
+    flex: 1 1 20rem;
+    margin: 0;
+}
+
+.quiz-progress {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9375rem;
+}
+
+.quiz-progress p {
+    margin: 0;
+}
+
+.quiz-unanswered {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+}
+
+/* Conséquences de la soumission, lues avant le bouton de confirmation */
+.quiz-consequences {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.quiz-consequences h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.quiz-consequences ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.9375rem;
+}
+
+.quiz-unanswered a,
+.table a:not(.btn) {
+    padding-block: 0.25rem;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.quiz-score .card-body {
+    display: grid;
+    gap: 1rem;
+}
+
+/* Le score et la réussite sont l'information principale de la page : grand chiffre, pastille lisible, filet de couleur */
+.quiz-score {
+    border-left-width: 4px;
+}
+
+.quiz-score-passed {
+    border-left-color: var(--success);
+}
+
+.quiz-score-failed {
+    border-left-color: var(--destructive);
+}
+
+.quiz-score > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.quiz-score > header h2 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.quiz-score-status {
+    margin: 0;
+}
+
+.quiz-score-status .badge {
+    padding: 0.375rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.quiz-correction {
+    border-left-width: 4px;
+}
+
+.quiz-correction-right {
+    border-left-color: var(--success);
+}
+
+.quiz-correction-wrong {
+    border-left-color: var(--destructive);
+}
+
+.quiz-correction .card-body {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.quiz-correction .card-body p {
+    margin: 0;
+}
+
+.quiz-correction-options {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quiz-correction-options li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    padding: 0.625rem 0.875rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    font-size: 0.9375rem;
+}
+
+.quiz-correction-options li > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.quiz-correction-options li.is-correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+}
+
+.quiz-correction-options li.is-chosen:not(.is-correct) {
+    border-color: var(--destructive);
+    background: var(--destructive-soft);
+}
+
+.quiz-tag {
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.quiz-tag-correct {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+
+/* ==================================================
+   NOTIFICATIONS
+   ================================================== */
+
+.notification-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item {
+    display: grid;
+    grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.25rem 1rem;
+
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.notification-item:last-child {
+    border-bottom: 0;
+}
+
+.notification-item.unread {
+    background: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+
+.notification-dot {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.5rem;
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+.notification-content h3 {
+    margin: 0 0 0.125rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.notification-content p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.notification-meta {
+    display: grid;
+    justify-items: end;
+    gap: 0.5rem;
+}
+
+.notification-date {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+
+/* Contenu de la boîte de dialogue du certificat */
+.dialog-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+}
+
+.dialog-details p {
+    margin: 0;
+}
+
+
+/* ==================================================
+   CERTIFICATS ET PROGRESSION
+   ================================================== */
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+}
+
+.metric-card .card-body {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.metric-value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.metric-label {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.certificate-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.certificate-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1.25rem 1.5rem;
+    /* « Voir mon certificat » (résultat d'un QCM) arrive sur cette carte */
+    scroll-margin-top: 1rem;
+}
+
+.certificate-item:target {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.certificate-item[hidden] {
+    display: none;
+}
+
+.certificate-paper {
+    display: grid;
+    justify-items: center;
+    gap: 0.125rem;
+
+    width: 6rem;
+    padding: 0.75rem 0.5rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--muted);
+    text-align: center;
+}
+
+.certificate-logo {
+    color: color-mix(in srgb, var(--primary) 85%, var(--foreground));
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.certificate-star {
+    color: var(--warning);
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.certificate-certified {
+    color: var(--muted-foreground);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.certificate-info {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.certificate-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.certificate-info p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.certificate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.certificate-actions form {
+    display: contents;
+}
+
+.locked-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+}
+
+.locked-grid .card[hidden] {
+    display: none;
+}
+
+.locked-certificate .card-body {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.locked-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.locked-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.locked-header p,
+.locked-certificate .card-body > p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.progress-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.progress-list-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8rem, 14rem) 13rem;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.progress-list-item .certificate-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.progress-list-item:last-child {
+    border-bottom: 0;
+}
+
+.progress-list-item h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.progress-list-item p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.progress-percent {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.progress-global {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.progress-global .progress {
+    height: 0.75rem;
+}
+
+
+/* ==================================================
+   ASSISTANCE
+   ================================================== */
+
+.ticket-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ticket-row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+
+    padding: 0.375rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.ticket-row:last-child {
+    border-bottom: 0;
+}
+
+.ticket-ref {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+}
+
+.ticket-subject {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--foreground);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.ticket-subject:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Basecoat ne remplit que les div et section d'une carte : le formulaire porte son propre retrait */
+.card > .ticket-form {
+    display: grid;
+    gap: 1.25rem;
+    padding-inline: 1.5rem;
+}
+
+.ticket-conversation {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.ticket-message {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.ticket-message.admin-message {
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+
+.message-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.message-head time {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.ticket-message p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+/* ==================================================
+   TABLETTE ET MOBILE
+   ================================================== */
+
+@media (max-width: 1100px) {
+
+    .lesson-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lesson-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .progress-list-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .progress-list-item .progress {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+@media (max-width: 1024px) {
+
+    /* Question de QCM : la barre Précédent / Suivant reste en bas de l'écran tant que le haut de la question est affiché.
+       Elle est dans le flux (rien n'est masqué en fin de page) et recouvre seulement le défilement ; scroll-padding garde
+       le choix focalisé au clavier au-dessus d'elle. */
+    html:has(.quiz-navigation) {
+        scroll-padding-bottom: 6rem;
+    }
+
+    /* La carte de Basecoat coupe son contenu avec overflow: hidden, ce qui en fait le conteneur de défilement de la barre
+       collante et l'empêche de se fixer à l'écran ; overflow: clip garde les coins arrondis sans créer ce conteneur */
+    .quiz-card {
+        overflow: clip;
+    }
+
+    .quiz-navigation {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        margin-inline: calc(-1 * var(--quiz-bar-gutter));
+        padding: 0.75rem var(--quiz-bar-gutter) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: 0 -0.5rem 0.75rem -0.5rem color-mix(in srgb, var(--foreground) 18%, transparent);
+    }
+
+    .quiz-navigation > :only-child {
+        grid-column: 1 / -1;
+        margin-inline-start: 0;
+    }
+
+    .quiz-navigation .btn {
+        width: 100%;
+        min-height: 2.75rem;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .certificate-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .certificate-paper {
+        width: 100%;
+        max-width: 8rem;
+    }
+
+    .ticket-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-inline: 1.25rem;
+    }
+
+    .ticket-ref {
+        grid-column: 1 / -1;
+    }
+
+    .notification-item {
+        grid-template-columns: 0.75rem minmax(0, 1fr);
+        padding-inline: 1.25rem;
+    }
+
+    .notification-meta {
+        grid-column: 2;
+        justify-items: start;
+    }
+
+    .lesson-navigation,
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lesson-navigation .btn,
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    .quiz-finish .btn {
+        width: 100%;
+    }
+
+    .page-heading .search-field,
+    .search-field {
+        flex-basis: 100%;
+        width: 100%;
+        max-width: none;
+    }
+
+    /* L'avatar est décoratif : sur mobile, la recherche garde toute la largeur */
+    .page-actions .avatar {
+        display: none;
+    }
+
+    .progress-list-item {
+        padding-inline: 1.25rem;
+    }
+}
+
+/* Choix de QCM : cible tactile de 48 px sur écran tactile */
+@media (max-width: 1024px), (pointer: coarse) {
+
+    .quiz-option {
+        min-height: 3rem;
+    }
+}

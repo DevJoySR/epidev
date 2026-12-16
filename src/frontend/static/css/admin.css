@@ -1,0 +1,465 @@
+/* ==================================================
+   ESPACE ADMINISTRATEUR : MOTIFS DE PAGE
+   --------------------------------------------------
+   Pages « Vue d'ensemble », « Utilisateurs », « Cours & groupes », « Leçons & QCM », « Notes et résultats », « Tickets »,
+   les imports (utilisateurs, cours, QCM) et les aperçus. Elles assemblent les composants de Basecoat (components.css)
+   et les motifs communs à l'espace connecté de student.css (indicateurs, barres d'outils, tickets) ; ce fichier n'ajoute
+   que ce qui est propre à l'administration. Couleurs : uniquement les variables de theme.css.
+   Les aperçus ont une CSP stricte : ni style en ligne ni image « data: » ici.
+   ================================================== */
+
+/* Listes de texte */
+.plain-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plain-list li {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+}
+
+.plain-list li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.course-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+
+/* ==================================================
+   TABLEAUX
+   ================================================== */
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cell-stack {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+}
+
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.inline-form .select,
+.inline-form .input {
+    width: auto;
+    min-width: 10rem;
+}
+
+.password-code {
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+/* Ligne repliable de modification d'un cours */
+.edit-row:hover {
+    background: none;
+}
+
+.edit-panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.edit-panel summary {
+    padding: 0.625rem 1rem;
+    color: var(--primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-panel[open] summary {
+    border-bottom: 1px solid var(--border);
+}
+
+.edit-panel .form-grid {
+    padding: 1rem;
+}
+
+
+/* ==================================================
+   SOMMAIRE ET RÈGLES
+   ================================================== */
+
+.toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+}
+
+.rule {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.rule h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.rule p {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   VUE D'ENSEMBLE : GRAPHIQUES
+   ================================================== */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+}
+
+/* Réussis / échoués : une barre native dont la partie remplie est la part des réussites */
+progress.outcome-chart {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: block;
+    width: 100%;
+    height: 1rem;
+
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+
+    background: var(--destructive);
+    color: var(--success);
+}
+
+progress.outcome-chart::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--destructive);
+}
+
+progress.outcome-chart::-webkit-progress-value {
+    border-radius: 999px 0 0 999px;
+    background: var(--success);
+}
+
+progress.outcome-chart::-moz-progress-bar {
+    background: var(--success);
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.chart-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-legend-swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+}
+
+.chart-legend-passed {
+    background: var(--success);
+}
+
+.chart-legend-failed {
+    background: var(--destructive);
+}
+
+.score-chart {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.score-chart-row {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.score-chart-count {
+    font-weight: 600;
+    text-align: right;
+}
+
+
+/* ==================================================
+   TICKETS ET RÉSULTATS
+   ================================================== */
+
+/* Outils de la liste : recherche (référence, sujet, demandeur) et filtres de statut, qui sont aussi les compteurs */
+.ticket-tools {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.ticket-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.ticket-search-field {
+    flex: 1 1 18rem;
+    max-width: 32rem;
+}
+
+.ticket-search-help {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+}
+
+.ticket-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ticket-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ticket-filters .btn {
+    gap: 0.5rem;
+}
+
+.ticket-count {
+    min-width: 1.5rem;
+    padding-inline: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.375rem;
+    text-align: center;
+}
+
+.ticket-summary {
+    margin: 0.75rem 0 0;
+    padding-inline: 1.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.ticket-summary strong {
+    color: var(--foreground);
+}
+
+/* Ligne de la liste : référence, sujet (le lien couvre toute la ligne), statut, flèche, puis demandeur, catégorie et dates */
+.ticket-row-admin {
+    position: relative;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto 1.25rem;
+    grid-template-areas:
+        "ref subject status open"
+        ". meta meta meta";
+    gap: 0 1rem;
+}
+
+.ticket-row-admin:hover {
+    background: var(--muted);
+}
+
+.ticket-row-admin .ticket-ref {
+    grid-area: ref;
+}
+
+.ticket-row-admin .ticket-subject {
+    grid-area: subject;
+}
+
+.ticket-row-admin .ticket-subject::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* Le contour entoure la ligne entière, qui est la cible du lien */
+.ticket-row-admin .ticket-subject:focus-visible {
+    outline: none !important;
+}
+
+.ticket-row-admin:has(.ticket-subject:focus-visible) {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: -3px;
+}
+
+.ticket-row-admin .ticket-status {
+    grid-area: status;
+}
+
+.ticket-row-admin .ticket-open {
+    display: flex;
+    grid-area: open;
+    color: var(--muted-foreground);
+}
+
+.ticket-row-admin .ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-area: meta;
+    gap: 0.25rem 0.75rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+/* Détail : état du ticket et actions séparées (répondre, résoudre, archiver, restaurer) */
+.ticket-heading-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.ticket-action {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.ticket-action h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ticket-action p {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.results-counters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.results-counters > div {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+}
+
+.results-counters dt {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+.results-counters dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* ==================================================
+   MOBILE
+   ================================================== */
+
+@media (max-width: 640px) {
+
+    /* Sujet, statut et accès au détail restent en tête de ligne : le sujet prend toute la largeur sous la référence */
+    .ticket-row-admin {
+        grid-template-columns: minmax(0, 1fr) auto 1.25rem;
+        grid-template-areas:
+            "ref status open"
+            "subject subject subject"
+            "meta meta meta";
+        gap: 0 0.75rem;
+        padding-block: 0.5rem;
+    }
+
+    .ticket-search-field {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .ticket-search-actions {
+        width: 100%;
+    }
+
+    .ticket-search-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .score-chart-row {
+        grid-template-columns: 4rem minmax(0, 1fr) 1.75rem;
+    }
+
+    .inline-form .select,
+    .inline-form .input {
+        flex: 1 1 100%;
+    }
+}

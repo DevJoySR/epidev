@@ -1,0 +1,267 @@
+{% extends "layouts/student.html" %}
+{# Certificats de l'élève : obtenus (détail et téléchargement) et à débloquer, avec recherche. #}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import page_header, empty_state, search_field, avatar, progress, dialog %}
+
+{% block title %}Mes certificats - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mes certificats", "Retrouve tes réussites et suis les certificats à débloquer.") %}
+    <form class="search-field" id="search-form" role="search">
+        {{ search_field("certificate-search", "Rechercher un certificat…", "Rechercher un certificat") }}
+    </form>
+    {{ avatar(prenom[:1] | upper if prenom else 'ET', "Connecté : " ~ (prenom if prenom else 'étudiant')) }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- MES RÉUSSITES -->
+
+    <section aria-labelledby="achievements-title">
+
+        <h2 class="visually-hidden" id="achievements-title">Mes réussites</h2>
+
+        <div class="metric-grid">
+
+            <div class="card metric-card">
+                <div class="card-body">
+                    <p class="metric-value">{{ nombre_certificats }}</p>
+                    <p class="metric-label">Certificat(s) obtenu(s)</p>
+                </div>
+            </div>
+
+            <div class="card metric-card">
+                <div class="card-body">
+                    <p class="metric-value">{{ nombre_a_debloquer }}</p>
+                    <p class="metric-label">Certificat(s) à débloquer</p>
+                </div>
+            </div>
+
+            <div class="card metric-card">
+                <div class="card-body">
+                    <p class="metric-value">{{ nombre_parcours }}</p>
+                    <p class="metric-label">Parcours suivis</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CERTIFICATS OBTENUS -->
+
+    <section aria-labelledby="earned-title">
+
+        <div class="section-heading">
+            <h2 class="section-title" id="earned-title">Certificats obtenus</h2>
+            <p class="text-muted">Consulte les certificats que tu as validés.</p>
+        </div>
+
+        <div class="certificate-list">
+
+            {% for course in certificats %}
+
+            <article
+                id="certificat-{{ course.certificat_id }}"
+                class="card certificate-item certificate-searchable"
+                data-search="{{ (course.titre ~ ' ' ~ course.categorie)|lower }}"
+            >
+
+                <div class="certificate-paper" aria-hidden="true">
+                    <span class="certificate-logo">EPIDEV</span>
+                    <span class="certificate-star">★</span>
+                    <span class="certificate-certified">CERTIFIÉ</span>
+                </div>
+
+                <div class="certificate-info">
+                    <span class="badge" data-variant="success">✓ Obtenu</span>
+                    <h3>Certificat : {{ course.titre }}</h3>
+                    <p>Formation : {{ course.categorie }}</p>
+                    <p>Délivré le {{ course.date_certificat }}</p>
+                </div>
+
+                <div class="certificate-actions">
+
+                    <button
+                        type="button"
+                        class="btn certificate-detail-button"
+                        data-variant="outline"
+                        data-dialog-open="certificate-dialog"
+                        data-title="{{ course.titre }}"
+                        data-category="{{ course.categorie }}"
+                        data-date="{{ course.date_certificat }}"
+                        data-number="{{ course.certificat_numero }}"
+                        data-score="{{ course.score_qcm_final if course.score_qcm_final is not none else '' }}"
+                    >
+                        Voir le détail
+                    </button>
+
+                    <form
+                        method="get"
+                        action="{{ url_for('certificat_pdf', certificate_id=course.certificat_id) }}"
+                    >
+                        <button type="submit" class="btn">
+                            <span aria-hidden="true">↓</span> Télécharger
+                        </button>
+                    </form>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            {{ empty_state("Tu n'as pas encore obtenu de certificat.") }}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- CERTIFICATS À DÉBLOQUER -->
+
+    <section aria-labelledby="locked-title">
+
+        <div class="section-heading">
+            <h2 class="section-title" id="locked-title">Certificats à débloquer</h2>
+        </div>
+
+        <div class="locked-grid">
+
+            {% for course in cours_a_debloquer %}
+
+            <article
+                class="card locked-certificate certificate-searchable"
+                data-search="{{ (course.titre ~ ' ' ~ course.categorie)|lower }}"
+            >
+
+                <div class="card-body">
+
+                    <div class="locked-header">
+                        <span class="tile" aria-hidden="true">{{ icon("lock") }}</span>
+                        <div>
+                            <h3>{{ course.titre }}</h3>
+                            <p>
+                                {% if course.statut == "completed" %}Terminé, sans certificat{% else %}Non obtenu{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <p>
+                        {% if course.statut == "completed" %}
+                            Aucun certificat n'est délivré pour ce cours : il n'a pas de QCM final.
+                        {% else %}
+                            Continue ta formation pour obtenir ce certificat.
+                        {% endif %}
+                    </p>
+
+                    <div class="progress-row">
+                        <span>Progression</span>
+                        <strong>{{ course.progression }} %</strong>
+                    </div>
+                    {{ progress(course.progression, "Progression " ~ course.titre) }}
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            {% if nombre_parcours %}
+                {{ empty_state("Tous tes parcours disposent d'un certificat.") }}
+            {% else %}
+                {{ empty_state("Aucun parcours ne t'est attribué pour le moment.") }}
+            {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- AUCUN RÉSULTAT DE RECHERCHE -->
+
+    <div id="search-empty" hidden>
+        {{ empty_state("Aucun certificat ne correspond à ta recherche.") }}
+    </div>
+
+</div>
+
+<!-- FENÊTRE DE DÉTAIL DU CERTIFICAT -->
+
+{% call dialog("certificate-dialog", "Détail du certificat") %}
+    <div class="dialog-details">
+        <p><strong>Formation :</strong> <span id="dialog-category"></span></p>
+        <p><strong>Statut :</strong> Obtenu</p>
+        <p><strong>Numéro :</strong> <span id="dialog-number"></span></p>
+        <p><strong>Date :</strong> <span id="dialog-date"></span></p>
+        <p id="dialog-score-line" hidden>
+            <strong>Résultat au QCM final :</strong> <span id="dialog-score"></span> %
+        </p>
+        <p class="text-muted">Ce certificat est enregistré dans ton espace étudiant.</p>
+    </div>
+{% endcall %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // RECHERCHE
+
+    const searchInput = document.getElementById("certificate-search");
+    const searchForm = document.getElementById("search-form");
+    const certificates = document.querySelectorAll(".certificate-searchable");
+    const searchEmpty = document.getElementById("search-empty");
+
+    searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+    searchInput.addEventListener("input", function () {
+
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        certificates.forEach(function (certificate) {
+            const matches = certificate.dataset.search.toLowerCase().includes(query);
+            certificate.hidden = !matches;
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        searchEmpty.hidden = visibleCount !== 0 || certificates.length === 0;
+
+    });
+
+
+    // DÉTAIL DU CERTIFICAT : la fenêtre est ouverte par navigation.js (data-dialog-open), ce script la remplit
+
+    document.querySelectorAll(".certificate-detail-button").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            document.getElementById("certificate-dialog-title").textContent = "Certificat : " + button.dataset.title;
+            document.getElementById("dialog-category").textContent = button.dataset.category;
+            document.getElementById("dialog-date").textContent = button.dataset.date;
+            document.getElementById("dialog-number").textContent = button.dataset.number;
+            document.getElementById("dialog-score").textContent = button.dataset.score;
+            document.getElementById("dialog-score-line").hidden = button.dataset.score === "";
+
+        });
+
+    });
+
+});
+
+</script>
+{% endblock %}

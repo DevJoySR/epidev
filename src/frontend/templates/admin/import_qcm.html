@@ -1,0 +1,174 @@
+{# Import d'un QCM (fichier JSON) : formulaire, format attendu et bilan avec l'emplacement de chaque erreur. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, alert %}
+
+{% block title %}Importer un QCM - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Importer un QCM", "Ajoutez à un cours un QCM décrit dans un fichier JSON.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+    {% if report and report.quiz_id %}
+    {% call alert("success") %}
+        <strong>QCM « {{ report.quiz_title }} » importé</strong> dans le cours
+        « {{ report.course_title }} » : {{ report.question_count }} question(s),
+        {{ report.answer_count }} réponse(s) proposée(s), bloc n° {{ report.position }} du parcours
+        ({{ "QCM final" if report.is_final else "QCM intermédiaire" }}).
+        <a class="link" href="{{ url_for('admin_quiz_preview', quiz_id=report.quiz_id) }}">Voir les questions et les réponses importées</a>
+    {% endcall %}
+    {% elif report %}
+    {% call alert("destructive", "alert") %}
+        <strong>Import refusé</strong> : {{ report.issues|length }} erreur(s), aucune question n'a été enregistrée.
+        Corrigez le fichier puis importez-le de nouveau.
+    {% endcall %}
+    {% endif %}
+
+    {% if report and report.issues %}
+    <section class="card" aria-labelledby="issues-title">
+
+        <header>
+            <h2 id="issues-title">Erreurs du fichier</h2>
+            <p>Chaque erreur indique où la trouver dans le fichier (les questions sont numérotées à partir de 1).</p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Emplacement</th>
+                            <th>Problème</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in report.issues %}
+                        <tr>
+                            <td>
+                                {% if issue.question_number %}Question {{ issue.question_number }}{% elif issue.field_name %}QCM{% else %}Formulaire{% endif %}
+                                {% if issue.field_name %} · champ <code>{{ issue.field_name }}</code>{% endif %}
+                                {% if issue.item_number %} · élément {{ issue.item_number }}{% endif %}
+                            </td>
+                            <td>{{ issue.message }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="quiz-file-title">
+
+        <header>
+            <h2 id="quiz-file-title">Fichier du QCM</h2>
+            <p>Vous pouvez ajouter un QCM à un cours en brouillon ou publié, tant qu'aucun élève ne l'a commencé (aucune leçon terminée, aucun QCM tenté). Les étudiants ayant accès au cours seront notifiés.</p>
+        </header>
+
+        {% if courses %}
+        <form action="{{ url_for('submit_admin_import_quiz') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              class="card-body form-grid">
+
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+
+            <div role="group" class="field">
+                <label for="course_id">Cours</label>
+                <select id="course_id" class="select" name="course_id" required>
+                    <option value="">Sélectionner un cours</option>
+                    {% for course in courses %}
+                    {% if course["is_started"] %}
+                    <option value="{{ course['id'] }}" disabled>{{ course["title"] }} ({{ "publié" if course["is_published"] else "brouillon" }}, commencé par des élèves : import impossible)</option>
+                    {% else %}
+                    <option value="{{ course['id'] }}" {{ "selected" if selected_course == course['id']|string }}>{{ course["title"] }} ({{ "publié" if course["is_published"] else "brouillon" }})</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div role="group" class="field">
+                <label for="quiz_file">Fichier JSON du QCM (UTF-8, {{ limits.file_kilobytes }} Ko au maximum)</label>
+                <input type="file" id="quiz_file" name="quiz_file" accept=".json,application/json" required>
+            </div>
+
+            <p class="text-muted field-wide">
+                Format accepté : JSON UTF-8 ·
+                {{ limits.questions }} questions au maximum ·
+                {{ limits.min_answers }} à {{ limits.max_answers }} réponses par question
+            </p>
+
+            <div class="form-actions field-wide">
+                <a class="btn" data-variant="outline" href="{{ url_for('admin_learning_content') }}">← Retour aux leçons et QCM</a>
+                <button type="submit" class="btn">Vérifier et importer <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+        {% else %}
+        <div>
+            <p class="text-muted">Aucun cours disponible : importez d'abord un cours depuis « Cours &amp; groupes ».</p>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <section class="card" aria-labelledby="quiz-format-title">
+
+        <header>
+            <h2 id="quiz-format-title">Format attendu</h2>
+            <p>Un objet JSON par QCM. Les champs inconnus, les types inattendus et les valeurs vides sont refusés, jamais corrigés.</p>
+        </header>
+
+        <div class="stack">
+
+            <div class="rule-grid">
+                <article class="rule">
+                    <h3>1. Le QCM</h3>
+                    <p><code>title</code> (obligatoire, unique dans le cours), <code>after_lesson</code> (titre exact de la leçon après laquelle placer le QCM ; absent : QCM final, en dernier), <code>pass_threshold</code> (entier de 0 à 100, 70 par défaut), <code>retakable</code> (<code>true</code> par défaut).</p>
+                </article>
+                <article class="rule">
+                    <h3>2. Les questions</h3>
+                    <p><code>questions</code> : 1 à {{ limits.questions }} questions, posées dans l'ordre du fichier. Chacune a un énoncé <code>question</code> unique, et en option <code>multiple</code> (<code>false</code> par défaut), <code>code</code> et <code>lesson</code> (titre exact d'une leçon du cours).</p>
+                </article>
+                <article class="rule">
+                    <h3>3. Les réponses</h3>
+                    <p><code>answers</code> : {{ limits.min_answers }} à {{ limits.max_answers }} réponses différentes, dans l'ordre d'affichage. <code>correct</code> reprend à l'identique le texte des bonnes réponses : exactement une si <code>multiple</code> vaut <code>false</code>, au moins une sinon.</p>
+                </article>
+            </div>
+
+            <div>
+                <h3 class="section-title">Exemple {{ badge(".JSON", "outline") }}</h3>
+                <pre class="code-sample"><code>{
+  "title": "QCM — Boucles",
+  "after_lesson": "Les boucles",
+  "pass_threshold": 70,
+  "retakable": true,
+  "questions": [
+    {
+      "question": "Que vaut list(range(3)) ?",
+      "multiple": false,
+      "code": null,
+      "lesson": "Les boucles",
+      "answers": ["[0, 1, 2]", "[1, 2, 3]"],
+      "correct": ["[0, 1, 2]"]
+    }
+  ]
+}</code></pre>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

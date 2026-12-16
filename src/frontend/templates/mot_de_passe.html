@@ -1,0 +1,55 @@
+{# Page « Mot de passe oublié » (/mot-de-passe-oublie) : demande de réinitialisation par e-mail. #}
+{% extends "layouts/auth.html" %}
+{% from "components/ui.html" import alert %}
+
+{% block title %}Mot de passe oublié - EpiDev{% endblock %}
+
+{% block auth_form %}
+
+<header class="auth-header">
+    <h1>Mot de passe oublié ?</h1>
+    <p>
+        Entrez votre adresse e-mail pour demander
+        la réinitialisation de votre mot de passe.
+    </p>
+</header>
+
+<div class="card">
+    <div class="card-body stack">
+
+        {% if error %}
+        {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+        {% endif %}
+
+        {% if message %}
+        {% call alert("success") %}{{ message }}{% endcall %}
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+
+            <div role="group" class="field">
+                <label for="email">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Entrez votre adresse e-mail"
+                    value="{{ email or '' }}"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-block" data-size="lg">Envoyer</button>
+
+        </form>
+
+        <p class="auth-note">
+            Vous vous souvenez de votre mot de passe ?
+            <a class="link" href="{{ url_for('login') }}">Se connecter</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

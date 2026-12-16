@@ -1,0 +1,524 @@
+{# Cours et groupes (administrateur) : liste des cours, groupes, association, dates d'ouverture et professeurs des groupes. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, feedback, metric_card %}
+
+{% block title %}Cours & groupes - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Cours & groupes", "Consultez les cours et gérez les accès des groupes.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    {{ feedback(success, error) }}
+
+    <!-- INDICATEURS -->
+    <section class="metric-grid" aria-label="Indicateurs des cours et des groupes">
+        {{ metric_card("Total des cours", stats["courses"], "Cours enregistrés") }}
+        {{ metric_card("Cours publiés", stats["published"], "Cours accessibles") }}
+        {{ metric_card("Groupes", stats["groups"], "Groupes enregistrés") }}
+        {{ metric_card("Apprenants", stats["learners"], "Comptes étudiants") }}
+    </section>
+
+    <!-- SOMMAIRE DE LA PAGE -->
+    <nav class="toc" aria-label="Sections de la page">
+        <ul>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-cours">Cours</a></li>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-creer-groupe">Créer un groupe</a></li>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-groupes">Groupes</a></li>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-associer">Associer un cours</a></li>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-ouvertures">Dates d'ouverture</a></li>
+            <li><a class="btn" data-variant="outline" data-size="sm" href="#section-professeurs">Professeurs</a></li>
+        </ul>
+    </nav>
+
+    <!-- LISTE DES COURS -->
+    <section class="card" id="section-cours" aria-labelledby="courses-title">
+
+        <header>
+            <h2 id="courses-title">Liste des cours</h2>
+            <p>Consultez les informations et modifiez les cours existants.</p>
+            <div class="card-action">
+                <a class="btn" href="{{ url_for('admin_import_course') }}">Importer un cours (HTML et médias)</a>
+            </div>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Nom du cours</th>
+                            <th>Catégorie</th>
+                            <th>Leçons</th>
+                            <th>QCM</th>
+                            <th>Groupes</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for course in courses %}
+
+                        <tr>
+                            <td class="cell-strong">{{ course["title"] }}</td>
+                            <td>{{ course["category"] or "Non définie" }}</td>
+                            <td>{{ course["lesson_count"] }}</td>
+                            <td>{{ course["quiz_count"] }}</td>
+                            <td>{{ course["group_count"] }}</td>
+
+                            <td>
+                                {% if course["is_published"] %}
+                                {{ badge("Publié", "success") }}
+                                {% else %}
+                                {{ badge("Brouillon", "warning") }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="row-actions">
+
+                                    <a class="btn" data-variant="outline" data-size="sm"
+                                       href="{{ url_for('admin_course_preview', course_id=course['id']) }}">
+                                        Aperçu
+                                    </a>
+
+                                    <a class="btn" data-variant="outline" data-size="sm"
+                                       href="#modifier-cours-{{ course['id'] }}">
+                                        Modifier
+                                    </a>
+
+                                    <form action="{{ url_for('admin_duplicate_course', course_id=course['id']) }}"
+                                          method="POST"
+                                          data-confirm="Dupliquer « {{ course['title'] }} » ? Une copie du cours et de ses leçons sera créée.">
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                        <button type="submit"
+                                                class="btn"
+                                                data-variant="outline"
+                                                data-size="sm"
+                                                aria-label="Dupliquer le cours {{ course['title'] }}">
+                                            Dupliquer
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ url_for('admin_toggle_course', course_id=course['id']) }}"
+                                          method="POST"
+                                          {% if course["is_published"] %}
+                                          data-confirm="Dépublier « {{ course['title'] }} » ? Les élèves ne pourront plus consulter ce cours tant qu'il n'est pas republié."
+                                          {% else %}
+                                          data-confirm="Publier « {{ course['title'] }} » ? Les élèves des {{ course['group_count'] }} groupe(s) associé(s) y auront accès à la date d'ouverture de chaque groupe et seront notifiés."
+                                          {% endif %}>
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                        <input type="hidden" name="is_published"
+                                               value="{{ 0 if course['is_published'] else 1 }}">
+
+                                        <button type="submit"
+                                                class="btn"
+                                                data-size="sm"
+                                                aria-label="{{ 'Dépublier' if course['is_published'] else 'Publier' }} le cours {{ course['title'] }}">
+                                            {% if course["is_published"] %}
+                                                Dépublier
+                                            {% else %}
+                                                Publier
+                                            {% endif %}
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- FORMULAIRE DE MODIFICATION -->
+                        <tr class="edit-row">
+                            <td colspan="7">
+
+                                <details class="edit-panel" id="modifier-cours-{{ course['id'] }}">
+
+                                    <summary>
+                                        Modifier « {{ course["title"] }} »
+                                    </summary>
+
+                                    <form action="{{ url_for('admin_update_course', course_id=course['id']) }}"
+                                          method="POST"
+                                          class="form-grid">
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+                                        <div role="group" class="field">
+                                            <label for="title-{{ course['id'] }}">Titre du cours</label>
+                                            <input type="text"
+                                                   id="title-{{ course['id'] }}"
+                                                   name="title"
+                                                   value="{{ course['title'] }}"
+                                                   required>
+                                        </div>
+
+                                        <div role="group" class="field">
+                                            <label for="category-{{ course['id'] }}">Catégorie</label>
+                                            <input type="text"
+                                                   id="category-{{ course['id'] }}"
+                                                   name="category"
+                                                   value="{{ course['category'] or '' }}">
+                                        </div>
+
+                                        <div role="group" class="field field-wide">
+                                            <label for="description-{{ course['id'] }}">Description</label>
+                                            <textarea id="description-{{ course['id'] }}"
+                                                      name="description"
+                                                      rows="4">{{ course['description'] or '' }}</textarea>
+                                        </div>
+
+                                        <div class="form-actions field-wide">
+                                            <button type="submit" class="btn">Enregistrer les modifications</button>
+                                        </div>
+
+                                    </form>
+
+                                </details>
+
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="cell-empty">Aucun cours enregistré.</td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- CRÉATION D'UN GROUPE -->
+    <section class="card" id="section-creer-groupe" aria-labelledby="create-group-title">
+
+        <header>
+            <h2 id="create-group-title">Créer un groupe</h2>
+            <p>Ajoutez un nouveau groupe d'apprenants.</p>
+        </header>
+
+        <form action="{{ url_for('admin_create_group') }}" method="POST" class="card-body form-grid">
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+            <div role="group" class="field">
+                <label for="group_name">Nom du groupe</label>
+                <input type="text"
+                       id="group_name"
+                       name="name"
+                       placeholder="Ex : BTS CIEL 2026"
+                       required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Créer le groupe</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- GROUPES EXISTANTS -->
+    <section class="card" id="section-groupes" aria-labelledby="groups-title">
+
+        <header>
+            <h2 id="groups-title">Groupes existants</h2>
+            <p>Consultez les groupes et leurs apprenants.</p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Groupe</th>
+                            <th>Apprenants</th>
+                            <th>Cours associés</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for group in groups %}
+
+                        <tr>
+                            <td class="cell-strong">{{ group["name"] }}</td>
+                            <td>{{ group["learner_count"] }}</td>
+                            <td>{{ group["course_count"] }}</td>
+
+                            <td>
+                                <form action="{{ url_for('admin_delete_group', group_id=group['id']) }}"
+                                      method="POST"
+                                      data-confirm="Supprimer le groupe « {{ group['name'] }} » ? Seul un groupe sans élève peut être supprimé ; ses professeurs et ses cours en seront détachés.">
+                                    <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn"
+                                            data-variant="destructive"
+                                            data-size="sm"
+                                            aria-label="Supprimer le groupe {{ group['name'] }}">
+                                        Supprimer
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="4" class="cell-empty">Aucun groupe enregistré.</td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ASSOCIATION COURS / GROUPE -->
+    <section class="card" id="section-associer" aria-labelledby="assign-title">
+
+        <header>
+            <h2 id="assign-title">Associer un cours à un groupe</h2>
+            <p>Rendez un cours disponible pour un groupe.</p>
+        </header>
+
+        <form action="{{ url_for('admin_assign_course') }}" method="POST" class="card-body form-grid">
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+            <div role="group" class="field">
+                <label for="group_id">Groupe</label>
+                <select id="group_id" class="select" name="group_id" required>
+                    <option value="">Sélectionner un groupe</option>
+                    {% for group in groups %}
+                    <option value="{{ group['id'] }}">{{ group["name"] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div role="group" class="field">
+                <label for="course_id">Cours</label>
+                <select id="course_id" class="select" name="course_id" required>
+                    <option value="">Sélectionner un cours</option>
+                    {% for course in courses %}
+                    <option value="{{ course['id'] }}">{{ course["title"] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div role="group" class="field">
+                <label for="available_at">Date et heure d'ouverture (facultatif)</label>
+                <input id="available_at" type="datetime-local" name="available_at" aria-describedby="available-at-help">
+                <p id="available-at-help">Vide = ouvert tout de suite (heure de Paris).</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Associer le cours</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- OUVERTURE DES COURS PAR GROUPE (SCRUM-31) -->
+    <section class="card" id="section-ouvertures" aria-labelledby="openings-title">
+
+        <header>
+            <h2 id="openings-title">Ouverture des cours par groupe</h2>
+            <p>Chaque groupe peut avoir sa propre date. Les dates sont en heure de Paris ; une date vide ouvre le cours tout de suite.</p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Groupe</th>
+                            <th>Cours</th>
+                            <th>État</th>
+                            <th>Date d'ouverture</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for opening in openings %}
+                        {% set field_id = "opening-" ~ opening["group_id"] ~ "-" ~ opening["course_id"] %}
+                        <tr>
+                            <td class="cell-strong">{{ opening["group_name"] }}</td>
+                            <td>{{ opening["course_title"] }}</td>
+                            <td>
+                                {% if opening["state"] == "draft" %}
+                                    {{ badge("Brouillon", "warning") }}
+                                {% elif opening["state"] == "scheduled" %}
+                                    {{ badge("Ouvre le " ~ opening["opening_date"], "warning") }}
+                                {% else %}
+                                    {{ badge("Ouvert", "success") }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="cell-stack">
+                                    <form action="{{ url_for('admin_update_course_schedule') }}"
+                                          method="POST"
+                                          class="inline-form">
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                        <input type="hidden" name="group_id" value="{{ opening['group_id'] }}">
+                                        <input type="hidden" name="course_id" value="{{ opening['course_id'] }}">
+                                        <label for="{{ field_id }}" class="visually-hidden">
+                                            Date d'ouverture (heure de Paris)
+                                        </label>
+                                        <input id="{{ field_id }}"
+                                               class="input"
+                                               type="datetime-local"
+                                               name="available_at"
+                                               value="{{ opening['opening_input'] }}">
+                                        <button type="submit" class="btn" data-variant="outline" data-size="sm">
+                                            Enregistrer
+                                        </button>
+                                    </form>
+                                    <div class="row-actions">
+                                        <form action="{{ url_for('admin_update_course_schedule') }}"
+                                              method="POST">
+                                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                            <input type="hidden" name="group_id" value="{{ opening['group_id'] }}">
+                                            <input type="hidden" name="course_id" value="{{ opening['course_id'] }}">
+                                            <input type="hidden" name="available_at" value="">
+                                            <button type="submit" class="btn" data-variant="outline" data-size="sm">
+                                                Ouvrir maintenant
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('admin_remove_course_from_group') }}"
+                                              method="POST"
+                                              data-confirm="Retirer ce cours du groupe ? Les élèves de ce groupe n'y auront plus accès.">
+                                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                            <input type="hidden" name="group_id" value="{{ opening['group_id'] }}">
+                                            <input type="hidden" name="course_id" value="{{ opening['course_id'] }}">
+                                            <button type="submit" class="btn" data-variant="outline" data-size="sm">
+                                                Retirer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="cell-empty">Aucun cours n'est associé à un groupe.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PROFESSEURS DES GROUPES (SCRUM-36) -->
+    <section class="card" id="section-professeurs" aria-labelledby="teachers-title">
+
+        <header>
+            <h2 id="teachers-title">Professeurs des groupes</h2>
+            <p>Un professeur ne voit que les groupes que vous lui attribuez.</p>
+        </header>
+
+        <form action="{{ url_for('admin_assign_teacher') }}" method="POST" class="card-body form-grid">
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+            <div role="group" class="field">
+                <label for="teacher_public_id">Professeur</label>
+                <select id="teacher_public_id" class="select" name="teacher_public_id" required>
+                    <option value="">Sélectionner un professeur</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher['public_id'] }}">
+                        {{ teacher["first_name"] }} {{ teacher["last_name"] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div role="group" class="field">
+                <label for="teacher_group_id">Groupe</label>
+                <select id="teacher_group_id" class="select" name="group_id" required>
+                    <option value="">Sélectionner un groupe</option>
+                    {% for group in groups %}
+                    <option value="{{ group['id'] }}">{{ group["name"] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Attribuer le groupe</button>
+            </div>
+
+        </form>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Professeur</th>
+                            <th>Groupe</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for assignment in teacher_groups %}
+
+                        <tr>
+                            <td class="cell-strong">{{ assignment["first_name"] }} {{ assignment["last_name"] }}</td>
+                            <td>{{ assignment["group_name"] }}</td>
+                            <td>
+                                <form action="{{ url_for('admin_remove_teacher') }}"
+                                      method="POST"
+                                      data-confirm="Retirer ce professeur du groupe « {{ assignment['group_name'] }} » ? Il ne verra plus les élèves ni les résultats de ce groupe.">
+                                    <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                    <input type="hidden" name="teacher_public_id" value="{{ assignment['teacher_public_id'] }}">
+                                    <input type="hidden" name="group_id" value="{{ assignment['group_id'] }}">
+
+                                    <button type="submit" class="btn" data-variant="destructive" data-size="sm">
+                                        Retirer
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="3" class="cell-empty">Aucun groupe attribué à un professeur.</td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# JavaScript
+node_modules/
+
+# Secrets & config locale
+.env
+.env.*
+!.env.example
+
+# Base de données locale
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Docker : la base SQLite montée dans data/ n'est jamais versionnée ; seul
+# data/.gitkeep l'est, pour que le dossier existe dès le clone (sinon Docker
+# le crée sous Linux avec root comme propriétaire)
+data/*
+!data/.gitkeep
+
+# Médias des cours importés (images, vidéos)
+uploads/
+
+# Logs
+logs/
+*.log
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Raccourcis personnels, non partagés
+Makefile
+
+# Sauvegardes automatiques de draw.io
+.$*.bkp
+.$*.dtmp

@@ -1,0 +1,131 @@
+{# Notes et résultats (administrateur) : recherche et filtre par statut, compteurs et tableau des résultats par élève et par QCM. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, search_field %}
+
+{% block title %}Notes et résultats - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Notes et résultats", "Suivez les évaluations et l'avancement des apprenants.") %}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<section class="card" aria-labelledby="results-title">
+
+    <header>
+        <h2 id="results-title">Résultats des étudiants</h2>
+        <p>
+            Une ligne par élève et par QCM : le score est le meilleur score
+            soumis, et un QCM réussi une fois reste « Réussi ».
+        </p>
+    </header>
+
+    <div>
+        <form method="GET" class="toolbar" role="search">
+
+            <div class="search-field">
+                <label for="results-search" class="visually-hidden">Rechercher un élève, un groupe, un cours ou un QCM</label>
+                <div class="input-group">
+                    <input
+                        id="results-search"
+                        type="search"
+                        name="q"
+                        value="{{ search }}"
+                        maxlength="100"
+                        placeholder="Rechercher…"
+                    >
+                </div>
+            </div>
+
+            <div role="group" class="field select-field">
+                <label for="results-status" class="visually-hidden">Filtrer par statut</label>
+                <select id="results-status" class="select" name="status" data-autosubmit>
+                    <option value="all" {% if selected_status == 'all' %}selected{% endif %}>Tous les statuts</option>
+                    <option value="passed" {% if selected_status == 'passed' %}selected{% endif %}>Réussi</option>
+                    <option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>Échoué</option>
+                    <option value="not_started" {% if selected_status == 'not_started' %}selected{% endif %}>Non commencé</option>
+                    <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>En cours</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" data-variant="outline">Filtrer</button>
+
+        </form>
+    </div>
+
+    <div>
+        <dl class="results-counters">
+            <div><dt>Résultats</dt><dd>{{ stats.total_results }}</dd></div>
+            <div><dt>Réussis</dt><dd>{{ stats.passed }}</dd></div>
+            <div><dt>Échoués</dt><dd>{{ stats.failed }}</dd></div>
+            <div><dt>En cours</dt><dd>{{ stats.in_progress }}</dd></div>
+        </dl>
+    </div>
+
+    <div class="card-body card-body-flush">
+        <div class="table-container">
+            <table class="table table-stack">
+
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Groupe</th>
+                        <th>Cours</th>
+                        <th>QCM</th>
+                        <th>Score</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results %}
+                    <tr>
+                        <td data-label="Étudiant" class="cell-strong">
+                            {{ result.first_name }}
+                            {{ result.last_name }}
+                        </td>
+
+                        <td data-label="Groupe">{{ result.group_name }}</td>
+
+                        <td data-label="Cours">{{ result.course_title }}</td>
+
+                        <td data-label="QCM">{{ result.quiz_title }}</td>
+
+                        <td data-label="Score">
+                            {% if result.best_score_percent is not none %}
+                                {{ "%.0f"|format(result.best_score_percent) }} %
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td data-label="Statut">
+                            {% if result.status == 'passed' %}
+                                {{ badge("Réussi", "success") }}
+                            {% elif result.status == 'failed' %}
+                                {{ badge("Échoué", "destructive") }}
+                            {% elif result.status == 'in_progress' %}
+                                {{ badge("En cours", "warning") }}
+                            {% else %}
+                                {{ badge("Non commencé", "muted") }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="cell-empty">
+                            Aucun résultat correspondant aux données disponibles.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

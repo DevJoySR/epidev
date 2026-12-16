@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}EpiDev{% endblock %}</title>
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="{{ url_for('static', filename='img/logo4.png') }}"
+    >
+
+    <!-- CSS commun aux pages -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/login.css') }}"
+    >
+
+    <!-- CSS supplémentaire propre à chaque page -->
+    {% block extra_css %}{% endblock %}
+
+    <!-- Socle commun d'interface (menu mobile, en-têtes, tableaux, focus, mode sombre) : chargé après les feuilles de page pour harmoniser les pages -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/ui.css') }}"
+    >
+
+    <!-- Basecoat (CSS précompilé, en couches, version épinglée) puis ses extensions EpiDev ; la feuille propre à une page d'accès, d'information ou d'erreur vient ensuite -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='vendor/basecoat/1.4.6/basecoat.cdn.min.css') }}"
+    >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/components.css') }}"
+    >
+    {% block page_css %}{% endblock %}
+
+    <!-- Thème (jetons de couleur, clair et sombre) et coque commune : chargés après Basecoat, dont ils surchargent les variables -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/theme.css') }}"
+    >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/shell.css') }}"
+    >
+
+    <!-- Sans JavaScript, le menu reste déplié : rien n'est caché derrière un bouton inactif -->
+    <noscript>
+        <link
+            rel="stylesheet"
+            href="{{ url_for('static', filename='css/ui-nojs.css') }}"
+        >
+    </noscript>
+
+    <script src="{{ url_for('static', filename='js/navigation.js') }}" defer></script>
+</head>
+<body>
+
+    <a class="skip-link" href="#contenu-principal">Aller au contenu</a>
+
+    {% block content %}
+    {% endblock %}
+
+    {% include "components/footer.html" %}
+
+    {% block extra_js %}{% endblock %}
+
+{#- Script du mode sombre. Il est en ligne et sa CSP l'autorise par son empreinte ; l'aperçu d'un cours,
+    dont la CSP interdit tout script en ligne, remplace ce bloc par js/theme.js (même comportement). -#}
+{% block theme_script %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    // Récupérer le thème enregistré
+    const savedTheme = localStorage.getItem("epidev-theme");
+
+    // Appliquer le thème enregistré
+    // Basecoat lit la classe "dark" de <html> ; les feuilles héritées lisent encore body.dashboard-dark
+    function applyTheme(isDark) {
+        document.documentElement.classList.toggle("dark", isDark);
+        document.body.classList.toggle("dashboard-dark", isDark);
+    }
+
+    if (savedTheme === "dark") {
+        applyTheme(true);
+    }
+
+    // Mettre à jour le texte et l'icône
+    function updateThemeButton() {
+
+        const isDark = document.body.classList.contains("dashboard-dark");
+
+        if (themeLabel) {
+            themeLabel.textContent = isDark ? "Mode clair" : "Mode sombre";
+        }
+
+        if (themeIcon) {
+            themeIcon.textContent = isDark ? "☀" : "◐";
+        }
+    }
+
+    updateThemeButton();
+
+    // Activer le bouton
+    if (themeToggle) {
+
+        themeToggle.addEventListener("click", function () {
+
+            const isDark = !document.body.classList.contains("dashboard-dark");
+
+            applyTheme(isDark);
+
+            // Sauvegarder le choix
+            localStorage.setItem("epidev-theme", isDark ? "dark" : "light");
+
+            updateThemeButton();
+
+        });
+
+    }
+
+});
+</script>
+{% endblock %}
+
+</body>
+</html>

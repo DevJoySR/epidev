@@ -1,0 +1,201 @@
+{# Liste des élèves des groupes du professeur : indicateurs, recherche, filtre par groupe, progression et statut. #}
+{% extends "layouts/teacher.html" %}
+{% from "components/ui.html" import page_header, badge, search_field, progress %}
+
+{% block title %}Mes élèves - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Mes élèves", "Consultez les élèves de vos groupes et leur progression.") %}
+    {{ badge("PROFESSEUR") }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- INDICATEURS -->
+
+    <section class="metric-grid" aria-label="Statistiques des élèves">
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Élèves suivis</p>
+                <p class="metric-value">{{ nombre_eleves }}</p>
+                <p class="metric-label">Dans mes groupes</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Groupes attribués</p>
+                <p class="metric-value">{{ groupes | length }}</p>
+                <p class="metric-label">Attribués par l'administrateur</p>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- LISTE DES ÉLÈVES -->
+
+    <section class="card" aria-labelledby="students-title">
+
+        <header>
+            <h2 id="students-title">Liste de mes élèves</h2>
+            <p>Retrouvez les élèves et leur progression.</p>
+        </header>
+
+        <div>
+            <form class="toolbar" id="students-filters" method="get" action="{{ url_for('teacher_students') }}">
+
+                <div class="search-field" role="search">
+                    {{ search_field("students-search", "Rechercher un élève…", "Rechercher un élève", name="recherche", value=recherche | default("")) }}
+                </div>
+
+                <div role="group" class="field select-field">
+                    <label for="students-group-filter" class="visually-hidden">Filtrer par groupe</label>
+                    <select id="students-group-filter" class="select" name="groupe" data-autosubmit>
+                        <option value=""{% if not groupes | selectattr("selectionne") | list %} selected{% endif %}>Tous les groupes</option>
+                        {% for groupe in groupes %}
+                        <option value="{{ groupe.id }}"{% if groupe.selectionne %} selected{% endif %}>{{ groupe.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="card-body card-body-flush">
+
+            <div class="table-container">
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Étudiant</th>
+                            <th scope="col">Groupe</th>
+                            <th scope="col">Cours suivi</th>
+                            <th scope="col">Progression</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for eleve in eleves %}
+                        {% set progression = [0, [eleve.progression | default(0) | int, 100] | min] | max %}
+                        <tr
+                            class="student-row"
+                            data-search="{{ eleve.nom | default('') }} {{ eleve.cours | default('') }}"
+                        >
+                            <td class="cell-strong">{{ eleve.nom }}</td>
+                            <td>{{ eleve.groupe }}</td>
+                            <td>{{ eleve.cours }}</td>
+                            <td>
+                                <div class="progress-cell">
+                                    {{ progress(progression, "Progression de " ~ eleve.nom) }}
+                                    <strong>{{ progression }} %</strong>
+                                </div>
+                            </td>
+                            <td>
+                                {% if progression >= 100 %}
+                                {{ badge("Terminé", "success") }}
+                                {% elif progression > 0 %}
+                                {{ badge("En cours", "warning") }}
+                                {% else %}
+                                {{ badge("Non commencé", "muted") }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="link" href="{{ url_for('teacher_results') }}">Résultats →</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr class="students-empty-row">
+                            <td colspan="6" class="cell-empty">
+                                {% if recherche | default("") %}Aucun élève ne correspond à votre recherche.{% else %}Aucun élève disponible pour le moment.{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="cell-empty" id="students-search-empty" hidden>
+                Aucun élève ne correspond à votre recherche.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Le groupe se choisit dans le formulaire (le serveur filtre et la page se recharge : voir data-autosubmit).
+    // Ici : recherche instantanée dans les lignes affichées, et recopie dans l'adresse pour qu'un rechargement la retrouve.
+    const searchInput = document.getElementById("students-search");
+    const filtersForm = document.getElementById("students-filters");
+    const studentRows = document.querySelectorAll(".student-row");
+    const emptyMessage = document.getElementById("students-search-empty");
+
+    if (!searchInput || !filtersForm || !emptyMessage) {
+        return;
+    }
+
+    function filterStudents() {
+
+        const search = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        studentRows.forEach(function (row) {
+
+            const visible = row.dataset.search.toLowerCase().includes(search);
+
+            row.hidden = !visible;
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        emptyMessage.hidden = (visibleCount !== 0 || studentRows.length === 0);
+
+    }
+
+    function rememberSearchInAddress() {
+
+        const address = new URL(window.location.href);
+        const search = searchInput.value.trim();
+
+        if (search) {
+            address.searchParams.set(searchInput.name, search);
+        } else {
+            address.searchParams.delete(searchInput.name);
+        }
+        window.history.replaceState(null, "", address);
+
+    }
+
+    searchInput.addEventListener("input", function () {
+        filterStudents();
+        rememberSearchInAddress();
+    });
+
+    // Entrée valide déjà le filtre instantané : pas de rechargement de la page
+    filtersForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+    });
+
+    filterStudents();
+
+});
+</script>
+{% endblock %}

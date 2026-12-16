@@ -1,0 +1,10 @@
+# Dépendances d'exécution d'EpiDev : ce sont les seules que l'image Docker installe.
+# N'ajouter une dépendance applicative qu'après décision de l'équipe
+# (voir docs/documentation-technique.md, §2). Les outils de test sont dans
+# requirements-dev.txt, jamais ici (ils ne doivent pas partir en production).
+
+# Application web
+Flask>=3.1,<4
+Jinja2>=3.1,<4
+python-dotenv>=1.0,<2  # `flask` lit le fichier .env (SECRET_KEY)
+tzdata>=2024.1  # fuseau Europe/Paris pour zoneinfo, absent sous Windows et dans l'image slim

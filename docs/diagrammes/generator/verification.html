@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- Page de vérification : rend chaque diagramme avec le moteur officiel de draw.io et mesure les défauts de mise en page. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Vérification des diagrammes EpiDev</title>
+  <style>
+    body { font-family: Helvetica, Arial, sans-serif; margin: 16px; background: #FFFFFF; }
+    #status { font-size: 14px; margin-bottom: 12px; }
+    #stage { display: inline-block; border: 1px solid #DDDDDD; }
+  </style>
+  <script src="https://viewer.diagrams.net/js/viewer-static.min.js"></script>
+</head>
+<body>
+  <div id="status">Chargement…</div>
+  <div id="stage"></div>
+  <script>
+    // Utilisation : servir docs/diagrammes/ en HTTP puis ouvrir generator/verification.html.
+    // ?file=user-stories/X.drawio&page=0 affiche une page ; epidevCheckAll() vérifie tout le manifeste.
+    const TOLERANCE = 1.5;
+
+    function plainText(value) {
+      const holder = document.createElement("div");
+      holder.innerHTML = value || "";
+      return holder.textContent.replace(/\s+/g, " ").trim();
+    }
+
+    function renderPage(xml, pageIndex, scale) {
+      return new Promise((resolve) => {
+        const stage = document.getElementById("stage");
+        stage.innerHTML = "";
+        const element = document.createElement("div");
+        element.className = "mxgraph";
+        element.setAttribute("data-mxgraph", JSON.stringify({
+          xml: xml, page: pageIndex, nav: false, resize: true, toolbar: null,
+          lightbox: false, zoom: scale || 1, border: 0, "check-visible-state": false
+        }));
+        stage.appendChild(element);
+        GraphViewer.createViewerForElement(element, (viewer) => resolve(viewer));
+      });
+    }
+
+    function box(state) {
+      return { x: state.x, y: state.y, w: state.width, h: state.height };
+    }
+
+    function intersects(a, b, margin) {
+      const m = margin || 0;
+      return a.x + m < b.x + b.w && b.x + m < a.x + a.w && a.y + m < b.y + b.h && b.y + m < a.y + a.h;
+    }
+
+    function insideShape(point, shapeBox, shape) {
+      const cx = shapeBox.x + shapeBox.w / 2;
+      const cy = shapeBox.y + shapeBox.h / 2;
+      const dx = Math.abs(point.x - cx) / (shapeBox.w / 2);
+      const dy = Math.abs(point.y - cy) / (shapeBox.h / 2);
+      if (shape === "rhombus") { return dx + dy <= 1.04; }
+      if (shape === "ellipse") { return dx * dx + dy * dy <= 1.06; }
+      return dx <= 1.01 && dy <= 1.01;
+    }
+
+    function corners(b) {
+      return [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x, y: b.y + b.h }, { x: b.x + b.w, y: b.y + b.h }];
+    }
+
+    function shapeOf(style) {
+      if ((style || "").startsWith("rhombus")) { return "rhombus"; }
+      if ((style || "").startsWith("ellipse")) { return "ellipse"; }
+      return "rect";
+    }
+
+    function segmentHitsBox(p1, p2, b, shrink) {
+      const x1 = Math.min(p1.x, p2.x), x2 = Math.max(p1.x, p2.x);
+      const y1 = Math.min(p1.y, p2.y), y2 = Math.max(p1.y, p2.y);
+      return x1 < b.x + b.w - shrink && x2 > b.x + shrink && y1 < b.y + b.h - shrink && y2 > b.y + shrink;
+    }
+
+    function segmentsCross(a1, a2, b1, b2) {
+      const aVertical = Math.abs(a1.x - a2.x) < 0.5, bVertical = Math.abs(b1.x - b2.x) < 0.5;
+      if (aVertical === bVertical) { return false; }
+      const [v1, v2, h1, h2] = aVertical ? [a1, a2, b1, b2] : [b1, b2, a1, a2];
+      const x = v1.x, y = h1.y;
+      return Math.min(h1.x, h2.x) + 1 < x && x < Math.max(h1.x, h2.x) - 1
+        && Math.min(v1.y, v2.y) + 1 < y && y < Math.max(v1.y, v2.y) - 1;
+    }
+
+    function colinearOverlap(a1, a2, b1, b2) {
+      if (Math.abs(a1.x - a2.x) < 0.5 && Math.abs(b1.x - b2.x) < 0.5 && Math.abs(a1.x - b1.x) < 3) {
+        return Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y)) - Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y));
+      }
+      if (Math.abs(a1.y - a2.y) < 0.5 && Math.abs(b1.y - b2.y) < 0.5 && Math.abs(a1.y - b1.y) < 3) {
+        return Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)) - Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x));
+      }
+      return 0;
+    }
+
+    function analyse(graph) {
+      const model = graph.getModel();
+      const view = graph.getView();
+      const issues = [];
+      const nodes = [];
+      const blocks = [];
+      const edges = [];
+      for (const id in model.cells) {
+        const cell = model.cells[id];
+        const state = view.getState(cell);
+        if (!state) { continue; }
+        const style = cell.style || "";
+        if (model.isEdge(cell)) {
+          if (!/^p\d+-lge-/.test(id)) { edges.push({ cell, state }); }
+          continue;
+        }
+        if (!model.isVertex(cell)) { continue; }
+        if (/^p\d+-(legend|notes|title)$/.test(id)) { blocks.push({ cell, state, b: box(state) }); }
+        if (style.includes("swimlane") || /^p\d+-(legend|notes|title)$/.test(id) || /^p\d+-lg/.test(id)) { continue; }
+        nodes.push({ cell, state, b: box(state), shape: shapeOf(style) });
+      }
+      for (const node of nodes) {
+        const text = node.state.text;
+        if (!text || !text.boundingBox || !node.cell.value) { continue; }
+        const tb = text.boundingBox;
+        const textBox = { x: tb.x + TOLERANCE, y: tb.y + TOLERANCE, w: tb.width - 2 * TOLERANCE, h: tb.height - 2 * TOLERANCE };
+        if (!corners(textBox).every((p) => insideShape(p, node.b, node.shape))) {
+          issues.push({ type: "texte-tronque", id: node.cell.id, text: plainText(node.cell.value).slice(0, 70),
+            shape: [Math.round(node.b.w), Math.round(node.b.h)], textBox: [Math.round(tb.width), Math.round(tb.height)] });
+        }
+      }
+      const solids = nodes.concat(blocks);
+      for (let i = 0; i < solids.length; i++) {
+        for (let j = i + 1; j < solids.length; j++) {
+          if (intersects(solids[i].b, solids[j].b, 1)) {
+            issues.push({ type: "chevauchement", ids: [solids[i].cell.id, solids[j].cell.id] });
+          }
+        }
+      }
+      const paths = [];
+      for (const { cell, state } of edges) {
+        const source = model.getTerminal(cell, true), target = model.getTerminal(cell, false);
+        if (!source || !target) { issues.push({ type: "fleche-non-reliee", id: cell.id }); continue; }
+        const points = (state.absolutePoints || []).filter(Boolean);
+        if (points.length < 2) { issues.push({ type: "fleche-sans-trace", id: cell.id }); continue; }
+        for (let k = 0; k + 1 < points.length; k++) {
+          const p1 = points[k], p2 = points[k + 1];
+          if (Math.abs(p1.x - p2.x) > 0.5 && Math.abs(p1.y - p2.y) > 0.5) {
+            issues.push({ type: "segment-oblique", id: cell.id });
+          }
+          for (const other of solids) {
+            if (other.cell === source || other.cell === target) { continue; }
+            if (segmentHitsBox(p1, p2, other.b, 2)) {
+              issues.push({ type: "fleche-traverse-forme", edge: cell.id, from: source.id, to: target.id, through: other.cell.id });
+            }
+          }
+        }
+        paths.push({ cell, source, target, points, state });
+      }
+      let crossings = 0;
+      for (let i = 0; i < paths.length; i++) {
+        for (let j = i + 1; j < paths.length; j++) {
+          const a = paths[i], b = paths[j];
+          const sameTarget = a.target === b.target;
+          for (let k = 0; k + 1 < a.points.length; k++) {
+            for (let l = 0; l + 1 < b.points.length; l++) {
+              const overlap = colinearOverlap(a.points[k], a.points[k + 1], b.points[l], b.points[l + 1]);
+              if (overlap > 3 && !sameTarget && a.source !== b.source) {
+                issues.push({ type: "fleches-superposees", edges: [a.cell.id, b.cell.id], length: Math.round(overlap) });
+              }
+              if (segmentsCross(a.points[k], a.points[k + 1], b.points[l], b.points[l + 1])) { crossings++; }
+            }
+          }
+        }
+      }
+      for (const path of paths) {
+        const text = path.state.text;
+        if (!path.cell.value || !text || !text.boundingBox) { continue; }
+        const tb = text.boundingBox;
+        const labelBox = { x: tb.x, y: tb.y, w: tb.width, h: tb.height };
+        for (const other of solids) {
+          const hit = other.shape && other.shape !== "rect"
+            ? corners(labelBox).some((p) => insideShape(p, other.b, other.shape))
+            : intersects(labelBox, other.b, 1);
+          if (hit) { issues.push({ type: "libelle-sur-forme", edge: path.cell.id, label: plainText(path.cell.value), on: other.cell.id }); }
+        }
+        for (const otherPath of paths) {
+          if (otherPath === path) { continue; }
+          for (let k = 0; k + 1 < otherPath.points.length; k++) {
+            if (segmentHitsBox(otherPath.points[k], otherPath.points[k + 1], labelBox, 1)) {
+              issues.push({ type: "libelle-sur-fleche", edge: path.cell.id, label: plainText(path.cell.value), other: otherPath.cell.id });
+            }
+          }
+        }
+      }
+      return { nodes: nodes.length, edges: paths.length, crossings, issues };
+    }
+
+    async function loadXml(file) {
+      const response = await fetch("../" + file, { cache: "no-store" });
+      return response.text();
+    }
+
+    window.epidevCheckAll = async function () {
+      const manifest = await (await fetch("manifest.json", { cache: "no-store" })).json();
+      const report = [];
+      for (const entry of manifest) {
+        const xml = await loadXml(entry.file);
+        const names = [...new DOMParser().parseFromString(xml, "text/xml").querySelectorAll("diagram")].map((d) => d.getAttribute("name"));
+        for (let page = 0; page < entry.pages; page++) {
+          const viewer = await renderPage(xml, page, 1);
+          const result = analyse(viewer.graph);
+          report.push({ file: entry.file, page: page, name: names[page], ...result });
+        }
+      }
+      document.getElementById("status").textContent = "Vérification terminée : " + report.length + " page(s).";
+      return report;
+    };
+
+    window.epidevShow = async function (file, page, scale) {
+      const xml = await loadXml(file);
+      const viewer = await renderPage(xml, page, scale || 1);
+      document.getElementById("status").textContent = file + " — page " + (page + 1);
+      return analyse(viewer.graph);
+    };
+
+    (async function () {
+      const parameters = new URLSearchParams(window.location.search);
+      if (parameters.get("file")) {
+        await window.epidevShow(parameters.get("file"), parseInt(parameters.get("page") || "0", 10), parseFloat(parameters.get("scale") || "1"));
+      } else {
+        document.getElementById("status").textContent = "Prêt : appeler epidevCheckAll() ou passer ?file=…&page=…";
+      }
+    })();
+  </script>
+</body>
+</html>

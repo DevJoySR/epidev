@@ -1,0 +1,61 @@
+{% extends "layouts/student.html" %}
+{# Notifications de l'élève : liste, non lues en tête, et marquage comme lue. #}
+{% from "components/ui.html" import page_header, breadcrumbs, empty_state %}
+
+{% block title %}Notifications - EpiDev{% endblock %}
+
+{% block page %}
+
+{{ breadcrumbs([("EpiDev", url_for('tableau_de_bord')), ("Espace étudiant", none)]) }}
+{{ page_header("Notifications") }}
+
+<section class="card" aria-labelledby="notifications-title">
+
+    <header>
+        <h2 id="notifications-title">Activité et nouveautés</h2>
+    </header>
+
+    {% if notifications %}
+    <div class="card-body card-body-flush">
+        <div class="notification-list">
+
+            {% for notification in notifications %}
+
+            <article class="notification-item {% if not notification.lue %}unread{% endif %}">
+
+                <div>
+                    {% if not notification.lue %}<span class="notification-dot" aria-hidden="true"></span>{% endif %}
+                </div>
+
+                <div class="notification-content">
+                    <h3>
+                        {% if not notification.lue %}<span class="visually-hidden">Non lue : </span>{% endif %}{{ notification.titre }}
+                    </h3>
+                    <p>{{ notification.message }}</p>
+                </div>
+
+                <div class="notification-meta">
+                    <span class="notification-date">{{ notification.date }}</span>
+                    {% if not notification.lue %}
+                    <form action="{{ url_for('mark_notification_read', notification_id=notification.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                        <button type="submit" class="btn" data-variant="outline" data-size="sm">Marquer comme lue</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+    </div>
+    {% else %}
+    <div class="card-body">
+        {{ empty_state("Vous n'avez aucune notification pour le moment.") }}
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

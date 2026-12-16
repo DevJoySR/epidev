@@ -1,0 +1,127 @@
+<!-- ==================================================
+     BARRE LATÉRALE PROFESSEUR EPIDEV
+     ================================================== -->
+
+{% from "components/icons.html" import icon %}
+{% set courses_active = request.endpoint in ('teacher_courses', 'teacher_import_course', 'submit_teacher_import_course') %}
+{% set support_active = request.endpoint in ('teacher_assistance', 'submit_teacher_support_ticket', 'teacher_ticket_detail') %}
+<aside class="dashboard-sidebar">
+
+    <div class="sidebar-top">
+
+        <!-- LOGO EPIDEV -->
+        <a
+            href="{{ url_for('teacher_dashboard') }}"
+            class="sidebar-brand"
+        >
+            <img
+                src="{{ url_for('static', filename='img/logo4.png') }}"
+                alt="Logo EpiDev"
+                class="sidebar-logo"
+            >
+            <span class="sidebar-brand-name">EpiDev</span>
+        </a>
+
+        <!-- Bouton du menu, visible seulement sur petit écran -->
+        <button
+            type="button"
+            class="sidebar-toggle"
+            aria-expanded="false"
+            aria-controls="sidebar-panel"
+        >
+            <span class="sidebar-toggle-icon" aria-hidden="true">{{ icon("menu") }}{{ icon("close") }}</span>
+            <span class="sidebar-toggle-label">Menu</span>
+        </button>
+
+    </div>
+
+    <div class="sidebar-panel" id="sidebar-panel">
+
+        <!-- NAVIGATION PROFESSEUR -->
+        <nav
+            class="sidebar-navigation"
+            aria-label="Navigation professeur"
+        >
+
+            <a
+                href="{{ url_for('teacher_dashboard') }}"
+                class="sidebar-link {% if request.endpoint == 'teacher_dashboard' %}active{% endif %}"
+                {% if request.endpoint == 'teacher_dashboard' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("dashboard") }}</span>
+                <span>Tableau de bord</span>
+            </a>
+
+            <a
+                href="{{ url_for('teacher_students') }}"
+                class="sidebar-link {% if request.endpoint == 'teacher_students' %}active{% endif %}"
+                {% if request.endpoint == 'teacher_students' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("graduation") }}</span>
+                <span>Mes élèves</span>
+            </a>
+
+            <a
+                href="{{ url_for('teacher_groups') }}"
+                class="sidebar-link {% if request.endpoint == 'teacher_groups' %}active{% endif %}"
+                {% if request.endpoint == 'teacher_groups' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("users") }}</span>
+                <span>Mes groupes</span>
+            </a>
+
+            <a
+                href="{{ url_for('teacher_courses') }}"
+                class="sidebar-link {% if courses_active %}active{% endif %}"
+                {% if courses_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("book") }}</span>
+                <span>Cours suivis</span>
+            </a>
+
+            <a
+                href="{{ url_for('teacher_results') }}"
+                class="sidebar-link {% if request.endpoint == 'teacher_results' %}active{% endif %}"
+                {% if request.endpoint == 'teacher_results' %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("bars") }}</span>
+                <span>Résultats</span>
+            </a>
+
+            <a
+                href="{{ url_for('teacher_assistance') }}"
+                class="sidebar-link {% if support_active %}active{% endif %}"
+                {% if support_active %}aria-current="page"{% endif %}
+            >
+                <span class="nav-icon">{{ icon("help") }}</span>
+                <span>Assistance</span>
+            </a>
+
+        </nav>
+
+        <!-- BAS DU MENU -->
+        <div class="sidebar-bottom">
+
+            <button
+                type="button"
+                class="sidebar-link sidebar-button"
+                id="theme-toggle"
+            >
+                <span class="nav-icon theme-icons" aria-hidden="true">{{ icon("moon") }}{{ icon("sun") }}</span>
+                <span id="theme-icon" hidden></span>
+                <span id="theme-label">Mode sombre</span>
+            </button>
+
+            <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                <button type="submit" class="sidebar-link sidebar-button">
+                    <span class="nav-icon">{{ icon("logout") }}</span>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</aside>

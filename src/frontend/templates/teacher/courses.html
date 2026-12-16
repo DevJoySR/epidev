@@ -1,0 +1,176 @@
+{# Cours attribués aux groupes du professeur : indicateurs, recherche, filtre par groupe et progression moyenne de chaque cours. #}
+{% extends "layouts/teacher.html" %}
+{% from "components/ui.html" import page_header, badge, search_field, progress, empty_state %}
+
+{% block title %}Cours suivis - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Cours suivis", "Retrouvez les cours attribués à vos groupes et suivez la progression de vos élèves.") %}
+    {{ badge("PROFESSEUR") }}
+    <a class="btn" href="{{ url_for('teacher_import_course') }}">Importer un cours <span aria-hidden="true">→</span></a>
+{% endcall %}
+
+<div class="stack">
+
+    <!-- INDICATEURS -->
+
+    <section class="metric-grid" aria-label="Statistiques des cours">
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Cours suivis</p>
+                <p class="metric-value">{{ cours | length }}</p>
+                <p class="metric-label">Cours attribués</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Groupes</p>
+                <p class="metric-value">{{ groupes | length }}</p>
+                <p class="metric-label">Groupes concernés</p>
+            </div>
+        </article>
+
+        <article class="card metric-card">
+            <div class="card-body">
+                <p class="metric-label">Progression moyenne</p>
+                <p class="metric-value">{% if progression_moyenne is not none %}{{ progression_moyenne }} %{% else %}—{% endif %}</p>
+                <p class="metric-label">Élèves de mes groupes, cours ouverts</p>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- LISTE DES COURS -->
+
+    <section aria-labelledby="courses-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 class="section-title" id="courses-title">Mes cours</h2>
+                <p class="text-muted">Consultez les informations et la progression de chaque cours.</p>
+            </div>
+        </div>
+
+        <div class="toolbar">
+
+            <div class="search-field" role="search">
+                {{ search_field("courses-search", "Rechercher un cours…", "Rechercher un cours") }}
+            </div>
+
+            <div role="group" class="field select-field">
+                <label for="courses-group-filter" class="visually-hidden">Filtrer par groupe</label>
+                <select id="courses-group-filter" class="select">
+                    <option value="all">Tous les groupes</option>
+                    {% for groupe in groupes %}
+                    <option value="{{ groupe.nom }}">{{ groupe.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        {% if cours %}
+        <div class="course-grid">
+
+            {% for item in cours %}
+            {% set progression = [0, [item.progression | default(0) | int, 100] | min] | max %}
+            <article
+                class="card course-card"
+                data-search="{{ item.nom | default('') }} {{ item.groupe | default('') }}"
+                data-group="{{ item.groupe | default('') }}"
+            >
+
+                <div class="card-body">
+
+                    <div class="course-card-head">
+                        <span class="tile tile-blue" aria-hidden="true">&lt;/&gt;</span>
+                        {{ badge(item.groupe, "outline") }}
+                    </div>
+
+                    <h3 class="course-title">{{ item.nom }}</h3>
+
+                    <div class="course-meta">
+                        <span>{{ item.lecons | default(0) }} {{ "leçon" if item.lecons | default(0) == 1 else "leçons" }}</span>
+                        <span aria-hidden="true">•</span>
+                        <span>{{ item.eleves | default(0) }} {{ "élève" if item.eleves | default(0) == 1 else "élèves" }}</span>
+                    </div>
+
+                    <div class="progress-row">
+                        <span>Progression moyenne</span>
+                        <strong>{{ progression }} %</strong>
+                    </div>
+                    {{ progress(progression, "Progression moyenne " ~ item.nom) }}
+
+                </div>
+
+                <footer>
+                    <a class="btn" data-variant="outline" href="{{ url_for('teacher_students') }}">
+                        Voir les élèves <span aria-hidden="true">→</span>
+                    </a>
+                </footer>
+
+            </article>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        {{ empty_state("Aucun cours attribué", "Les cours attribués à vos groupes apparaîtront ici.") }}
+        {% endif %}
+
+        <p class="cell-empty" id="courses-search-empty" hidden>
+            Aucun cours ne correspond à votre recherche.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Recherche et filtre par groupe des cours
+    const searchInput = document.getElementById("courses-search");
+    const groupFilter = document.getElementById("courses-group-filter");
+    const courseCards = document.querySelectorAll(".course-card");
+    const emptyMessage = document.getElementById("courses-search-empty");
+
+    if (!searchInput || !groupFilter || !emptyMessage) {
+        return;
+    }
+
+    function filterCourses() {
+
+        const search = searchInput.value.trim().toLowerCase();
+        const selectedGroup = groupFilter.value;
+        let visibleCount = 0;
+
+        courseCards.forEach(function (card) {
+
+            const matchesSearch = card.dataset.search.toLowerCase().includes(search);
+            const matchesGroup = (selectedGroup === "all" || card.dataset.group === selectedGroup);
+            const visible = matchesSearch && matchesGroup;
+
+            card.hidden = !visible;
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        emptyMessage.hidden = (visibleCount !== 0 || courseCards.length === 0);
+
+    }
+
+    searchInput.addEventListener("input", filterCourses);
+    groupFilter.addEventListener("change", filterCourses);
+
+});
+</script>
+{% endblock %}

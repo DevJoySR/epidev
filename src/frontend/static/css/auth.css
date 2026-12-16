@@ -1,0 +1,252 @@
+/* Pages d'accès (connexion, mot de passe oublié, premier mot de passe, inscription) : panneau de marque et formulaire.
+   Composants de Basecoat (vendor/basecoat/), couleurs par les variables de theme.css : le panneau reprend celles de la barre latérale. */
+
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+    flex: 1;
+}
+
+
+/* ==================================================
+   PANNEAU DE MARQUE
+   Réduit à un bandeau de présentation : l'essentiel (se connecter) est dans le panneau du formulaire, plus large.
+   ================================================== */
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+
+    padding: 2.5rem 2rem 1.5rem;
+
+    border-top: 4px solid var(--sidebar-primary);
+
+    background: var(--sidebar);
+    color: var(--sidebar-accent-foreground);
+}
+
+.auth-brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.auth-logo {
+    flex-shrink: 0;
+    width: 5rem;
+    height: 5rem;
+    object-fit: contain;
+}
+
+.auth-brand-name {
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.auth-brand-content {
+    margin: 3rem 0 0 1rem;
+}
+
+.auth-brand-content h2 {
+    margin-bottom: 1.75rem;
+
+    font-family: var(--font-mono);
+    font-size: clamp(1.375rem, 2.2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.auth-brand-content p:not(.auth-brand-terminal) {
+    max-width: 22.5rem;
+
+    color: var(--sidebar-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.auth-brand-divider {
+    width: 2.25rem;
+    height: 0.1875rem;
+    margin: 1.5rem 0 1rem;
+
+    border-radius: 999px;
+    background: var(--sidebar-primary);
+}
+
+.auth-brand-terminal {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   PANNEAU DU FORMULAIRE
+   ================================================== */
+
+.auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 2.75rem 2rem;
+
+    background: var(--muted);
+}
+
+.auth-container {
+    display: grid;
+    gap: 1.25rem;
+
+    width: 100%;
+    max-width: 32rem;
+}
+
+.auth-header {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.auth-eyebrow {
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.auth-header h1 {
+    font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.auth-header p:not(.auth-eyebrow) {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+/* Une seule colonne qui ne s'élargit pas au contenu : avec la piste « auto » par défaut, le groupe mot de passe
+   (saisie de 20 caractères + bouton « Afficher ») poussait le formulaire hors de sa carte à 320 et 340 px */
+.auth-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+/* Saisie seule et groupe « mot de passe + Afficher » ont la même hauteur (48 px : le bouton garde ses 44 px) ;
+   un texte trop long pour un champ étroit finit par « … » au lieu d'être coupé */
+.auth-form .field > input,
+.auth-form .input-group {
+    min-height: 3rem;
+}
+
+.auth-form .input-group > [data-align="inline-end"] {
+    padding-block: 0;
+}
+
+.auth-form input {
+    text-overflow: ellipsis;
+}
+
+.auth-forgot {
+    justify-self: end;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.auth-rules {
+    padding-left: 1.25rem;
+
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    list-style: disc;
+}
+
+.auth-note {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.auth-logout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+
+/* ==================================================
+   TABLETTE ET MOBILE
+   ================================================== */
+
+@media (max-width: 900px) {
+    .auth-page {
+        grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+    }
+
+    .auth-brand {
+        padding: 2rem 1.5rem 1.25rem;
+    }
+
+    .auth-brand-content {
+        margin: 2.5rem 0 0;
+    }
+
+    .auth-panel {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/* En dessous de 650 px, le panneau de marque n'est plus qu'un bandeau (logo et nom) au-dessus du formulaire :
+   la présentation de marque (accroche, texte, terminal) cède la place pour que le titre de connexion arrive
+   tout de suite, au lieu d'être repoussé sous plusieurs centaines de pixels de contenu décoratif. */
+@media (max-width: 650px) {
+    .auth-page {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .auth-brand {
+        padding: 1rem 1.25rem;
+    }
+
+    .auth-logo {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .auth-brand-name {
+        font-size: 1.25rem;
+    }
+
+    .auth-brand-content {
+        display: none;
+    }
+
+    .auth-panel {
+        padding: 2rem 1.25rem;
+    }
+}
+
+
+/* ==================================================
+   CHAMPS SUR ÉCRAN ÉTROIT OU TACTILE
+   16 px minimum : le navigateur de l'iPhone ne zoome plus la page à la saisie.
+   ================================================== */
+
+@media (max-width: 1024px), (pointer: coarse) {
+    .auth-form .field > input,
+    .auth-form .input-group > input {
+        font-size: 1rem;
+    }
+}

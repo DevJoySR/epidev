@@ -1,0 +1,126 @@
+{# Aperçu d'un cours importé (brouillon compris) : leçons assainies et médias, pour l'administrateur. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, feedback %}
+
+{% block title %}Aperçu du cours - EpiDev{% endblock %}
+
+{# La CSP de cet aperçu interdit tout script en ligne : le mode sombre vient d'un fichier du site. #}
+{% block theme_script %}
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% endblock %}
+
+{% block page %}
+
+{% call page_header(preview.course["title"]) %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+    <a class="btn" data-variant="outline" href="{{ url_for('admin_courses') }}">Retour à Cours &amp; groupes</a>
+{% endcall %}
+
+<div class="stack">
+
+    <p class="course-status">
+        {% if preview.course["is_published"] %}
+        {{ badge("Publié", "success") }}
+        {% else %}
+        {{ badge("Brouillon", "warning") }}
+        Visible par aucun élève tant qu'il n'est pas publié.
+        {% endif %}
+    </p>
+
+    {{ feedback(success, error) }}
+
+    {% if lesson_only_id %}
+    <p><a class="link" href="{{ url_for('admin_course_preview', course_id=preview.course['id']) }}">Retour à l'aperçu complet du cours</a></p>
+    {% else %}
+    <form action="{{ url_for('admin_duplicate_course', course_id=preview.course['id']) }}"
+          method="POST"
+          class="form-actions"
+          data-confirm="Dupliquer « {{ preview.course['title'] }} » ? Une copie du cours et de ses leçons sera créée.">
+        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+        <button type="submit" class="btn" data-variant="outline">Dupliquer ce cours</button>
+    </form>
+    {% endif %}
+
+    {% if preview.course["description"] %}
+    <p>{{ preview.course["description"] }}</p>
+    {% endif %}
+
+    {% for lesson in preview.lessons if not lesson_only_id or lesson.lesson_id == lesson_only_id %}
+    <article class="card">
+
+        <header>
+            <h2>{{ loop.index }}. {{ lesson.title }}</h2>
+            <div class="card-action row-actions">
+                <a class="btn" data-variant="outline" data-size="sm" href="{{ url_for('admin_lesson_preview', lesson_id=lesson.lesson_id) }}">
+                    Aperçu de cette leçon
+                </a>
+                <a class="btn" data-variant="outline" data-size="sm" href="{{ url_for('admin_edit_lesson', lesson_id=lesson.lesson_id) }}">
+                    Modifier cette leçon
+                </a>
+                {% if preview.course["is_published"] == 0 %}
+                <form action="{{ url_for('admin_duplicate_lesson', lesson_id=lesson.lesson_id) }}"
+                      method="POST"
+                      data-confirm="Dupliquer la leçon « {{ lesson.title }} » ? Une copie sera ajoutée juste après elle dans le parcours du cours.">
+                    <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                    <button type="submit" class="btn" data-variant="outline" data-size="sm">
+                        Dupliquer cette leçon
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </header>
+
+        <div>
+            {% if preview.course["is_published"] != 0 %}
+            <p class="text-muted">Copie impossible dans un cours publié : dupliquez le cours entier.</p>
+            {% endif %}
+            {# HTML assaini deux fois (à l'import et par load_course_preview) : il peut être inséré tel quel #}
+            <div class="lesson-content">{{ lesson.html_content|safe }}</div>
+        </div>
+
+    </article>
+    {% else %}
+    <p class="text-muted">Ce cours n'a aucune leçon.</p>
+    {% endfor %}
+
+    {% if not lesson_only_id %}
+    <section class="card" aria-labelledby="course-quizzes-title">
+        <header>
+            <h2 id="course-quizzes-title">QCM du cours</h2>
+        </header>
+        <div>
+            {% if quizzes %}
+            <ul class="bullet-list">
+                {% for quiz in quizzes %}
+                <li>
+                    <a class="link" href="{{ url_for('admin_quiz_preview', quiz_id=quiz['id']) }}">{{ quiz["title"] }}</a>
+                    ({% if quiz["position"] %}bloc n° {{ quiz["position"] }}{% else %}hors du parcours{% endif %}, réussite à {{ quiz["pass_threshold"] }} %)
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>Aucun QCM. <a class="link" href="{{ url_for('admin_import_quiz') }}">Importer un QCM</a></p>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if preview.assets and not lesson_only_id %}
+    <section class="card" aria-labelledby="course-assets-title">
+        <header>
+            <h2 id="course-assets-title">Médias du cours</h2>
+        </header>
+        <div>
+            <ul class="bullet-list">
+                {% for asset in preview.assets %}
+                <li>{{ asset["file_name"] }} ({{ "image" if asset["kind"] == "image" else "vidéo" }}, {{ (asset["size_bytes"] / 1024)|round(1) }} Ko)</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+{% endblock %}

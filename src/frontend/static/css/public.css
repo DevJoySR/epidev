@@ -1,0 +1,115 @@
+/* Pages d'information (confidentialité, mentions légales, aide, sécurité) et pages d'erreur (403, 404).
+   Composants de Basecoat (vendor/basecoat/), couleurs par les variables de theme.css. */
+
+.information-page,
+.status-page {
+    flex: 1;
+    background: var(--muted);
+}
+
+
+/* ==================================================
+   PAGES D'INFORMATION
+   ================================================== */
+
+.information-page {
+    padding: 2rem 1.25rem 3rem;
+}
+
+.information-page > .card {
+    max-width: 52rem;
+    margin-inline: auto;
+}
+
+.information-content {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.information-content > .btn {
+    justify-self: start;
+}
+
+.information-header {
+    display: grid;
+    gap: 0.5rem;
+
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.information-header h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.information-header p {
+    color: var(--muted-foreground);
+    line-height: 1.6;
+}
+
+.information-body {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.information-section {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.information-section h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.information-section p {
+    line-height: 1.7;
+}
+
+
+/* ==================================================
+   PAGES D'ERREUR
+   ================================================== */
+
+.status-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 3rem 1.25rem;
+}
+
+.status-card {
+    width: 100%;
+    max-width: 30rem;
+}
+
+.status-content {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+
+    text-align: center;
+}
+
+.status-code {
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.status-content h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.status-content p {
+    margin-bottom: 0.75rem;
+
+    color: var(--muted-foreground);
+    line-height: 1.6;
+}

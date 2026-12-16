@@ -1,0 +1,107 @@
+{% extends "layouts/student.html" %}
+{# Progression de l'élève : avancement global et par cours, avec le téléchargement des certificats. #}
+{% from "components/ui.html" import page_header, breadcrumbs, empty_state, progress %}
+
+{% block title %}Progression et certificats - EpiDev{% endblock %}
+
+{% block page %}
+
+{{ breadcrumbs([("EpiDev", url_for('tableau_de_bord')), ("Espace étudiant", none)]) }}
+{{ page_header("Progression") }}
+
+<div class="stack">
+
+    <!-- PROGRESSION GLOBALE -->
+
+    <section class="card" aria-labelledby="global-progress-title">
+
+        <header>
+            <h2 id="global-progress-title">Ma progression globale</h2>
+        </header>
+
+        <div class="card-body progress-global">
+            <div class="progress-row">
+                <span>Tous cours confondus</span>
+                <strong>{{ progression_globale }} %</strong>
+            </div>
+            {{ progress(progression_globale, "Progression globale") }}
+        </div>
+
+    </section>
+
+
+    <!-- CERTIFICATS ET PROGRESSION PAR COURS -->
+
+    <section class="card" id="certificats" aria-labelledby="certificates-title">
+
+        <header>
+            <h2 id="certificates-title">Mes certificats</h2>
+        </header>
+
+        {% if cours %}
+        <div class="card-body card-body-flush">
+            <div class="progress-list">
+
+                {% for course in cours %}
+
+                <article class="progress-list-item">
+
+                    <div>
+                        <h3>{{ course.titre }}</h3>
+                        <p>
+                            {% if course.statut == "certified" %}
+                                Certificat obtenu
+                            {% elif course.statut == "completed" %}
+                                Terminé
+                            {% else %}
+                                En cours
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    {{ progress(course.progression, "Progression " ~ course.titre) }}
+
+                    <div class="certificate-actions">
+
+                        <span class="progress-percent">{{ course.progression }} %</span>
+
+                        {% if course.certificat_obtenu %}
+
+                        <form method="get" action="{{ url_for('certificat_pdf', certificate_id=course.certificat_id) }}">
+                            <button type="submit" class="btn" data-variant="outline" data-size="sm">Télécharger PDF</button>
+                        </form>
+
+                        {% else %}
+
+                        <button
+                            type="button"
+                            class="btn"
+                            data-variant="outline"
+                            data-size="sm"
+                            disabled
+                            title="{% if course.statut == 'completed' %}Aucun certificat n'est délivré pour ce cours (il n'a pas de QCM final){% else %}Certificat disponible une fois le cours terminé{% endif %}"
+                        >
+                            Télécharger PDF
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+        </div>
+        {% else %}
+        <div class="card-body">
+            {{ empty_state("Aucun cours ne vous est actuellement attribué.") }}
+        </div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

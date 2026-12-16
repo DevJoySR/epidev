@@ -1,0 +1,136 @@
+{# Notes et résultats des élèves du professeur : tableau filtrable par statut. #}
+{% extends "layouts/teacher.html" %}
+{% from "components/ui.html" import page_header, badge %}
+
+{% block title %}Notes et résultats - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Notes et résultats", "Consultez les résultats de vos groupes.") %}
+    {{ badge("PROFESSEUR") }}
+{% endcall %}
+
+<section class="card" aria-labelledby="results-title">
+
+    <header>
+        <h2 id="results-title">Résultats de mes élèves</h2>
+        <p>
+            Non commencé : aucune tentative démarrée.
+            En cours : tentative commencée, pas encore soumise.
+        </p>
+    </header>
+
+    <div>
+        <div class="toolbar">
+            <div role="group" class="field select-field">
+                <label for="results-status-filter" class="visually-hidden">Filtrer les résultats par statut</label>
+                <select id="results-status-filter" class="select">
+                    <option value="all">Tous les statuts</option>
+                    <option value="success">Réussi</option>
+                    <option value="failure">Échoué</option>
+                    <option value="not-started">Non commencé</option>
+                    <option value="in-progress">En cours</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body card-body-flush">
+
+        <div class="table-container">
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Étudiant</th>
+                        <th scope="col">Cours</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody id="results-table-body">
+
+                    {% for resultat in resultats %}
+                    {% set statut = resultat.statut | default('not-started') %}
+                    <tr class="results-row" data-status="{{ statut }}">
+                        <td class="cell-strong">{{ resultat.etudiant }}</td>
+                        <td>{{ resultat.cours }}</td>
+                        <td>
+                            {% if resultat.score is defined and resultat.score is not none %}
+                            {{ resultat.score }} %
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if statut == "success" %}
+                            {{ badge("Réussi", "success") }}
+                            {% elif statut == "failure" %}
+                            {{ badge("Échoué", "destructive") }}
+                            {% elif statut == "in-progress" %}
+                            {{ badge("En cours", "warning") }}
+                            {% else %}
+                            {{ badge("Non commencé", "muted") }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr class="results-empty-row">
+                        <td colspan="4" class="cell-empty">Aucun résultat disponible pour le moment.</td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="cell-empty" id="results-filter-empty" hidden>
+            Aucun résultat ne correspond à ce statut.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Filtre des résultats par statut
+    const statusFilter = document.getElementById("results-status-filter");
+    const resultRows = document.querySelectorAll(".results-row");
+    const emptyMessage = document.getElementById("results-filter-empty");
+
+    if (!statusFilter || !emptyMessage) {
+        return;
+    }
+
+    statusFilter.addEventListener("change", function () {
+
+        const selectedStatus = statusFilter.value;
+        let visibleCount = 0;
+
+        resultRows.forEach(function (row) {
+
+            const matches = (selectedStatus === "all" || row.dataset.status === selectedStatus);
+
+            row.hidden = !matches;
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        // Le message n'apparaît que si le filtre écarte tous les résultats existants
+        emptyMessage.hidden = (visibleCount !== 0 || resultRows.length === 0);
+
+    });
+
+});
+</script>
+{% endblock %}

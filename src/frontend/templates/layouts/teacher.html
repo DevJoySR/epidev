@@ -1,0 +1,22 @@
+{#- Gabarit commun des pages de l'espace professeur : barre latérale, colonne de lecture centrée et feuilles de style de l'espace.
+    Une page remplit le bloc « page ». Les motifs communs à l'espace connecté (cartes de cours, indicateurs, tickets) sont dans student.css. -#}
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    {% block sidebar %}{% include "components/sidebar_professeur.html" %}{% endblock %}
+
+    <main class="dashboard-content">
+        <div class="page">
+            {% block page %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+{% endblock %}

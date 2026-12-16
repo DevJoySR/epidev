@@ -1,0 +1,49 @@
+{#- Gabarit des pages d'accès (connexion, mot de passe oublié, premier mot de passe, inscription) : panneau de marque à gauche,
+    formulaire à droite. Une page remplit le bloc « auth_form ». -#}
+{% extends "base.html" %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+
+    <section class="auth-brand" aria-label="Présentation d'EpiDev">
+
+        <div class="auth-brand-logo">
+            <img
+                src="{{ url_for('static', filename='img/logo4.png') }}"
+                alt="Logo EpiDev"
+                class="auth-logo"
+            >
+            <span class="auth-brand-name">EPIDEV</span>
+        </div>
+
+        <div class="auth-brand-content">
+            <h2>Le code s’apprend<br>en pratiquant.</h2>
+
+            <p>
+                Des cours structurés, des exercices concrets
+                et un suivi de votre progression.
+            </p>
+
+            <div class="auth-brand-divider"></div>
+
+            <p class="auth-brand-terminal">&gt; apprendre_ { progresser: true }</p>
+        </div>
+
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-container">
+            {% block auth_form %}{% endblock %}
+        </div>
+    </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/password-toggle.js') }}" defer></script>
+{% endblock %}

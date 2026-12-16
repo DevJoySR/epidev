@@ -1,0 +1,46 @@
+# Fichiers qui ne partent pas dans le contexte de build Docker.
+# Le Dockerfile ne copie que requirements.txt, src/ et queries/.
+# Dans ce fichier, un motif sans « **/ » ne vaut qu'à la racine du dépôt.
+
+# Secrets et configuration locale
+.env
+.env.*
+
+# Dépôt git et environnements virtuels
+.git
+.gitignore
+.venv
+venv
+
+# Caches Python
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage
+htmlcov
+
+# Données locales : la base de Docker est montée dans ./data, jamais copiée
+data
+**/*.db
+**/*.db-*
+**/*.sqlite3
+**/*.sqlite3-*
+logs
+**/*.log
+uploads
+
+# Outils d'édition
+.vscode
+.idea
+
+# Non utilisés dans l'image
+tests
+docs
+scripts
+.github
+requirements-dev.txt
+requirements-ci.txt
+**/*.md
+*.drawio
+.$*.bkp
+.$*.dtmp

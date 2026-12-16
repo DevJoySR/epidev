@@ -1,0 +1,55 @@
+{# Gabarit commun des pages d'information : titre, introduction et sections. #}
+
+{% extends "base.html" %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+{% endblock %}
+
+{% block title %}{{ self.information_title() }} - EpiDev{% endblock %}
+
+{% block content %}
+
+<main class="information-page">
+
+    <div class="card">
+        <div class="information-content">
+
+            <!-- Lien de retour : revient à la page précédente quand elle existe, sinon à l'accueil -->
+            <a
+                href="{{ url_for('index') }}"
+                class="btn"
+                data-variant="ghost"
+                data-size="sm"
+                data-history-back
+            >
+                <span aria-hidden="true">←</span>
+                Retour à la page précédente
+            </a>
+
+            <!-- En-tête de la page -->
+            <header class="information-header">
+
+                <h1>
+                    {% block information_title %}{% endblock %}
+                </h1>
+
+                <p>
+                    {% block information_introduction %}{% endblock %}
+                </p>
+
+            </header>
+
+            <!-- Contenu de la page -->
+            <div class="information-body">
+
+                {% block information_sections %}{% endblock %}
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+{% endblock %}

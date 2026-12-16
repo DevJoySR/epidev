@@ -1,0 +1,201 @@
+{% extends "layouts/student.html" %}
+{# Catalogue des cours de l'élève : recherche, filtre par avancement, progression et parcours de chaque cours. #}
+{% from "components/ui.html" import page_header, empty_state, search_field, filter_group, progress %}
+{% from "components/quiz_status.html" import quiz_status %}
+
+{% block title %}Mes cours - EpiDev{% endblock %}
+
+{% block page %}
+
+{{ page_header("Catalogue des cours", "Explorez les parcours et reprenez votre formation.") }}
+
+<section aria-labelledby="formations-title">
+
+    <div class="section-heading">
+        <h2 class="section-title" id="formations-title">Mes formations</h2>
+        <span class="text-muted" id="courses-count" aria-live="polite">
+            {{ cours|length }} parcours disponibles
+        </span>
+    </div>
+
+    <div class="toolbar">
+
+        <div class="search-field" role="search">
+            {{ search_field("course-search", "Rechercher un cours ou une technologie…", "Rechercher une formation") }}
+        </div>
+
+        {{ filter_group("course-filter", "Filtrer les cours", [("all", "Tous les cours"), ("progress", "En cours"), ("completed", "Terminés")], "all") }}
+
+    </div>
+
+    <div class="course-grid">
+
+        {% for course in cours %}
+
+        <article
+            class="card course-card"
+            data-title="{{ (course.titre ~ ' ' ~ course.categorie ~ ' ' ~ course.description)|lower }}"
+            data-status="{{ course.statut }}"
+        >
+
+            <div class="card-body">
+
+                <div class="course-card-head">
+                    <span class="tile tile-{{ course.couleur }}" aria-hidden="true">&lt;/&gt;</span>
+                    <span class="badge" data-variant="outline">{{ course.categorie }}</span>
+                </div>
+
+                <h3 class="course-title">
+                    <a href="{{ url_for('cours', course_id=course.id) }}">{{ course.titre }}</a>
+                </h3>
+
+                <p class="course-description">
+                    {{ course.description or "Aucune description disponible." }}
+                </p>
+
+                <div class="course-meta">
+                    <span>{{ course.total_lecons }} {{ "leçon" if course.total_lecons == 1 else "leçons" }}</span>
+                    <span aria-hidden="true">•</span>
+                    <span
+                        class="badge"
+                        data-variant="{{ 'success' if course.etat == 'completed' else ('warning' if course.etat == 'in_progress' else 'muted') }}"
+                    >
+                        {% if course.etat == "completed" %}Terminé{% elif course.etat == "in_progress" %}En cours{% else %}Non commencé{% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-row">
+                    <span>Progression</span>
+                    <strong>{{ course.progression }} %</strong>
+                </div>
+                {{ progress(course.progression, "Progression " ~ course.titre) }}
+
+                {% if course.parcours %}
+                <details class="course-details">
+                    <summary>Voir le parcours ({{ course.parcours|length }} étapes)</summary>
+                    <ol class="course-path" aria-label="Parcours pédagogique du cours {{ course.titre }}">
+                        {% for step in course.parcours %}
+                        <li
+                            class="course-path-step course-path-step-{{ 'completed' if step.is_completed else ('open' if step.is_open else 'locked') }}"
+                            data-step-type="{{ step.type }}"
+                        >
+                            <span class="course-path-number" aria-hidden="true">{{ loop.index }}</span>
+                            <div class="course-path-content">
+                                <span class="course-path-kind">
+                                    {% if step.type == "quiz" %}
+                                        {{ "QCM final" if step.is_final else "QCM" }}
+                                    {% elif step.kind == "normal" %}
+                                        Leçon
+                                    {% else %}
+                                        {{ "Leçon de rattrapage" if step.kind == "remedial" else "Leçon bonus" }}
+                                    {% endif %}
+                                </span>
+                                {% if step.is_open and step.url %}
+                                <a href="{{ step.url }}">{{ step.title }}</a>
+                                {% else %}
+                                <span>{{ step.title }}</span>
+                                {% endif %}
+                            </div>
+                            {% if step.type == "quiz" %}
+                            {{ quiz_status(step.status, step.is_open) }}
+                            {% else %}
+                            <span class="course-path-status">
+                                {% if step.is_completed %}Validée{% elif step.is_open %}En cours{% else %}Verrouillée{% endif %}
+                            </span>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </details>
+                {% endif %}
+
+            </div>
+
+            {% if course.url_reprise %}
+            <footer>
+                {# Une action (commencer, reprendre, passer le QCM) ressort en bouton plein ; consulter un cours déjà vu
+                   reste en bouton discret, pour que l'action utile de la carte se voie d'un coup d'œil. #}
+                <a
+                    href="{{ course.url_reprise }}"
+                    class="btn"
+                    {%- if course.type_reprise == "course" %} data-variant="outline"{% endif %}
+                >
+                    {% if course.type_reprise == "course" %}
+                        {{ "Revoir le cours" if course.etat == "completed" else "Voir le cours" }}
+                    {% elif course.type_reprise == "quiz" %}
+                        Passer le QCM
+                    {% elif course.etat == "not_started" %}
+                        Commencer le cours
+                    {% else %}
+                        Reprendre la leçon
+                    {% endif %}
+                    <span aria-hidden="true">→</span>
+                </a>
+            </footer>
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <div id="courses-empty" {% if cours %}hidden{% endif %}>
+        {% if cours %}
+            {{ empty_state("Aucun cours ne correspond à votre recherche.") }}
+        {% else %}
+            {{ empty_state("Aucun cours ne vous est actuellement attribué.") }}
+        {% endif %}
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const courseSearch = document.getElementById("course-search");
+    const filterInputs = document.querySelectorAll('input[name="course-filter"]');
+    const courseCards = document.querySelectorAll(".course-card");
+    const emptyMessage = document.getElementById("courses-empty");
+    const coursesCount = document.getElementById("courses-count");
+
+    let activeFilter = "all";
+
+    function updateCourses() {
+        const query = courseSearch.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        courseCards.forEach(function (card) {
+            const matchesSearch = card.dataset.title.includes(query);
+            const matchesFilter = activeFilter === "all" || card.dataset.status === activeFilter;
+            const visible = matchesSearch && matchesFilter;
+
+            card.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        coursesCount.textContent =
+            visibleCount + (visibleCount > 1 ? " parcours disponibles" : " parcours disponible");
+
+        emptyMessage.hidden = visibleCount !== 0;
+    }
+
+    courseSearch.addEventListener("input", updateCourses);
+
+    filterInputs.forEach(function (input) {
+        input.addEventListener("change", function () {
+            activeFilter = input.value;
+            updateCourses();
+        });
+    });
+
+});
+</script>
+{% endblock %}

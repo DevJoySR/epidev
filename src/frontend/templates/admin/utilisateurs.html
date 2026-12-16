@@ -1,0 +1,169 @@
+{# Comptes de la plateforme (administrateur) : indicateurs, recherche, changement de groupe et réinitialisation du mot de passe. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, feedback, metric_card, search_field %}
+
+{% block title %}Gestion des utilisateurs - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Gestion des utilisateurs", "Consultez les comptes des apprenants et des enseignants.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    {{ feedback(success, error) }}
+
+    <!-- INDICATEURS -->
+    <section class="metric-grid" aria-label="Indicateurs des comptes">
+        {{ metric_card("Total des utilisateurs", stats["total"] or 0, "Comptes enregistrés") }}
+        {{ metric_card("Apprenants", stats["learners"] or 0, "Comptes étudiants") }}
+        {{ metric_card("Enseignants", stats["teachers"] or 0, "Comptes enseignants") }}
+    </section>
+
+    <!-- UTILISATEURS ET ACCÈS -->
+    <section class="card" aria-labelledby="users-title">
+
+        <header>
+            <h2 id="users-title">Utilisateurs et accès</h2>
+            <p>Liste des comptes présents dans la base de données.</p>
+            <div class="card-action">
+                <a class="btn" href="{{ url_for('admin_import_users') }}">Importer un fichier CSV</a>
+            </div>
+        </header>
+
+        <div>
+            <form action="{{ url_for('admin_users') }}" method="GET" class="toolbar" role="search">
+
+                <div class="search-field">
+                    <div class="input-group">
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ search }}"
+                            placeholder="Rechercher un utilisateur"
+                            aria-label="Rechercher un utilisateur"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn" data-variant="outline">Rechercher</button>
+                    {% if search %}
+                    <a class="btn" data-variant="ghost" href="{{ url_for('admin_users') }}">Réinitialiser</a>
+                    {% endif %}
+                </div>
+
+            </form>
+        </div>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table table-stack">
+
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>E-mail</th>
+                            <th>Groupe</th>
+                            <th>Accès</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+                        <tr>
+
+                            <td class="cell-strong" data-label="Nom">
+                                {{ user["first_name"] }}
+                                {{ user["last_name"] }}
+                            </td>
+
+                            <td data-label="E-mail">{{ user["email"] }}</td>
+
+                            <td data-label="Groupe">
+                                <div class="cell-stack">
+                                    <span>{{ user["group_name"] or "Aucun groupe" }}</span>
+                                    {% if user["level"] == 0 and groups %}
+                                    <form action="{{ url_for('admin_change_student_group') }}" method="POST" class="inline-form">
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                        <input type="hidden" name="student_public_id" value="{{ user['public_id'] }}">
+                                        <select
+                                            class="select"
+                                            name="group_id"
+                                            aria-label="Nouveau groupe de {{ user['first_name'] }} {{ user['last_name'] }}"
+                                            required
+                                        >
+                                            {% for group in groups %}
+                                            <option value="{{ group['id'] }}" {% if group['id'] == user['group_id'] %}selected{% endif %}>
+                                                {{ group["name"] }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn" data-variant="outline" data-size="sm">Changer</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td data-label="Accès">
+                                <div class="cell-stack">
+
+                                    {% if user["must_change_password"] %}
+                                    {{ badge("Modification requise", "warning") }}
+                                    {% else %}
+                                    {{ badge("Mot de passe défini", "success") }}
+                                    {% endif %}
+
+                                    <form
+                                        action="{{ url_for('admin_reset_user_password') }}"
+                                        method="POST"
+                                        class="inline-form"
+                                        data-confirm="Réinitialiser le mot de passe de {{ user['first_name'] }} {{ user['last_name'] }} ? Un mot de passe temporaire sera créé et l'ancien ne fonctionnera plus."
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                                        <input type="hidden" name="user_public_id" value="{{ user['public_id'] }}">
+                                        <button
+                                            type="submit"
+                                            class="btn"
+                                            data-variant="outline"
+                                            data-size="sm"
+                                            aria-label="Réinitialiser le mot de passe de {{ user['first_name'] }} {{ user['last_name'] }}"
+                                        >
+                                            Réinitialiser le mot de passe
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="cell-empty">
+                                {% if search %}
+                                    Aucun utilisateur ne correspond à cette recherche.
+                                {% else %}
+                                    Aucun utilisateur enregistré.
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p class="text-muted">{{ users|length }} utilisateur(s) affiché(s)</p>
+        </footer>
+
+    </section>
+
+</div>
+
+{% endblock %}

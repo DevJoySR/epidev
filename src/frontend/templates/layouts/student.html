@@ -1,0 +1,21 @@
+{#- Gabarit commun des pages de l'espace élève : barre latérale, colonne de lecture centrée et feuille de style de l'espace.
+    Une page remplit le bloc « page » ; le bloc « sidebar » change de menu (le détail d'un ticket sert aussi le professeur). -#}
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    {% block sidebar %}{% include "components/sidebar.html" %}{% endblock %}
+
+    <main class="dashboard-content">
+        <div class="page">
+            {% block page %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+{% endblock %}

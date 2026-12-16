@@ -1,0 +1,113 @@
+project:
+  name: EpiDev
+  description: >-
+    LMS avec espaces étudiant, professeur et administrateur : cours, leçons,
+    QCM, progression, certificats, notifications et tickets d'assistance.
+  context: Projet Epitech B-DEV-500
+  ticket_retention_policy: >-
+    US27 : l'administrateur peut archiver un ticket résolu ; l'archivage
+    conserve le ticket et tous ses messages sans suppression définitive ;
+    restauration (option B, décision provisoire du 29/11) : l'administrateur
+    remet un ticket archivé parmi les résolus, historique conservé, rien
+    n'est supprimé (critères définitifs d'US27 à confirmer avec Louann).
+  status: cadrage  # socle écrit (logs, requêtes SQL, connexion SQLite, fabrique Flask, commandes init-db et create-admin) ; pages branchées (backend/routes/, gabarits dans src/frontend) avec données de démonstration ; connexion avec session ; contrôle d'accès par rôle écrit (302 vers /login sans session, 403 pour un autre rôle) ; premier mot de passe obligatoire pour un compte importé (302 vers /premier-mot-de-passe, SCRUM-12) ; import d'un cours HTML + médias PNG/MP4 par l'administrateur, en brouillon, tout ou rien (SCRUM-13, /admin/cours/import) ; import d'un QCM JSON par l'administrateur, dans un cours en brouillon ou publié qu'aucun élève n'a commencé (règle du 29/11), notifications aux élèves qui le voient, tout ou rien, erreurs situées (SCRUM-14, SCRUM-33, /admin/qcm/import) ; passage d'un QCM par l'étudiant depuis « Mes cours », réponses enregistrées à chaque question, score calculé en SQL, correction après soumission (SCRUM-16, /qcm/<id>) ; tableau de bord étudiant avec prochaines étapes accessibles et résultats des QCM ; page d'un cours (/cours/<id>), lecture d'une leçon (/lecons/<id>) et validation manuelle (POST /lecons/<id>/terminer, CSRF, sans doublon), déverrouillage du bloc suivant et du QCM, une seule règle de prochaine étape (SCRUM-15, doc technique §6.3) ; anciennes adresses /etudiante/lecons/… redirigées en 308 ; permissions de l'administrateur vérifiées et documentées, CSRF sur toutes ses mutations, messages par flash, attribution des groupes d'un professeur (SCRUM-36, doc technique §6.4) ; permissions du professeur : pages de l'espace professeur sur les données de ses seuls groupes, import d'un cours pour ses groupes (/professeur/cours/import, brouillon), ses tickets et les réponses de l'administrateur (SCRUM-37, doc technique §6.4) ; permissions de l'étudiant : assistance avec jeton CSRF, redirection 303 et détail d'un ticket avec les réponses de l'administrateur, contrôles de rôle centralisés (SCRUM-38, doc technique §6.4) ; copie d'une leçon refusée dans un cours publié ou déjà commencé, suppression d'un groupe refusée tant qu'il a des élèves, import d'un QCM refusé dans un cours déjà commencé, envoi externe des notifications (Teams) désactivé (audit global du 29/11, doc technique §6.3, §6.4, §6.8) ; certificats PDF délivrés une seule fois à un cours terminé à 100 % avec un QCM final réussi, téléchargeables par leur titulaire (et par l'administrateur), sans dépendance PDF (SCRUM-34, A03, doc technique §6.3, critères Jira à vérifier) ; réinitialisation du mot de passe d'un élève ou d'un professeur par l'administrateur, mot de passe temporaire affiché une fois, SCRUM-12 réutilisé (A09, solution de repli : SCRUM-18, réinitialisation autonome par jeton, reste ouverte) ; sessions liées au mot de passe (empreinte HMAC du hash en session, relue à chaque requête) : tout changement de mot de passe ferme les autres sessions du compte ; restauration d'un ticket archivé (US27, option B provisoire)
+  language: fr
+
+stack:
+  languages: [python, javascript, html, css]
+  python: ">=3.10"  # match/case et annotations `X | None` ; lancer flask et pytest avec .venv activé
+  backend_framework: flask
+  templating: jinja2
+  rendering: ssr  # pages HTML rendues côté serveur par Jinja2
+  frontend: vanilla-js-css  # JavaScript et CSS maison, sans compilation ; seule librairie : le CSS précompilé de Basecoat UI 1.4.6, validé par l'équipe et copié sans modification dans static/vendor/ (aucun script Basecoat, aucun CDN) ; couleurs en variables CSS (theme.css, mode sombre) ; socle static/css/ui.css (menu adaptatif, contrastes AA), extensions static/css/components.css, coque static/css/shell.css ; macros Jinja templates/components/ui.html ; un gabarit et une feuille par espace (layouts/student|teacher|admin|auth.html, student.css, teacher.css, admin.css, auth.css, public.css) et icônes SVG en ligne (templates/components/icons.html)
+  database: sqlite  # module sqlite3, aucune dépendance ; connexion via common/database.py (get_connection), tables créées par create_schema
+  testing: pytest  # .pytest_cache désactivé (pytest.ini) ; PYTHONDONTWRITEBYTECODE=1 conseillé pour éviter les __pycache__
+  logging: python-stdlib-logging  # common/logger.py
+  data_access: sql-files  # queries/*.sql chargés via common/data_query.py (load_query), paramètres nommés :nom
+  access_control: role-decorators  # backend/security.py : @role_required(UserLevel.…) sur chaque vue privée, niveau relu en base à chaque requête (pas lu dans la session), page 403 ; une route ni publique (PUBLIC_ENDPOINTS) ni protégée est refusée ; un compte avec must_change_password = 1 (relu en base) est redirigé vers /premier-mot-de-passe pour toute page privée sauf FIRST_PASSWORD_ENDPOINTS ; la session porte l'empreinte HMAC du password_hash (clé « credential ») : une session ouverte avant un changement de mot de passe, ou sans empreinte, est vidée (services/users.py find_session_user)
+  login_throttling: sqlite-sliding-window  # backend/services/login_throttle.py (B-18) : table login_failures (clés HMAC dérivées de SECRET_KEY, jamais d'IP ni d'e-mail en clair), réservation atomique BEGIN IMMEDIATE avant la vérification du mot de passe ; 15 min, 5 échecs par couple source + compte, 30 par IP, 10 par compte ; cookie signé epidev_known_device (30 jours, HMAC stdlib, signature liée à une empreinte HMAC du password_hash courant : révoqué par tout changement de mot de passe, jamais de hash dans le cookie) : le navigateur du titulaire n'a que sa limite par appareil, sans oracle d'énumération ; TRUSTED_PROXY_COUNT reste 0 par défaut ; SESSION_COOKIE_SECURE lu dans l'environnement (true/false/1/0 strict, faux par défaut en HTTP local, vrai obligatoire en production HTTPS, s'applique aussi au cookie d'appareil) ; 429 + Retry-After ; erreur SQLite -> 503 ; réglages LOGIN_* et TRUSTED_PROXY_COUNT (ProxyFix de Werkzeug, X-Forwarded-For ignoré par défaut) ; aucune dépendance ajoutée
+  account_enumeration: dummy-hash  # services/users.py authenticate_user : un hash toujours vérifié, hash factice (get_dummy_password_hash, calculé une fois, méthode par défaut de Werkzeug) pour une adresse sans compte ; même 401 et même message
+  html_sanitizer: stdlib-allowlist  # backend/course_html.py, liste blanche sur html.parser (SCRUM-13) ; conservé provisoirement (décision du 2026-11-26) ; nh3 recommandé pour une future amélioration de sécurité, ne pas l'ajouter sans validation
+  course_media_formats: [png, mp4]  # SCRUM-13 ; jpg, jpeg et webp non validés fonctionnellement, ne pas les activer
+  undecided:  # ne pas supposer de choix, demander à l'équipe
+    - authentication_method
+    - pdf_library_for_certificates  # le PDF d'un certificat est écrit sans dépendance (backend/certificate_pdf.py) ; aucune librairie PDF n'est choisie
+    - certificate_for_course_without_final_quiz  # règle appliquée : pas de certificat sans QCM final réussi (décision du 20/10) ; « 100 % suffit » reste à trancher (A03, doc technique §6.3)
+    - ticket_restore_us27  # option B appliquée provisoirement (archivé -> résolu, admin, CSRF) ; critères définitifs à confirmer
+    - email_sending_for_password_reset  # SCRUM-18 (réinitialisation autonome par jeton sécurisé) non réalisée faute de canal d'envoi choisi ; repli : l'administrateur réinitialise (A09), sans e-mail
+
+paths:
+  backend: src/backend  # application Flask (fabrique create_app), pages (routes/ : un module par espace auth, student, teacher, admin, public et register_routes, noms de routes = url_for des gabarits ; student.py : tableau de bord, page d'un cours, lecture et validation des leçons, QCM ; security.py : contrôle d'accès (UserLevel, role_required, page 403), jeton CSRF maison, empreintes CSP des scripts de base.html (base_layout_script_hashes) et en-têtes anti-cadre ; password_policy.py : règles du mot de passe choisi ; services/ : accès aux données (users.py, user_import.py, course_import.py, course_media.py : render_lesson_html pour l'aperçu et les leçons, quiz_import.py, quiz_preview.py, quiz_attempts.py, lesson_reading.py : lecture d'un cours et d'une leçon par l'élève, validation sans doublon et règle unique de prochaine étape, teacher_space.py, support_tickets.py) ; certificate_pdf.py : PDF d'un certificat sans dépendance, services/certificates.py : délivrance, listes et PDF des certificats, services/password_reset.py : réinitialisation du mot de passe par l'administrateur ; routes/course_import_page.py, routes/certificate_download.py, routes/support_page.py, routes/media.py ; course_html.py : assainissement du HTML des cours et découpage en leçons ; messages.py, demo_data.py ; commandes flask (cli.py : init-db, create-admin)
+  wsgi_entrypoint: src/wsgi.py  # setup_logging() puis app = create_app()
+  common: src/common
+  frontend: src/frontend
+  static: src/frontend/static
+  templates: src/frontend/templates
+  queries: queries
+  database_file: epidev.db  # racine du dépôt ; créé à la première connexion, ignoré par git ; la variable DATABASE_PATH (facultative) le remplace (Docker : data/epidev.db)
+  dockerfile: Dockerfile  # racine du dépôt ; image Python 3.12 avec src/ et queries/, dépendances d'exécution seulement (requirements.txt), correctifs Debian appliqués, utilisateur non root 1000:1000 (./data doit lui appartenir), HEALTHCHECK sur /login
+  dockerignore_file: .dockerignore  # racine du dépôt ; exclut du contexte de build .env, .git, .venv, data/, bases, logs, tests et docs
+  compose_file: compose.yaml  # racine du dépôt ; service epidev (sans container_name), port 127.0.0.1:${EPIDEV_PORT:-5000}, SECRET_KEY obligatoire lue dans .env (${SECRET_KEY:?...}), base et médias des cours dans le dossier monté data/ (ignoré par git)
+  env_file: .env  # racine du dépôt ; lu par flask (python-dotenv), ignoré par git ; modèle versionné : .env.example
+  uploads_dir: uploads  # racine du dépôt ; médias des cours (courses/<id>/<nom aléatoire>.png|.mp4), créé au premier import, ignoré par git ; la variable UPLOADS_PATH le remplace (app.config["UPLOAD_FOLDER"] ; Docker : data/uploads) ; jamais servi directement
+  schema_file: queries/schema/create_tables.sql  # 19 tables ; référence du modèle de données
+  tests: tests  # sous-dossiers common/, backend/, queries/ (comme le code testé), test_wsgi.py, test_docker.py et test_ci.py à la racine ; pas de __init__.py
+  ci_workflow: .github/workflows/ci.yml  # préparé pour GitHub Actions (plateforme non confirmée) ; chaque job appelle scripts/security-checks.sh (tests, dependencies, secrets, sast, docker) ; outils pip-audit, bandit et trivy à valider par l'équipe (doc technique §9)
+  docs: docs
+  flow_diagram: epidev-flow.drawio  # racine du dépôt ; 4 pages draw.io (architecture, requête HTTP, démarrage et commandes, parcours par rôle), mises à jour à la main
+
+commands:
+  install: pip install -r requirements-dev.txt  # requirements.txt = exécution seule (image Docker) ; requirements-ci.txt = + pip-audit et bandit
+  security_checks: scripts/security-checks.sh all  # tests, dépendances, secrets, analyse statique, image Docker (doc technique §9)
+  test: pytest
+  coverage: pytest --cov=src
+  init_db: flask --app src/wsgi init-db  # une fois : crée les 19 tables dans epidev.db (relançable sans danger ; à relancer après une mise à jour qui ajoute des tables)
+  create_admin: flask --app src/wsgi create-admin  # une fois : premier administrateur (niveau 2) ; e-mail, prénom, nom et mot de passe saisis ou lus dans ADMIN_* (.env, développement seulement)
+  run: flask --app src/wsgi run --debug  # développement ; SECRET_KEY lue dans .env (copier .env.example)
+  docker_up: docker compose up --build -d  # lance l'application dans un conteneur (http://127.0.0.1:5000, ou EPIDEV_PORT) ; data/ est fourni par le dépôt (data/.gitkeep), SECRET_KEY obligatoire dans .env ; serveur flask run (projet scolaire : ni Gunicorn ni proxy)
+  docker_init_db: docker compose exec epidev flask --app src/wsgi init-db  # une fois ; create-admin se lance de la même façon
+
+docs:
+  technical: docs/documentation-technique.md
+  user: docs/documentation-utilisateur.md
+  ux_ui_report: docs/rapport-ux-ui-lot3.md
+  instructions: CLAUDE.md
+
+conventions:
+  documentation_language: fr
+  code_identifiers_language: en
+  log_messages_language: en  # texte passé à logger.info(...), logger.error(...), etc.
+  python_style: pep8
+  tests_required_for_new_features: true
+  tests_layout: "tests/ reprend les dossiers du code testé, sans __init__.py : un fichier de test par fichier Python (tests/common/test_<fichier>.py, tests/backend/test_<fichier>.py, tests/backend/services/test_<fichier>.py, tests/backend/routes/test_<fichier>.py, tests/test_wsgi.py) ; conftest.py dans tests/backend/ (base de test, app, create_user, log_in, log_in_with_temporary_password, read_account) ; toute nouvelle route est classée dans ACCESS_RULES (tests/backend/routes/test_routes.py) ; un par dossier de requêtes, pas par .sql (tests/queries/test_<dossier>_queries.py) ; noms de fichiers de test uniques"
+  new_dependency_requires_team_approval: true
+  no_secrets_in_repo: true
+  no_print_for_logging: true
+  sql_only_in_queries_folder: true
+  sql_always_parameterized: true
+  sql_file_naming: "<domaine>/<verbe>_<entité>[_by_<critère>].sql"  # verbes get, list, insert, update, delete ; règles dans queries/README.md
+  git:
+    commit_format: "<type>(<scope>): <description>"  # scope optionnel
+    commit_types: [feat, fix, refactor, docs, test, style, perf, chore, ci, revert]
+    commit_description: anglais, impératif, minuscules, sans point final, 72 caractères max
+    no_copilot_coauthor_trailer: true  # jamais de « Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com> »
+    branch_format: "<type>/<description-en-kebab-case>"
+  code:
+    file_header_one_sentence: true
+    docstring_style: google-fr  # description 2-3 phrases, Args, Returns (None si rien), Raises si besoin
+    no_solo_if: true  # tout `if` a un `else`
+    match_case_with_default: true  # `case _` journalise et lève
+    errors: try-except-raise  # jamais try/finally seul, jamais except nu ni exception avalée
+    min_logger_calls_per_function: 1  # fonctions de test dispensées
+    explicit_names: true  # le nom dit le contenu / l'utilité ; seuls `i` et `err` tolérés
+    function_split_threshold_lines: 40  # docstring comprise ; au-delà, essayer de découper (seuil, pas interdiction)
+  keep_docs_in_sync:
+    - README.md
+    - ai.yaml
+    - CLAUDE.md
+    - docs/documentation-technique.md
+
+roles:  # chaque espace n'est ouvert qu'à son rôle ; assistance : /assistance (student : ses tickets seulement, SCRUM-38), /professeur/assistance (teacher : ses tickets seulement, SCRUM-37)
+  - student
+  - teacher
+  - admin

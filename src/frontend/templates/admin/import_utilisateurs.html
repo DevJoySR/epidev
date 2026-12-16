@@ -1,0 +1,245 @@
+{# Import des utilisateurs (fichier CSV) : formulaire, format attendu et bilan ligne par ligne. #}
+{% extends "layouts/admin.html" %}
+{% from "components/ui.html" import page_header, badge, avatar, alert %}
+
+{% block title %}Importer des utilisateurs - EpiDev{% endblock %}
+
+{% block page %}
+
+{% call page_header("Importer des utilisateurs", "Créez les comptes des étudiants et des professeurs à partir d'un fichier CSV.") %}
+    {{ avatar(admin_name[:2]|upper, "Connecté : " ~ admin_name) }}
+    {{ badge("ADMIN") }}
+{% endcall %}
+
+<div class="stack">
+
+    <!-- MESSAGES -->
+    {% if error %}
+    {% call alert("destructive", "alert") %}{{ error }}{% endcall %}
+    {% endif %}
+
+    {% if report %}
+    {% call alert("success" if report.created_users else "destructive") %}
+        <strong>{{ report.created_users|length }} compte(s) créé(s)</strong>
+        et {{ report.rejected_lines|length }} ligne(s) refusée(s).
+    {% endcall %}
+    {% endif %}
+
+    <!-- IMPORT CSV -->
+    <section class="card" aria-labelledby="csv-import-title">
+
+        <header>
+            <h2 id="csv-import-title">Fichier CSV</h2>
+            <p>
+                Importez plusieurs comptes en une seule opération.
+                L'inscription publique n'est pas disponible.
+            </p>
+        </header>
+
+        <form
+            action="{{ url_for('submit_admin_import_users') }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="card-body form-grid form-grid-single"
+        >
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+            <div role="group" class="field">
+                <label for="csv_file">Sélectionnez votre fichier CSV</label>
+                <input
+                    type="file"
+                    id="csv_file"
+                    name="csv_file"
+                    accept=".csv,text/csv"
+                    required
+                    aria-describedby="csv-file-help"
+                >
+                <p id="csv-file-help">
+                    Format accepté : CSV UTF-8 · taille maximale : {{ max_kilobytes }} Ko · maximum : {{ max_rows }} utilisateurs.
+                </p>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn" data-variant="outline" href="{{ url_for('admin_users') }}">← Retour aux utilisateurs</a>
+                <button type="submit" class="btn">
+                    Importer les utilisateurs
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- COMPTES CRÉÉS -->
+    {% if report and report.created_users %}
+    <section class="card" aria-labelledby="created-title">
+
+        <header>
+            <h2 id="created-title">Comptes créés</h2>
+            <p>
+                Transmettez à chaque personne son mot de passe temporaire.
+                Il n'est affiché qu'une seule fois et devra être changé à la première connexion.
+            </p>
+        </header>
+
+        <div class="stack">
+
+            {% call alert("warning", "alert") %}
+                <strong>Attention :</strong>
+                conservez ces mots de passe temporairement.
+                Ils ne pourront pas être retrouvés après avoir quitté cette page.
+            {% endcall %}
+
+            <div class="table-container">
+                <table class="table table-stack">
+                    <thead>
+                        <tr>
+                            <th>Ligne</th>
+                            <th>Nom</th>
+                            <th>E-mail</th>
+                            <th>Rôle</th>
+                            <th>Groupe</th>
+                            <th>Mot de passe temporaire</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in report.created_users %}
+                        <tr>
+                            <td data-label="Ligne">{{ user.line_number }}</td>
+                            <td class="cell-strong" data-label="Nom">
+                                {{ user.first_name }} {{ user.last_name }}
+                            </td>
+                            <td data-label="E-mail">{{ user.email }}</td>
+                            <td data-label="Rôle">
+                                {{ badge("Professeur" if user.level == 1 else "Étudiant") }}
+                            </td>
+                            <td data-label="Groupe">{{ user.group_name or "—" }}</td>
+                            <td data-label="Mot de passe temporaire">
+                                <code class="password-code">{{ user.temporary_password }}</code>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- LIGNES REFUSÉES -->
+    {% if report and report.rejected_lines %}
+    <section class="card" aria-labelledby="rejected-title">
+
+        <header>
+            <h2 id="rejected-title">Lignes refusées</h2>
+            <p>
+                Aucun compte n'a été créé pour ces lignes.
+                Corrigez les erreurs puis importez de nouveau le fichier.
+            </p>
+        </header>
+
+        <div class="card-body card-body-flush">
+            <div class="table-container">
+                <table class="table table-stack">
+                    <thead>
+                        <tr>
+                            <th>Ligne</th>
+                            <th>E-mail</th>
+                            <th>Motifs du refus</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for line in report.rejected_lines %}
+                        <tr>
+                            <td data-label="Ligne">{{ line.line_number }}</td>
+                            <td data-label="E-mail">{{ line.email or "—" }}</td>
+                            <td data-label="Motifs du refus">
+                                <ul class="bullet-list">
+                                    {% for reason in line.reasons %}
+                                    <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- FORMAT ATTENDU -->
+    <section class="card" aria-labelledby="csv-format-title">
+
+        <header>
+            <h2 id="csv-format-title">Format attendu</h2>
+            <p>Respectez les règles suivantes pour éviter les erreurs d'importation.</p>
+        </header>
+
+        <div class="stack">
+
+            <div class="rule-grid">
+
+                <article class="rule">
+                    <h3>1. Colonnes obligatoires</h3>
+                    <p>
+                        Première ligne : l'en-tête avec les colonnes
+                        {% for column in required_columns %}
+                            <code>{{ column }}</code>{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                        et, en option, <code>{{ level_column }}</code>.
+                        L'ordre est libre. Le séparateur peut être une virgule ou un point-virgule.
+                    </p>
+                </article>
+
+                <article class="rule">
+                    <h3>2. Niveau et rôle</h3>
+                    <p>
+                        <code>0</code> ou une valeur vide pour un étudiant.
+                        <code>1</code> pour un professeur.
+                        Un administrateur ne peut pas être importé.
+                    </p>
+                </article>
+
+                <article class="rule">
+                    <h3>3. Groupe</h3>
+                    <p>
+                        Le groupe est obligatoire pour un étudiant.
+                        Il doit correspondre exactement au nom d'un groupe existant.
+                        Il doit rester vide pour un professeur.
+                    </p>
+                </article>
+
+                <article class="rule">
+                    <h3>4. Adresses e-mail</h3>
+                    <p>
+                        Une adresse déjà utilisée est refusée.
+                        Si une adresse apparaît plusieurs fois dans le fichier,
+                        toutes les lignes concernées sont refusées.
+                    </p>
+                </article>
+
+            </div>
+
+            <div>
+                <h3 class="section-title">Exemple de fichier CSV {{ badge(".CSV", "outline") }}</h3>
+                <p class="text-muted">Structure à respecter lors de la préparation du fichier.</p>
+                <pre class="code-sample"><code>email,prenom,nom,groupe,niveau
+lea.martin@exemple.fr,Léa,Martin,Web A,0
+paul.durand@exemple.fr,Paul,Durand,,1</code></pre>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,130 @@
+[
+  {
+    "file": "user-stories/SCRUM-9_US01_import-utilisateurs.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-12_US03_premier-mot-de-passe.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-18_US18_reinitialisation-mot-de-passe.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-19_US23_connexion-deconnexion.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-13_US04_import-cours-html.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-14_US06_import-qcm.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-23_US10_etape-echouee-rattrapage-bonus.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-31_US07_ouverture-cours-par-groupe.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-10_US02_gestion-acces-groupes.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-20_US05_modifier-lecon.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/HORS-JIRA_SANS-US_duplication-cours-lecons.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-15_US11_lecture-validation-lecons.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-16_US12_passer-qcm.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-17_US13_notes-resultats-admin.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-34_US20_certificats-pdf.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-33_US15_publication-notifications.drawio",
+    "pages": 3
+  },
+  {
+    "file": "user-stories/SCRUM-21_US08_seuil-reussite.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-22_US09_consulter-progression.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-24_US16_tableau-de-bord-administrateur.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-25_US17_tableau-de-bord-etudiant.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-26_US19_reprendre-cours.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-27_US24_activer-compte-importe.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-32_US14_retour-valorisant.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-35_US21_mode-sombre.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-39_ROLE-04_controle-acces.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-36_ROLE-01_permissions-administrateur.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-37_ROLE-02_permissions-professeur.drawio",
+    "pages": 2
+  },
+  {
+    "file": "user-stories/SCRUM-38_ROLE-03_permissions-etudiant.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-28_US25_creer-consulter-tickets.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-29_US26_repondre-tickets.drawio",
+    "pages": 1
+  },
+  {
+    "file": "user-stories/SCRUM-30_US27_resolution-archivage-tickets.drawio",
+    "pages": 2
+  },
+  {
+    "file": "parcours-global-epidev.drawio",
+    "pages": 2
+  }
+]

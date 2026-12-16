@@ -1,0 +1,22 @@
+{#- Libellés communs des tickets : les mêmes mots dans la liste, le détail, les compteurs, les filtres et les messages, pour les trois espaces.
+    Usage : {% from "components/ticket_labels.html" import ticket_status_label, ticket_status_badge, ticket_category_badge %}
+    Un ticket archivé est toujours un ticket résolu : « Archivé » prend le pas sur « Résolu ». -#}
+{% from "components/ui.html" import badge %}
+
+{% macro ticket_status_label(status, archived_at=none) -%}
+{%- if archived_at %}Archivé{% elif status == "active" %}Actif{% else %}Résolu{% endif -%}
+{%- endmacro %}
+
+{% macro ticket_status_badge(status, archived_at=none) -%}
+{%- if archived_at %}{{ badge("Archivé", "muted") }}{% elif status == "active" %}{{ badge("Actif", "warning") }}{% else %}{{ badge("Résolu", "success") }}{% endif -%}
+{%- endmacro %}
+
+{#- Catégories proposées par les formulaires d'assistance (en minuscules dans la base) ; une valeur inconnue ou absente donne « Autre ». -#}
+{% macro ticket_category_label(category) -%}
+{%- set labels = {"cours": "Cours", "qcm": "QCM", "certificat": "Certificat", "compte": "Compte", "groupe": "Groupe", "technique": "Technique", "autre": "Autre"} -%}
+{{ labels.get((category or "")|lower, "Autre") }}
+{%- endmacro %}
+
+{% macro ticket_category_badge(category) -%}
+{{ badge(ticket_category_label(category)|trim, "outline") }}
+{%- endmacro %}
