@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="epidev-architecture" name="1 - Architecture">
-        <mxGraphModel dx="1634" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+        <mxGraphModel dx="3690" dy="1003" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -337,7 +337,7 @@
         </mxGraphModel>
     </diagram>
     <diagram id="epidev-startup" name="3 - Démarrage et commandes">
-        <mxGraphModel dx="2215" dy="1366" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1340" background="#FFFFFF" math="0" shadow="0">
+        <mxGraphModel dx="4974" dy="1352" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1340" background="#FFFFFF" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
