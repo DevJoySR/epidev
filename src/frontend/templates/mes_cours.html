@@ -114,15 +114,20 @@
 
             {% if course.url_reprise %}
             <footer>
-                {# Une action (commencer, reprendre, passer le QCM) ressort en bouton plein ; consulter un cours déjà vu
-                   reste en bouton discret, pour que l'action utile de la carte se voie d'un coup d'œil. #}
+                {# Une action (commencer, reprendre, passer le QCM) ressort en bouton plein ; consulter (revoir un cours
+                   fini, lire sa leçon bonus ou de rattrapage, facultatives) reste en bouton discret, pour que l'action
+                   utile de la carte se voie d'un coup d'œil. #}
                 <a
                     href="{{ course.url_reprise }}"
                     class="btn"
-                    {%- if course.type_reprise == "course" %} data-variant="outline"{% endif %}
+                    {%- if course.type_reprise in ("course", "bonus", "remedial") %} data-variant="outline"{% endif %}
                 >
                     {% if course.type_reprise == "course" %}
                         {{ "Revoir le cours" if course.etat == "completed" else "Voir le cours" }}
+                    {% elif course.type_reprise == "bonus" %}
+                        Voir la leçon bonus
+                    {% elif course.type_reprise == "remedial" %}
+                        Voir la leçon de rattrapage
                     {% elif course.type_reprise == "quiz" %}
                         Passer le QCM
                     {% elif course.etat == "not_started" %}

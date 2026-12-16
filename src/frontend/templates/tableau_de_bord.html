@@ -78,7 +78,11 @@
                     <a href="{{ prochaine_etape.url }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
                         {% if prochaine_etape.type == "quiz" %}
                             Passer le QCM
-                        {% elif derniere_lecon %}
+                        {% elif prochaine_etape.genre == "bonus" %}
+                            Voir la leçon bonus
+                        {% elif prochaine_etape.genre == "remedial" %}
+                            Voir la leçon de rattrapage
+                        {% elif derniere_lecon or nb_lecons_terminees > 0 %}
                             Reprendre la leçon
                         {% else %}
                             Commencer le cours
@@ -153,14 +157,20 @@
                         <a
                             class="btn"
                             data-variant="outline"
-                            href="{{ cours_item.prochaine_etape.url if cours_item.prochaine_etape else url_for('mes_cours') }}"
+                            href="{{ cours_item.prochaine_etape.url if cours_item.prochaine_etape else url_for('cours', course_id=cours_item.id) }}"
                         >
                             {% if cours_item.prochaine_etape and cours_item.prochaine_etape.type == "quiz" %}
                                 Passer le QCM
+                            {% elif cours_item.prochaine_etape and cours_item.prochaine_etape.genre == "bonus" %}
+                                Voir la leçon bonus
+                            {% elif cours_item.prochaine_etape and cours_item.prochaine_etape.genre == "remedial" %}
+                                Voir la leçon de rattrapage
                             {% elif cours_item.prochaine_etape %}
                                 Consulter la prochaine leçon
+                            {% elif cours_item.etat == "completed" %}
+                                Revoir le cours
                             {% else %}
-                                Voir le parcours
+                                Voir le cours
                             {% endif %}
                             {{ icon("arrow-right") }}
                         </a>

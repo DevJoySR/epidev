@@ -448,6 +448,32 @@ def test_course_whose_blocks_are_all_done_has_no_next_step(
     assert journey.next_step is None
 
 
+def test_next_step_names_the_kind_of_a_special_lesson(
+    app, run_query, create_user, database_file
+):
+    # un bloc n'a pas de genre ; une fois le cours fini à 100 %, la prochaine étape est la leçon bonus
+    group_id = run_query("groups/insert_group", {"name": "Web B"})
+    student = create_user(email="bonus@epitech.eu")
+    run_query("users/update_user_group", {"id": student, "group_id": group_id})
+    course_id, blocks = build_course(
+        run_query, group_id, "Bonus",
+        [("lesson", "L1", "<p>Un</p>"), ("quiz", "QCM final")],
+    )
+    bonus = run_query(
+        "lessons/insert_lesson",
+        {"course_id": course_id, "title": "Aller plus loin", "html_content": "<p>B</p>",
+         "kind": "bonus", "unlock_threshold": 100},
+    )
+    with app.app_context():
+        first = list_next_steps(student)[course_id]
+        complete_lesson(student, blocks[0])
+        submit_attempt(database_file, run_query, student, blocks[1], 100)
+        last = list_next_steps(student)[course_id]
+
+    assert (first.lesson_id, first.lesson_kind) == (blocks[0], None)
+    assert (last.lesson_id, last.lesson_kind) == (bonus, "bonus")
+
+
 def test_special_lesson_is_readable_once_unlocked_and_not_counted(
     app, run_query, create_user, completions, database_file
 ):

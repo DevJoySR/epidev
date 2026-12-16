@@ -830,6 +830,34 @@ def test_certificate_thumbnail_texts_have_4_5_to_1_in_both_modes(mode):
     assert contrast(tokens["--muted-foreground"], tokens["--muted"]) >= 4.5
 
 
+@pytest.mark.parametrize("mode", ["clair", "sombre"])
+def test_next_step_flag_text_has_4_5_to_1_on_its_tinted_background(mode):
+    # le seul --primary sur ce fond teinté ne faisait que 4,2:1 en clair (texte de 11 px) : le texte est
+    # mélangé à --foreground ; les parts sont lues dans la feuille, pas recopiées ici
+    tokens = mode_tokens()[mode]
+    rule = re.search(r"\.course-step-next-flag \{(.*?)\n\}", read_css("student.css"), re.DOTALL)
+    assert rule is not None
+    background = re.search(r"background:\s*color-mix\(in srgb, var\(--primary\) (\d+)%, var\(--card\)\)", rule.group(1))
+    text = re.search(r"color:\s*color-mix\(in srgb, var\(--primary\) (\d+)%, var\(--foreground\)\)", rule.group(1))
+    assert background is not None and text is not None
+
+    fill = mix(tokens["--primary"], tokens["--card"], int(background.group(1)) / 100)
+    ink = mix(tokens["--primary"], tokens["--foreground"], int(text.group(1)) / 100)
+
+    assert contrast(ink, fill) >= 4.5, mode
+
+
+@pytest.mark.parametrize("mode", ["clair", "sombre"])
+def test_active_ticket_filter_counter_has_4_5_to_1_with_the_inverted_tokens(mode):
+    # sur le bouton plein du filtre actif, la pastille 18 % du texte ne faisait que 3,8:1 en clair
+    tokens = mode_tokens()[mode]
+    rule = re.search(r"\.ticket-filters \.btn\[aria-current\] \.ticket-count \{(.*?)\n\}", read_css("admin.css"), re.DOTALL)
+    assert rule is not None
+    assert re.search(r"background:\s*var\(--primary-foreground\);", rule.group(1))
+    assert re.search(r"color:\s*var\(--primary\);", rule.group(1))
+
+    assert contrast(tokens["--primary"], tokens["--primary-foreground"]) >= 4.5, mode
+
 def test_legacy_fixed_colors_no_longer_override_the_thumbnail_texts():
     # ui.css, chargé après student.css, posait un bleu et un gris clairs fixes, illisibles sur le fond sombre
     ui = read_css("ui.css")
