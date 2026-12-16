@@ -92,6 +92,8 @@ class NextStep:
     lesson_id: int | None
     quiz_id: int | None
     title: str
+    # None pour un bloc du parcours ; « bonus » ou « remedial » pour une leçon spéciale
+    lesson_kind: str | None = None
 
 
 @dataclass(frozen=True)
@@ -429,6 +431,7 @@ def _read_next_steps(
             lesson_id=row["lesson_id"],
             quiz_id=row["quiz_id"],
             title=row["step_title"],
+            lesson_kind=row["lesson_kind"],
         )
         for row in rows
     }

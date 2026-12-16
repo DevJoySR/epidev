@@ -56,8 +56,12 @@
 
         {% if journey.next_step %}
         <footer>
-            <a class="btn" href="{{ step_url(journey.next_step) }}">
-                {% if course_progress["done_step_count"] == 0 %}Commencer le cours{% elif journey.next_step.step_type == "quiz" %}Passer le QCM{% else %}Reprendre la leçon{% endif %}
+            <a
+                class="btn"
+                {%- if journey.next_step.step_type in ("bonus", "remedial") %} data-variant="outline"{% endif %}
+                href="{{ step_url(journey.next_step) }}"
+            >
+                {% if course_progress["done_step_count"] == 0 %}Commencer le cours{% elif journey.next_step.step_type == "quiz" %}Passer le QCM{% elif journey.next_step.step_type == "bonus" %}Voir la leçon bonus{% elif journey.next_step.step_type == "remedial" %}Voir la leçon de rattrapage{% else %}Reprendre la leçon{% endif %}
                 {{ icon("arrow-right") }}
             </a>
             <p class="text-muted">

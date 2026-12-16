@@ -183,6 +183,7 @@ def _get_student_dashboard_data(user_id: int) -> dict:
                 "lecons_terminees": row["done_step_count"],
                 "total_lecons": row["step_count"],
                 "progression": row["progress_percent"],
+                "etat": _course_card_state(row),
                 "prochaine_etape": next_steps.get(row["course_id"]),
             }
             for row in course_rows
@@ -241,9 +242,11 @@ def _resume_card(
     """Choisit le cours de la carte « Continue sur ta lancée ».
 
     Titre, dernière leçon, avancement et prochaine étape viennent toujours
-    du même cours : celui de la dernière leçon terminée s'il reste une
-    étape, sinon le premier cours qui en a encore une, sinon le cours de la
-    dernière leçon (terminé, sans étape).
+    du même cours. Un bloc à faire passe avant une leçon spéciale (bonus ou
+    rattrapage), facultative : d'abord le cours de la dernière leçon
+    terminée s'il lui reste un bloc, sinon le premier cours qui en a un ;
+    à défaut seulement, une leçon spéciale (dans le même ordre), puis le
+    cours de la dernière leçon (terminé, sans étape).
 
     Args:
         last_lesson: Dernière leçon terminée et son cours, ou None.
@@ -254,36 +257,30 @@ def _resume_card(
         Les variables `dernier_cours`, `derniere_lecon`, `lecons_terminees`,
         `total_lecons` et `prochaine_etape` du gabarit.
     """
-    pending = next(
-        (course for course in courses if course["prochaine_etape"]), None
+    last_step = (
+        next_steps.get(last_lesson["course_id"]) if last_lesson else None
     )
-    if last_lesson and next_steps.get(last_lesson["course_id"]):
+    pending = [course for course in courses if course["prochaine_etape"]]
+    pending_blocks = [
+        course
+        for course in pending
+        if course["prochaine_etape"]["genre"] == "bloc"
+    ]
+    if last_step and last_step["genre"] == "bloc":
         logger.debug("Resume card on the course of the last lesson")
-        card = {
-            "dernier_cours": last_lesson["course_title"],
-            "derniere_lecon": last_lesson["lesson_title"],
-            "lecons_terminees": last_lesson["done_step_count"],
-            "total_lecons": last_lesson["step_count"],
-            "prochaine_etape": next_steps[last_lesson["course_id"]],
-        }
+        card = _resume_card_of_last_lesson(last_lesson, last_step)
+    elif pending_blocks:
+        logger.debug("Resume card on the first course with a pending block")
+        card = _resume_card_of_course(pending_blocks[0])
+    elif last_step:
+        logger.debug("Resume card on the special lesson of the last course")
+        card = _resume_card_of_last_lesson(last_lesson, last_step)
     elif pending:
-        logger.debug("Resume card on the first course with a pending step")
-        card = {
-            "dernier_cours": pending["titre"],
-            "derniere_lecon": None,
-            "lecons_terminees": pending["lecons_terminees"],
-            "total_lecons": pending["total_lecons"],
-            "prochaine_etape": pending["prochaine_etape"],
-        }
+        logger.debug("Resume card on the first course with a special lesson")
+        card = _resume_card_of_course(pending[0])
     elif last_lesson:
         logger.debug("Resume card on a finished course")
-        card = {
-            "dernier_cours": last_lesson["course_title"],
-            "derniere_lecon": last_lesson["lesson_title"],
-            "lecons_terminees": last_lesson["done_step_count"],
-            "total_lecons": last_lesson["step_count"],
-            "prochaine_etape": None,
-        }
+        card = _resume_card_of_last_lesson(last_lesson, None)
     else:
         logger.debug("Resume card without any course activity")
         card = {
@@ -294,6 +291,50 @@ def _resume_card(
             "prochaine_etape": None,
         }
     return card
+
+
+def _resume_card_of_last_lesson(
+    last_lesson: sqlite3.Row, next_step: dict | None
+) -> dict:
+    """Prépare la carte de reprise sur le cours de la dernière leçon.
+
+    Args:
+        last_lesson: Dernière leçon terminée et son cours.
+        next_step: Prochaine étape de ce cours, ou None s'il est terminé.
+
+    Returns:
+        Les variables de la carte de reprise du gabarit.
+    """
+    logger.debug("Resume card built from the last completed lesson")
+    return {
+        "dernier_cours": last_lesson["course_title"],
+        "derniere_lecon": last_lesson["lesson_title"],
+        "lecons_terminees": last_lesson["done_step_count"],
+        "total_lecons": last_lesson["step_count"],
+        "prochaine_etape": next_step,
+    }
+
+
+def _resume_card_of_course(course: dict) -> dict:
+    """Prépare la carte de reprise sur un cours qui a encore une étape.
+
+    La dernière leçon terminée n'est pas celle de ce cours : la carte
+    n'en cite aucune et propose de commencer par l'étape à faire.
+
+    Args:
+        course: Carte du cours, avec sa prochaine étape.
+
+    Returns:
+        Les variables de la carte de reprise du gabarit.
+    """
+    logger.debug("Resume card built from course %d", course["id"])
+    return {
+        "dernier_cours": course["titre"],
+        "derniere_lecon": None,
+        "lecons_terminees": course["lecons_terminees"],
+        "total_lecons": course["total_lecons"],
+        "prochaine_etape": course["prochaine_etape"],
+    }
 
 
 @role_required(UserLevel.STUDENT)
@@ -466,21 +507,26 @@ def _course_resume_target(
 
     La prochaine étape vient de la règle unique `list_next_steps` ; quand
     tout est fait (ou que le cours n'a pas d'étape), le bouton ouvre la
-    page du cours pour le revoir.
+    page du cours pour le revoir. Une leçon spéciale (bonus ou rattrapage)
+    garde son genre, pour que le bouton la nomme.
 
     Args:
         course_id: Identifiant du cours de la carte.
         next_step: Prochaine étape du cours, ou None.
 
     Returns:
-        L'URL de la cible et son type : lesson, quiz ou course.
+        L'URL de la cible et son type : lesson, quiz, bonus, remedial ou
+        course.
     """
     if next_step is None:
         logger.debug("Course %d resumes on its course page", course_id)
         resume_target = (url_for("cours", course_id=course_id), "course")
     else:
         logger.debug("Course %d resumes on its next step", course_id)
-        resume_target = (_next_step_url(next_step), next_step.step_type)
+        resume_target = (
+            _next_step_url(next_step),
+            next_step.lesson_kind or next_step.step_type,
+        )
     return resume_target
 
 
@@ -1451,13 +1497,15 @@ def _next_step_card(step: NextStep) -> dict[str, str]:
 
     Returns:
         Son titre (`titre`), son cours (`cours`), son type (`type` : lesson
-        ou quiz) et son adresse (`url`).
+        ou quiz), son genre (`genre` : bloc, bonus ou remedial) et son
+        adresse (`url`).
     """
     logger.debug("Next step card built")
     return {
         "titre": step.title,
         "cours": step.course_title,
         "type": step.step_type,
+        "genre": step.lesson_kind or "bloc",
         "url": _next_step_url(step),
     }
 

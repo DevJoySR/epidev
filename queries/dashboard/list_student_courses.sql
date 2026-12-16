@@ -6,6 +6,7 @@ SELECT
     c.description,
     p.done_step_count,
     p.step_count,
+    p.is_completed,
     p.progress_percent
 FROM student_course_progress AS p
 JOIN courses AS c ON c.id = p.course_id
