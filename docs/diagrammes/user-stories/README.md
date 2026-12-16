@@ -189,7 +189,7 @@ Tâches techniques ou d'interface, représentées ailleurs :
 ### SCRUM-26 · US19 — Reprendre un cours
 
 - **État** : La reprise ouvre la prochaine étape à faire, recalculée depuis la progression enregistrée : elle survit à la déconnexion et respecte les accès. Écart Jira : la dernière étape consultée n'est pas enregistrée (ouvrir une leçon sans la terminer n'est pas mémorisé)
-- **Routes** : /tableau-de-bord, /mes-cours (boutons « Reprendre le cours », « Passer le QCM »)
+- **Routes** : /tableau-de-bord, /mes-cours (boutons « Commencer le cours », « Reprendre la leçon », « Passer le QCM »)
 - **Identifiants** : SCRUM-26 ↔ US19 (Jira, 29/11)
 - **Sources** : queries/dashboard/list_next_steps_by_student.sql ; routes/student.py (_get_course_resume_target)
 

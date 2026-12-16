@@ -184,7 +184,7 @@ def student_dashboard() -> Story:
     page.add("read", "server", "Lit ses cours accessibles, leur progression et leur prochaine étape, sa dernière leçon et son activité", 4, 1)
     page.add("read_db", "db", "vues student_courses, student_course_steps, student_course_progress ; attempts", 4, 3)
     page.add("cards", "success", "« Continue sur ta lancée », cartes « Mes cours », activité récente, aide", 5, 1)
-    page.add("go", "user", "Clique « Passer le QCM » ou « Consulter la leçon »", 6, 0)
+    page.add("go", "user", "Clique « Commencer le cours », « Reprendre la leçon » ou « Passer le QCM »", 6, 0)
     page.add("end", "end", "Fin : ouvre directement la prochaine étape (SCRUM-26)", 7, 0)
     page.link("start", "open")
     page.link("open", "student")
@@ -220,7 +220,7 @@ def resume_course() -> Story:
             "déconnexion et respecte les accès. Écart Jira : la dernière étape consultée n'est pas enregistrée "
             "(ouvrir une leçon sans la terminer n'est pas mémorisé)"
         ),
-        routes="/tableau-de-bord, /mes-cours (boutons « Reprendre le cours », « Passer le QCM »)",
+        routes="/tableau-de-bord, /mes-cours (boutons « Commencer le cours », « Reprendre la leçon », « Passer le QCM »)",
         identification="SCRUM-26 ↔ US19 (Jira, 29/11)",
         sources="queries/dashboard/list_next_steps_by_student.sql ; routes/student.py (_get_course_resume_target)",
     )
@@ -232,7 +232,7 @@ def resume_course() -> Story:
     page.add("read_db", "db", "lesson_completions, attempts (via les vues élève)", 2, 3)
     page.add("has_step", "decision", "Reste-t-il une étape ?", 3, 1)
     page.add("done", "end", "Fin : cours terminé, pas de bouton de reprise", 3, 2)
-    page.add("button", "ui", "Bouton « Reprendre le cours » ou « Passer le QCM » vers cette étape", 4, 1)
+    page.add("button", "ui", "Bouton « Commencer le cours » (rien de fait), « Reprendre la leçon » ou « Passer le QCM » vers cette étape", 4, 1)
     page.add("click", "user", "Clique le bouton", 5, 0)
     page.add("access", "decision", "Étape toujours ouverte pour lui ? (contrôle dans le SQL)", 6, 1)
     page.add("denied", "fail", "404 : cours retiré de son groupe ou dépublié entre-temps", 6, 2)
