@@ -588,6 +588,147 @@ def test_my_courses_label_and_action_button_match_the_real_course_state(
     )
 
 
+def finish_course_with_a_bonus_lesson(database_file, student_id, group_id, title):
+    # Cours terminé à 100 % au QCM final : sa leçon bonus (seuil de 100 %) est débloquée ; une leçon spéciale n'a
+    # pas de bloc dans le parcours, c'est donc la seule prochaine étape qui reste.
+    course_id, lesson_ids = create_course(database_file, title, group_id)
+    quiz_id = write_returning_id(
+        database_file,
+        "qcm/insert_quiz",
+        {"course_id": course_id, "title": f"QCM final {title}", "pass_threshold": 50, "is_retakable": 1},
+    )
+    write_returning_id(
+        database_file,
+        "steps/insert_course_step",
+        {"course_id": course_id, "position": 3, "lesson_id": None, "quiz_id": quiz_id},
+    )
+    bonus_id = write_returning_id(
+        database_file,
+        "lessons/insert_lesson",
+        {"course_id": course_id, "title": f"Bonus {title}", "html_content": "<p>Bonus</p>",
+         "kind": "bonus", "unlock_threshold": 100},
+    )
+    complete_lessons(database_file, student_id, lesson_ids)
+    attempt_id = write_returning_id(
+        database_file, "qcm/insert_attempt", {"user_id": student_id, "quiz_id": quiz_id}
+    )
+    with closing(get_connection(database_file)) as connection, connection:
+        connection.execute(
+            "UPDATE attempts SET submitted_at = CURRENT_TIMESTAMP, score_percent = 100, passed = 1,"
+            " pass_threshold_at_submission = 50 WHERE id = ?",
+            (attempt_id,),
+        )
+    return course_id, bonus_id
+
+
+@pytest.fixture
+def bonus_scenario(app, log_in, database_file):
+    # Un élève dont le cours « Fini » est terminé (leçon bonus à lire), et un cours « Neuf » jamais commencé
+    test_client = app.test_client()
+    student_id = log_in(test_client, level=UserLevel.STUDENT)
+    group_id = write_returning_id(database_file, "groups/insert_group", {"name": "Groupe"})
+    write_returning_id(
+        database_file, "users/update_user_group", {"id": student_id, "group_id": group_id}
+    )
+    finished_id, bonus_id = finish_course_with_a_bonus_lesson(database_file, student_id, group_id, "Fini")
+    return {
+        "client": test_client, "student_id": student_id, "group_id": group_id,
+        "finished_id": finished_id, "bonus_id": bonus_id, "database": database_file,
+    }
+
+
+def resume_card_of(page):
+    # la carte « Continue sur ta lancée » du tableau de bord, sans le reste de la page
+    return re.search(r'<section class="card card-primary continue-card".*?</section>', page, re.DOTALL).group(0)
+
+
+def test_my_courses_names_the_bonus_lesson_of_a_finished_course(bonus_scenario):
+    client, database_file = bonus_scenario["client"], bonus_scenario["database"]
+    finished_id, bonus_id = bonus_scenario["finished_id"], bonus_scenario["bonus_id"]
+
+    page = text_of(client.get("/mes-cours"))
+
+    assert re.search(r'data-variant="success"\s*>\s*Terminé', page)
+    # facultative, donc en bouton discret ; jamais « Reprendre la leçon » pour un cours terminé
+    assert re.search(
+        rf'<a\s+href="/lecons/{bonus_id}"\s+class="btn"\s+data-variant="outline"\s*>\s*Voir la leçon bonus', page
+    )
+    assert "Reprendre la leçon" not in page
+
+    complete_lessons(database_file, bonus_scenario["student_id"], [bonus_id])
+    page = text_of(client.get("/mes-cours"))
+    assert re.search(
+        rf'<a\s+href="/cours/{finished_id}"\s+class="btn"\s+data-variant="outline"\s*>\s*Revoir le cours', page
+    )
+    assert "Voir la leçon bonus" not in page
+
+
+def test_course_page_names_the_bonus_lesson_instead_of_resuming(bonus_scenario):
+    client = bonus_scenario["client"]
+
+    page = text_of(client.get(f"/cours/{bonus_scenario['finished_id']}"))
+
+    assert re.search(
+        rf'<a\s+class="btn"\s+data-variant="outline"\s+href="/lecons/{bonus_scenario["bonus_id"]}"\s*>\s*Voir la leçon bonus',
+        page,
+    )
+    assert "Reprendre la leçon" not in page and "Commencer le cours" not in page
+
+
+def test_dashboard_resumes_a_course_to_start_before_a_bonus_lesson(bonus_scenario):
+    client, database_file = bonus_scenario["client"], bonus_scenario["database"]
+    _, new_lessons = create_course(database_file, "Neuf", bonus_scenario["group_id"])
+
+    page = text_of(client.get("/tableau-de-bord"))
+
+    # la dernière leçon terminée est dans « Fini » : sa leçon bonus attend, le cours à commencer passe avant
+    hero = resume_card_of(page)
+    assert re.search(rf'href="/lecons/{new_lessons[0]}"[^>]*>\s*Commencer le cours', hero)
+    assert "Voir la leçon bonus" not in hero
+    # le bonus reste proposé sur la carte de son cours
+    assert re.search(
+        rf'<a\s+class="btn"\s+data-variant="outline"\s+href="/lecons/{bonus_scenario["bonus_id"]}"\s*>\s*Voir la leçon bonus', page
+    )
+
+
+def test_dashboard_resumes_another_started_course_before_a_bonus_lesson(bonus_scenario):
+    client, database_file = bonus_scenario["client"], bonus_scenario["database"]
+    _, started_lessons = create_course(database_file, "Entamé", bonus_scenario["group_id"])
+    complete_lessons(database_file, bonus_scenario["student_id"], started_lessons[:1])
+    # « Entamé » a été touché avant « Fini » : la dernière leçon terminée est dans le cours à bonus
+    with closing(get_connection(database_file)) as connection, connection:
+        connection.execute(
+            "UPDATE lesson_completions SET completed_at = '2026-01-01 08:00:00' WHERE lesson_id = ?",
+            (started_lessons[0],),
+        )
+        connection.execute(
+            "UPDATE lesson_completions SET completed_at = '2026-02-01 08:00:00' WHERE lesson_id <> ?",
+            (started_lessons[0],),
+        )
+
+    hero = resume_card_of(text_of(client.get("/tableau-de-bord")))
+
+    assert re.search(rf'href="/lecons/{started_lessons[1]}"[^>]*>\s*Reprendre la leçon', hero)
+    assert "Voir la leçon bonus" not in hero and "Commencer le cours" not in hero
+
+
+def test_dashboard_offers_the_bonus_lesson_when_nothing_else_is_left_then_a_review(bonus_scenario):
+    client, database_file = bonus_scenario["client"], bonus_scenario["database"]
+    finished_id, bonus_id = bonus_scenario["finished_id"], bonus_scenario["bonus_id"]
+
+    page = text_of(client.get("/tableau-de-bord"))
+    assert re.search(rf'href="/lecons/{bonus_id}"[^>]*>\s*Voir la leçon bonus', resume_card_of(page))
+
+    complete_lessons(database_file, bonus_scenario["student_id"], [bonus_id])
+    page = text_of(client.get("/tableau-de-bord"))
+    assert "Découvrir mes cours" in resume_card_of(page)
+    # un cours terminé sans étape restante se revoit sur sa page, pas sur la liste de tous les cours
+    assert re.search(
+        rf'<a\s+class="btn"\s+data-variant="outline"\s+href="/cours/{finished_id}"\s*>\s*Revoir le cours', page
+    )
+    assert "Voir le parcours" not in page
+
+
 def test_my_courses_links_only_to_open_lessons_and_resumes_the_next_one(
     client, rendered_pages, scenario, database_file
 ):
@@ -698,6 +839,7 @@ def test_dashboard_shows_the_progress_and_the_last_lesson(
         "titre": "Leçon 2",
         "cours": "Cours A",
         "type": "lesson",
+        "genre": "bloc",
         "url": f"/lecons/{scenario['lessons_a'][1]}",
     }
     assert context["activites"] == [
@@ -897,6 +1039,34 @@ def test_notifications_page_lists_only_the_notifications_of_the_student(
         "Réponse à votre ticket"
     ]
     assert notifications[0]["lue"] is False
+
+
+def test_notification_date_is_shown_in_paris_time_like_the_admin_pages(
+    app, log_in, database_file
+):
+    client = app.test_client()
+    student_id = log_in(client, level=UserLevel.STUDENT)
+    notification_id = write_returning_id(
+        database_file,
+        "notifications/insert_notification",
+        {
+            "user_id": student_id,
+            "type": "ticket_reply",
+            "title": "Nouvelle réponse",
+            "message": "Votre ticket a reçu une réponse.",
+        },
+    )
+    with closing(get_connection(database_file)) as connection:
+        with connection:
+            connection.execute(
+                "UPDATE notifications SET created_at = ? WHERE id = ?",
+                ("2026-12-10 09:05:00", notification_id),
+            )
+
+    page = client.get("/notifications").get_data(as_text=True)
+
+    assert '<span class="notification-date">10/12/2026 à 10:05</span>' in page
+    assert "2026-12-10" not in page
 
 
 def test_notification_badge_and_mark_as_read_follow_database_state(
@@ -2569,6 +2739,7 @@ def test_resume_targets_the_course_of_the_last_completed_lesson(
         "titre": "Leçon 2",
         "cours": "Cours C",
         "type": "lesson",
+        "genre": "bloc",
         "url": f"/lecons/{course_c_lessons[1]}",
     }
 

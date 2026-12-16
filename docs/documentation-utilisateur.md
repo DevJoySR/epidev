@@ -30,12 +30,12 @@ Aucun lien n'est envoyé par e-mail. Contactez votre administrateur : il réinit
 ## 2. Espace étudiant
 
 ### Tableau de bord
-Il affiche uniquement les cours ouverts pour votre groupe, leur avancement et la prochaine étape accessible de chaque cours. La grande carte bleue du haut met en avant l'action la plus utile : **Commencer le cours** si vous n'avez encore rien commencé, **Reprendre la leçon** pour continuer là où vous en étiez, ou **Passer le QCM** quand la prochaine étape est un QCM. Sous chaque cours, **Consulter la prochaine leçon** et **Passer le QCM** ouvrent directement cette étape. L'activité récente affiche également le score et le résultat des QCM soumis. La barre de recherche permet de retrouver un cours. Dans le menu à gauche, la page où vous vous trouvez est signalée par un liseré bleu (et, pour un lecteur d'écran, comme page courante) ; sur téléphone, le menu s'ouvre avec le bouton **Menu**.
+Il affiche uniquement les cours ouverts pour votre groupe, leur avancement et la prochaine étape accessible de chaque cours. La grande carte bleue du haut met en avant l'action la plus utile : **Commencer le cours** si vous n'avez encore rien commencé, **Reprendre la leçon** pour continuer là où vous en étiez, ou **Passer le QCM** quand la prochaine étape est un QCM. Elle propose d'abord un cours à commencer ou à reprendre ; la leçon bonus (ou de rattrapage) d'un cours terminé, facultative, ne passe qu'en dernier, sous le nom **Voir la leçon bonus**. Sous chaque cours, **Consulter la prochaine leçon** et **Passer le QCM** ouvrent directement cette étape ; un cours terminé propose **Voir la leçon bonus** ou **Revoir le cours**. L'activité récente affiche également le score et le résultat des QCM soumis. La barre de recherche permet de retrouver un cours. Dans le menu à gauche, la page où vous vous trouvez est signalée par un liseré bleu (et, pour un lecteur d'écran, comme page courante) ; sur téléphone, le menu s'ouvre avec le bouton **Menu**.
 
 ### Suivre un cours
 - **Mes cours** affiche les formations ouvertes pour votre groupe. Un cours garde la même couleur de pastille ici et dans le tableau de bord. Chaque carte indique son état : **Non commencé**, **En cours** ou **Terminé**. Au-dessus des cartes, les boutons **Tous**, **Non commencés**, **En cours** et **Terminés** filtrent la liste d'après cet état (le même que celui du badge) ; **Tous** remet la liste complète. La barre de recherche s'ajoute au filtre, et la page indique quand aucun cours ne correspond. Elle liste aussi les leçons et les QCM du parcours avec leur état : cliquez sur une étape **En cours** ou **Validée** pour l'ouvrir ; une étape **Verrouillée** ne s'ouvre pas tant que les étapes précédentes ne sont pas validées (leçon terminée, QCM réussi).
-- Le bouton en bas de la carte dit ce qu'il fait : **Commencer le cours** (rien n'est encore fait), **Reprendre la leçon** (cours entamé) ou **Passer le QCM** ouvrent la prochaine étape du cours ; quand tout est fait, **Revoir le cours** ouvre la page du cours (**Voir le cours** si le cours n'a aucune étape à faire). Le titre d'une carte, ici ou dans le tableau de bord, ouvre aussi la page du cours.
-- La page du cours indique votre progression, vos leçons terminées et restantes, vos QCM réussis, puis le **programme** complet avec l'état de chaque étape : la prochaine étape à faire porte l'étiquette **Prochaine étape** et un liseré bleu, les étapes terminées sont en vert, les étapes verrouillées en gris et sans lien. Le bouton **Commencer le cours**, **Reprendre la leçon** ou **Passer le QCM** mène à la prochaine étape. À 100 %, la page affiche **Cours terminé**.
+- Le bouton en bas de la carte dit ce qu'il fait : **Commencer le cours** (rien n'est encore fait), **Reprendre la leçon** (cours entamé) ou **Passer le QCM** ouvrent la prochaine étape du cours ; quand tout est fait, **Revoir le cours** ouvre la page du cours (**Voir le cours** si le cours n'a aucune étape à faire) ; si un cours terminé a une leçon bonus ou de rattrapage à lire, le bouton, discret car cette leçon est facultative, s'appelle **Voir la leçon bonus** ou **Voir la leçon de rattrapage**. Le titre d'une carte, ici ou dans le tableau de bord, ouvre aussi la page du cours.
+- La page du cours indique votre progression, vos leçons terminées et restantes, vos QCM réussis, puis le **programme** complet avec l'état de chaque étape : la prochaine étape à faire porte l'étiquette **Prochaine étape** et un liseré bleu, les étapes terminées sont en vert, les étapes verrouillées en gris et sans lien. Le bouton **Commencer le cours**, **Reprendre la leçon** ou **Passer le QCM** mène à la prochaine étape (**Voir la leçon bonus** ou **Voir la leçon de rattrapage** quand il ne reste que cette leçon facultative). À 100 %, la page affiche **Cours terminé**.
 
 ### Lire une leçon
 - Le contenu (texte, images, vidéos) est au centre, dans une colonne de largeur confortable pour la lecture ; le **sommaire** à droite (sous la leçon sur un téléphone) montre toutes les étapes du cours, votre progression et, par l'étiquette **Prochaine étape**, ce qu'il reste à faire, même si vous relisez une leçon déjà terminée. Le fil d'Ariane, en haut, ramène à **Mes cours** ou à la page du cours. Le contenu HTML importé est nettoyé avant affichage et ses médias sont servis avec les mêmes contrôles d'accès que la leçon.
@@ -56,7 +56,7 @@ Il affiche uniquement les cours ouverts pour votre groupe, leur avancement et la
 Après la soumission, votre **score** s'affiche en grand avec **Réussi** ou **Échoué**, puis le seuil, le nombre de questions réussies et la **correction détaillée** : pour chaque question, vos réponses et les bonnes réponses. Après une réussite, un message de félicitations s'ajoute ; après un échec, un message rappelle le seuil et si vous pouvez repasser le QCM. Si la réussite du QCM final vous a valu un certificat, le bouton **Voir mon certificat** ouvre la page « Mes certificats » sur ce certificat ; il n'apparaît pas pour un QCM intermédiaire ni pour un échec. Les bonnes réponses ne sont jamais affichées avant la soumission. Vous retrouvez chaque résultat depuis la page du QCM (**Voir la correction**). L'activité récente du tableau de bord affiche aussi le score des QCM soumis.
 
 ### Notifications
-Le menu **Notifications** liste les nouveautés : nouvelle leçon, QCM réussi, réponse à votre ticket, certificat obtenu.
+Le menu **Notifications** liste les nouveautés : nouvelle leçon, QCM réussi, réponse à votre ticket, certificat obtenu. Chaque notification porte sa date et son heure, en heure de Paris (« 14/12/2026 à 10:05 »).
 
 ### Progression et certificats
 Le menu **Progression** présente votre avancement global et l'état de chaque cours : **En cours**, **Terminé** ou **Certificat obtenu**. Le menu **Mes certificats** liste vos certificats et ceux qui restent à débloquer.
@@ -67,7 +67,7 @@ Vous obtenez le certificat d'un cours lorsque vous l'avez terminé à 100 % (tou
 1. Ouvrez **Assistance** pour voir vos tickets (statut **Actif** ou **Résolu**).
 2. Cliquez sur **+ Nouveau ticket**, renseignez le sujet (5 à 150 caractères), la catégorie et la description du problème (10 à 5 000 caractères, avec les étapes pour le reproduire).
 3. Cliquez sur **Soumettre** : un message confirme l'envoi. Actualiser la page n'envoie pas le ticket une seconde fois.
-4. Vous êtes notifié quand l'administrateur répond : cliquez sur le sujet d'un ticket pour lire vos messages et ses réponses.
+4. Vous êtes notifié quand l'administrateur répond : cliquez sur le sujet d'un ticket pour lire vos messages et ses réponses. Les dates du ticket (ouverture, messages, résolution) sont en heure de Paris, comme chez l'administrateur.
 
 Seul l'administrateur répond aux tickets et les passe à **Résolu**. Il peut ensuite les archiver : cette action est distincte de la résolution et conserve le ticket et tout son historique, sans suppression définitive. Vous ne voyez jamais les tickets des autres utilisateurs.
 
@@ -252,9 +252,9 @@ Depuis **Cours suivis**, cliquez sur **Importer un cours**. Le formulaire est le
 - Vous ne pouvez pas modifier ni publier un cours importé : adressez-vous à un administrateur.
 
 ### Assistance
-**Mes tickets** liste vos demandes d'assistance et leur statut (**En cours** ou **Résolu**).
+**Mes tickets** liste vos demandes d'assistance et leur statut (**Actif** ou **Résolu**).
 1. Cliquez sur **+ Nouveau ticket**, renseignez le sujet (5 à 150 caractères), la catégorie et la description (10 à 5 000 caractères), puis **Soumettre**.
-2. Cliquez sur le sujet d'un ticket pour lire vos messages et les **réponses de l'administrateur**.
+2. Cliquez sur le sujet d'un ticket pour lire vos messages et les **réponses de l'administrateur**. Les dates sont en heure de Paris.
 
 Seul l'administrateur répond aux tickets et les passe à **Résolu**. Vous ne voyez jamais les tickets des autres utilisateurs.
 

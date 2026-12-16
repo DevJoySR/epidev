@@ -1,4 +1,5 @@
 -- Retourne la prochaine étape accessible non terminée de chaque cours étudiant.
+-- lesson_kind : NULL pour un bloc du parcours, « bonus » ou « remedial » pour une leçon spéciale.
 WITH available_steps AS (
     SELECT
         user_id,
@@ -7,7 +8,8 @@ WITH available_steps AS (
         step_type,
         lesson_id,
         quiz_id,
-        title
+        title,
+        NULL AS lesson_kind
     FROM student_course_steps
     WHERE user_id = :user_id AND is_open = 1 AND is_done = 0
 
@@ -20,7 +22,8 @@ WITH available_steps AS (
         'lesson' AS step_type,
         lesson_id,
         NULL AS quiz_id,
-        title
+        title,
+        kind AS lesson_kind
     FROM student_special_lessons
     WHERE user_id = :user_id AND is_unlocked = 1 AND is_done = 0
 ),
@@ -42,6 +45,7 @@ SELECT
     ranked_steps.step_type,
     ranked_steps.lesson_id,
     ranked_steps.quiz_id,
+    ranked_steps.lesson_kind,
     ranked_steps.title AS step_title
 FROM ranked_steps
 JOIN courses ON courses.id = ranked_steps.course_id
