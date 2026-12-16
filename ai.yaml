@@ -52,7 +52,7 @@ paths:
   uploads_dir: uploads  # racine du dépôt ; médias des cours (courses/<id>/<nom aléatoire>.png|.mp4), créé au premier import, ignoré par git ; la variable UPLOADS_PATH le remplace (app.config["UPLOAD_FOLDER"] ; Docker : data/uploads) ; jamais servi directement
   schema_file: queries/schema/create_tables.sql  # 19 tables ; référence du modèle de données
   tests: tests  # sous-dossiers common/, backend/, queries/ (comme le code testé), test_wsgi.py, test_docker.py et test_ci.py à la racine ; pas de __init__.py
-  ci_workflow: .github/workflows/ci.yml  # préparé pour GitHub Actions (plateforme non confirmée) ; chaque job appelle scripts/security-checks.sh (tests, dependencies, secrets, sast, docker) ; outils pip-audit, bandit et trivy à valider par l'équipe (doc technique §9)
+  ci_workflow: .github/workflows/ci.yml  # GitHub Actions (dépôt DevJoySR/epidev, public, branche main) ; chaque job appelle scripts/security-checks.sh (tests, dependencies, secrets, sast, docker) ; outils pip-audit, bandit et trivy à valider par l'équipe (doc technique §9)
   docs: docs
   flow_diagram: epidev-flow.drawio  # racine du dépôt ; 4 pages draw.io (architecture, requête HTTP, démarrage et commandes, parcours par rôle), mises à jour à la main
 
