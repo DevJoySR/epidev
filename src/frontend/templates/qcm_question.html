@@ -1,6 +1,7 @@
 {% extends "layouts/student.html" %}
 {# Une question de la tentative en cours : choix sans les bonnes réponses, navigation (Précédent / Question suivante, barre collée en bas d'écran sur mobile), « Terminer le QCM » qui ouvre le récapitulatif sans rien soumettre, sans chronomètre. #}
 {% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Question {{ page.question["position"] }} - {{ page.quiz["title"] }} - EpiDev{% endblock %}
 
@@ -81,16 +82,16 @@
             <div class="quiz-navigation">
                 {% if position > 1 %}
                 <button type="submit" name="action" value="{{ actions.previous }}" class="btn" data-variant="outline">
-                    <span aria-hidden="true">←</span> Précédent
+                    {{ icon("arrow-left") }} Précédent
                 </button>
                 {% endif %}
                 {% if is_last %}
                 <button type="submit" name="action" value="{{ actions.finish }}" class="btn" aria-describedby="quiz-finish-hint">
-                    Terminer le QCM <span aria-hidden="true">→</span>
+                    Terminer le QCM {{ icon("arrow-right") }}
                 </button>
                 {% else %}
                 <button type="submit" name="action" value="{{ actions.next }}" class="btn">
-                    Question suivante <span aria-hidden="true">→</span>
+                    Question suivante {{ icon("arrow-right") }}
                 </button>
                 {% endif %}
             </div>

@@ -1,6 +1,7 @@
 {# Import des utilisateurs (fichier CSV) : formulaire, format attendu et bilan ligne par ligne. #}
 {% extends "layouts/admin.html" %}
 {% from "components/ui.html" import page_header, badge, avatar, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Importer des utilisateurs - EpiDev{% endblock %}
 
@@ -60,10 +61,10 @@
             </div>
 
             <div class="form-actions">
-                <a class="btn" data-variant="outline" href="{{ url_for('admin_users') }}">← Retour aux utilisateurs</a>
+                <a class="btn" data-variant="outline" href="{{ url_for('admin_users') }}">{{ icon("arrow-left") }} Retour aux utilisateurs</a>
                 <button type="submit" class="btn">
                     Importer les utilisateurs
-                    <span aria-hidden="true">→</span>
+                    {{ icon("arrow-right") }}
                 </button>
             </div>
 

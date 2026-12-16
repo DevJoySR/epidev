@@ -1,6 +1,7 @@
 {# Tableau de bord du professeur : indicateurs, suivi des élèves de ses groupes (avec recherche) et progression des groupes. #}
 {% extends "layouts/teacher.html" %}
 {% from "components/ui.html" import page_header, badge, search_field, avatar, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Tableau de bord professeur - EpiDev{% endblock %}
 
@@ -143,8 +144,8 @@
                 </header>
 
                 <div class="quick-actions">
-                    <a class="btn" href="{{ url_for('teacher_students') }}">Voir mes élèves <span aria-hidden="true">→</span></a>
-                    <a class="btn" data-variant="outline" href="{{ url_for('teacher_results') }}">Voir les résultats <span aria-hidden="true">→</span></a>
+                    <a class="btn" href="{{ url_for('teacher_students') }}">Voir mes élèves {{ icon("arrow-right") }}</a>
+                    <a class="btn" data-variant="outline" href="{{ url_for('teacher_results') }}">Voir les résultats {{ icon("arrow-right") }}</a>
                 </div>
 
             </section>
@@ -176,7 +177,7 @@
                 </div>
 
                 <footer>
-                    <a class="link link-action" href="{{ url_for('teacher_groups') }}">Voir mes groupes →</a>
+                    <a class="link link-action" href="{{ url_for('teacher_groups') }}">Voir mes groupes {{ icon("arrow-right") }}</a>
                 </footer>
 
             </section>

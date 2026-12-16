@@ -572,7 +572,7 @@ def test_first_password_page_renders_with_the_real_template(
     # de quoi se déconnecter sans finir le parcours
     assert 'action="/logout"' in page
     # un <form> dans un <p> est sorti du paragraphe par le navigateur
-    assert not re.search(r"<p[^>]*>(?:(?!</p>).)*<form", page, re.DOTALL)
+    assert not re.search(r"<p(?:\s[^>]*)?>(?:(?!</p>).)*<form", page, re.DOTALL)
 
 
 def test_form_sent_with_the_template_fields_is_accepted(

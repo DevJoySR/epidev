@@ -57,7 +57,7 @@ Détails et décisions en cours : [documentation technique, §2](docs/documentat
 │       ├── static/            # fichiers servis tels quels
 │       │   ├── css/           # feuilles de style
 │       │   ├── js/            # scripts JavaScript (navigation.js, theme.js, password-toggle.js, lecon.js, qcm.js)
-│       │   ├── vendor/        # Basecoat UI 1.4.6 (CSS précompilé non modifié, licence MIT)
+│       │   ├── vendor/        # Basecoat UI 1.4.6 (CSS précompilé non modifié, licence MIT) et licence ISC de Lucide 1.93.0 (icônes de templates/components/icons.html)
 │       │   └── img/           # logos et images
 │       └── templates/         # pages HTML (Jinja2), dont la page d'un cours (cours.html) et la lecture d'une leçon (lecon.html)
 │           └── components/    # composants réutilisables (menu, carte, badge…)

@@ -701,7 +701,7 @@ def test_dashboard_shows_the_progress_and_the_last_lesson(
         "url": f"/lecons/{scenario['lessons_a'][1]}",
     }
     assert context["activites"] == [
-        {"icone": "✓", "texte": "Leçon terminée : Leçon 1 — Cours A"}
+        {"icone": "circle-check", "texte": "Leçon terminée : Leçon 1 — Cours A"}
     ]
 
 
@@ -1232,7 +1232,7 @@ def test_whole_quiz_journey_with_navigation_and_result(
     assert "Bravo, vous avez réussi ce test !" in result_page
     assert "Seuil de réussite" in result_page
     assert "2 / 2" in result_page
-    assert result_page.count("✓ Bonne réponse") == 3
+    assert result_page.count("Bonne réponse") == 3
     assert result_page.count("Votre réponse") == 3
     assert "Juste &lt;b&gt;A&lt;/b&gt;" in result_page
     # le code de la question reste lisible dans la correction

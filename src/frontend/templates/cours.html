@@ -2,6 +2,7 @@
 {# Parcours d'un cours pour l'élève (SCRUM-15) : description, avancement, étapes dans l'ordre avec leur statut, bouton de reprise. #}
 {% from "components/course_step.html" import journey_list, step_url, step_type_label %}
 {% from "components/ui.html" import page_header, breadcrumbs, alert, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}{{ journey.course["title"] }} - EpiDev{% endblock %}
 
@@ -57,7 +58,7 @@
         <footer>
             <a class="btn" href="{{ step_url(journey.next_step) }}">
                 {% if course_progress["done_step_count"] == 0 %}Commencer le cours{% elif journey.next_step.step_type == "quiz" %}Passer le QCM{% else %}Reprendre la leçon{% endif %}
-                <span aria-hidden="true">→</span>
+                {{ icon("arrow-right") }}
             </a>
             <p class="text-muted">
                 Prochaine étape : {{ step_type_label(journey.next_step) }} « {{ journey.next_step.title }} »

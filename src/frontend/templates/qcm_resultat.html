@@ -2,6 +2,7 @@
 {# Résultat d'une tentative soumise : score et réussite mis en avant, correction détaillée (réponses données et bonnes réponses), lien vers le certificat lié (certificate_id) s'il est délivré. #}
 {% from "components/quiz_status.html" import quiz_status %}
 {% from "components/ui.html" import page_header, breadcrumbs, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Résultat - {{ result.attempt["quiz_title"] }} - EpiDev{% endblock %}
 
@@ -65,11 +66,11 @@
         <footer>
             {% if certificate_id %}
             <a class="btn" href="{{ url_for('certificats', _anchor='certificat-' ~ certificate_id) }}">
-                Voir mon certificat <span aria-hidden="true">→</span>
+                Voir mon certificat {{ icon("arrow-right") }}
             </a>
             {% endif %}
             <a class="btn"{% if certificate_id %} data-variant="outline"{% endif %} href="{{ url_for('qcm', quiz_id=attempt['quiz_id']) }}">
-                Retour au QCM <span aria-hidden="true">→</span>
+                Retour au QCM {{ icon("arrow-right") }}
             </a>
             <a class="btn" data-variant="outline" href="{{ url_for('mes_cours') }}">Mes cours</a>
         </footer>
@@ -101,7 +102,7 @@
                 <li class="{{ 'is-correct' if option.is_correct else '' }} {{ 'is-chosen' if option.is_chosen else '' }}">
                     <span>{{ option.text }}</span>
                     {% if option.is_chosen %}<span class="badge" data-variant="secondary">Votre réponse</span>{% endif %}
-                    {% if option.is_correct %}<span class="badge" data-variant="success">✓ Bonne réponse</span>{% endif %}
+                    {% if option.is_correct %}<span class="badge" data-variant="success">{{ icon("check") }} Bonne réponse</span>{% endif %}
                 </li>
                 {% endfor %}
             </ul>

@@ -1,6 +1,7 @@
 {% extends "layouts/student.html" %}
 {# Tableau de bord de l'élève : reprise du dernier cours, cours en cours, activité récente et aide. #}
 {% from "components/ui.html" import page_header, empty_state, search_field, avatar, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Tableau de bord - EpiDev{% endblock %}
 
@@ -82,13 +83,13 @@
                         {% else %}
                             Commencer le cours
                         {% endif %}
-                        <span aria-hidden="true">→</span>
+                        {{ icon("arrow-right") }}
                     </a>
 
                 {% elif cours %}
 
                     <a href="{{ url_for('mes_cours') }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
-                        Découvrir mes cours <span aria-hidden="true">→</span>
+                        Découvrir mes cours {{ icon("arrow-right") }}
                     </a>
 
                 {% endif %}
@@ -106,7 +107,7 @@
 
         <div class="section-heading">
             <h2 class="section-title" id="courses-title">Mes cours</h2>
-            <a href="{{ url_for('mes_cours') }}" class="btn" data-variant="link">Voir tous les cours →</a>
+            <a href="{{ url_for('mes_cours') }}" class="btn" data-variant="link">Voir tous les cours {{ icon("arrow-right") }}</a>
         </div>
 
         <div class="course-grid" id="courses-grid">
@@ -130,7 +131,7 @@
                     <div class="card-body">
 
                         <div class="course-card-head">
-                            <span class="tile tile-{{ cours_item.couleur }}" aria-hidden="true">{{ cours_item.icone }}</span>
+                            <span class="tile tile-{{ cours_item.couleur }}" aria-hidden="true">{{ icon(cours_item.icone) }}</span>
                         </div>
 
                         <h3 class="course-title">
@@ -161,7 +162,7 @@
                             {% else %}
                                 Voir le parcours
                             {% endif %}
-                            <span aria-hidden="true">→</span>
+                            {{ icon("arrow-right") }}
                         </a>
 
                         {% if cours_item.certificat_id %}
@@ -171,7 +172,7 @@
                             href="{{ url_for('certificat_pdf', certificate_id=cours_item.certificat_id) }}"
                         >
                             Certificat obtenu : télécharger le PDF
-                            <span aria-hidden="true">↓</span>
+                            {{ icon("download") }}
                         </a>
                         {% endif %}
 
@@ -206,7 +207,7 @@
                 <ul class="activity-list">
                     {% for activite in activites %}
                         <li>
-                            <span class="activity-icon" aria-hidden="true">{{ activite.icone }}</span>
+                            <span class="activity-icon" aria-hidden="true">{{ icon(activite.icone, 16) }}</span>
                             <span>{{ activite.texte }}</span>
                         </li>
                     {% else %}

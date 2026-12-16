@@ -1,6 +1,7 @@
 {% extends "layouts/student.html" %}
 {# Récapitulatif de la tentative en cours avant soumission : réponses données et manquantes, conséquences de la soumission, puis bouton de soumission. #}
 {% from "components/ui.html" import page_header, breadcrumbs, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Terminer - {{ overview.quiz["title"] }} - EpiDev{% endblock %}
 
@@ -86,10 +87,10 @@
             <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
             <input type="hidden" name="attempt_id" value="{{ attempt_progress.attempt_id }}">
             <a class="btn" data-variant="outline" href="{{ url_for('qcm_question', quiz_id=overview.quiz['id'], position=first_unanswered) }}">
-                <span aria-hidden="true">←</span> {% if unanswered_count %}Répondre aux questions manquantes{% else %}Revoir mes réponses{% endif %}
+                {{ icon("arrow-left") }} {% if unanswered_count %}Répondre aux questions manquantes{% else %}Revoir mes réponses{% endif %}
             </a>
             <button type="submit" class="btn" aria-describedby="quiz-consequences">
-                Soumettre le QCM <span aria-hidden="true">→</span>
+                Soumettre le QCM {{ icon("arrow-right") }}
             </button>
         </form>
     </footer>

@@ -1,6 +1,7 @@
 {# Liste des élèves des groupes du professeur : indicateurs, recherche, filtre par groupe, progression et statut. #}
 {% extends "layouts/teacher.html" %}
 {% from "components/ui.html" import page_header, badge, search_field, progress %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}Mes élèves - EpiDev{% endblock %}
 
@@ -106,7 +107,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <a class="link" href="{{ url_for('teacher_results') }}">Résultats →</a>
+                                <a class="link" href="{{ url_for('teacher_results') }}">Résultats {{ icon("arrow-right") }}</a>
                             </td>
                         </tr>
                         {% else %}

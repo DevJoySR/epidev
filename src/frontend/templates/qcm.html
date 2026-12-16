@@ -2,6 +2,7 @@
 {# Présentation d'un QCM pour l'élève : seuil, questions, statut, tentative en cours et historique, jamais les bonnes réponses. #}
 {% from "components/quiz_status.html" import quiz_status %}
 {% from "components/ui.html" import page_header, breadcrumbs, alert %}
+{% from "components/icons.html" import icon %}
 
 {% block title %}{{ overview.quiz["title"] }} - EpiDev{% endblock %}
 
@@ -77,7 +78,7 @@
                 class="btn"
                 href="{{ url_for('qcm_question', quiz_id=overview.quiz['id'], position=(attempt_progress.unanswered_positions[0] if attempt_progress.unanswered_positions else 1)) }}"
             >
-                Reprendre la tentative <span aria-hidden="true">→</span>
+                Reprendre la tentative {{ icon("arrow-right") }}
             </a>
             <a class="btn" data-variant="outline" href="{{ url_for('qcm_terminer', quiz_id=overview.quiz['id']) }}">
                 Terminer le QCM
@@ -89,7 +90,7 @@
                 <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
                 <button type="submit" class="btn">
                     {{ "Repasser le QCM" if overview.submitted_attempts else "Commencer le QCM" }}
-                    <span aria-hidden="true">→</span>
+                    {{ icon("arrow-right") }}
                 </button>
             </form>
         </footer>
