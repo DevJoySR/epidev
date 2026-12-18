@@ -5,6 +5,7 @@
 {% block title %}Aperçu du cours - EpiDev{% endblock %}
 
 {# La CSP de cet aperçu interdit tout script en ligne : le mode sombre vient d'un fichier du site. #}
+{% block theme_early %}{% endblock %}
 {% block theme_script %}
 <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 {% endblock %}

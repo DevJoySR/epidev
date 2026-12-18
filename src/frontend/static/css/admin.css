@@ -3,7 +3,7 @@
    --------------------------------------------------
    Pages « Vue d'ensemble », « Utilisateurs », « Cours & groupes », « Leçons & QCM », « Notes et résultats », « Tickets »,
    les imports (utilisateurs, cours, QCM) et les aperçus. Elles assemblent les composants de Basecoat (components.css)
-   et les motifs communs à l'espace connecté de student.css (indicateurs, barres d'outils, tickets) ; ce fichier n'ajoute
+   et les motifs communs à l'espace connecté de workspace.css (indicateurs, barres d'outils, tickets) ; ce fichier n'ajoute
    que ce qui est propre à l'administration. Couleurs : uniquement les variables de theme.css.
    Les aperçus ont une CSP stricte : ni style en ligne ni image « data: » ici.
    ================================================== */

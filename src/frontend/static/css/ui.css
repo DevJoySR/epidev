@@ -98,13 +98,13 @@ body:not(.dashboard-dark) :is(
     .message-heading time, .card-label, .card-content p,
     .breadcrumb, .breadcrumb a, .breadcrumb span, .filter-btn:not(.active)
 ) {
-    color: #55657d;
+    color: var(--palette-slate);
 }
 
 body:not(.dashboard-dark) :is(
     .results-status.not-started, .students-status.not-started, .status-badge.status-not-started
 ) {
-    color: #46556c;
+    color: var(--palette-slate-dark);
 }
 
 /* Liens et libellés en bleu de marque : bleu plus foncé pour le texte */
@@ -119,7 +119,7 @@ body:not(.dashboard-dark) :is(
     .page-eyebrow, .import-eyebrow, .import-section-label,
     .stat-detail, .rule-number, .see-all-link, .teacher-groups-link, .lesson-summary-link
 ) {
-    color: #0a62c9;
+    color: var(--palette-blue-strong);
 }
 
 /* Boutons à fond bleu : le fond est assombri pour que le texte blanc reste lisible (les deux thèmes) */
@@ -130,24 +130,24 @@ body:not(.dashboard-dark) :is(
     .import-submit-button, .teacher-quick-button.primary, .users-search-form button,
     .csv-file-label, .certificate-download-button:not(:disabled)
 ) {
-    background-color: #0a62c9;
+    background-color: var(--palette-blue-strong);
 }
 
 /* En thème sombre, le bouton de QCM est bleu clair à texte sombre : il reste tel quel */
 body.dashboard-dark .mes-cours-page .filter-btn.active {
-    background-color: #0a62c9;
+    background-color: var(--palette-blue-strong);
 }
 body:not(.dashboard-dark) .quiz-button:not(.quiz-button-secondary),
 body:not(.dashboard-dark) .continue-card {
-    background-color: #0a62c9;
+    background-color: var(--palette-blue-strong);
 }
 
 body:not(.dashboard-dark) .groups-admin-notice {
-    color: #ffffff;
+    color: var(--palette-white);
 }
 
 body:not(.dashboard-dark) .continue-text p {
-    color: #ffffff;
+    color: var(--palette-white);
 }
 
 /* États : vert, orange et rouge assombris sur leurs fonds pâles */
@@ -155,20 +155,20 @@ body:not(.dashboard-dark) :is(
     .management-status.published, .user-access-badge.ready, .file-status-accepted,
     .results-status.success, .import-alert.success
 ) {
-    color: #0d6a47;
+    color: var(--palette-green);
 }
 
 body:not(.dashboard-dark) :is(
     .ticket-status.active, .tickets-count, .user-access-badge.pending
 ) {
-    color: #9a5200;
+    color: var(--palette-amber);
 }
 
 body:not(.dashboard-dark) :is(
     .results-status.failure, .error-message, .file-status-rejected, .import-alert.error,
     .rejection-reasons
 ) {
-    color: #b3321a;
+    color: var(--palette-red);
 }
 
 /* Pastilles qui gardent leur fond pâle en thème sombre : même texte foncé dans les deux thèmes */
@@ -177,36 +177,36 @@ body:not(.dashboard-dark) :is(
     .ticket-status.resolved, .ticket-status.status-resolved, .students-status.completed,
     .resolved-notice, .earned-badge
 ) {
-    color: #0d6a47;
+    color: var(--palette-green);
 }
 
 /* L'écran d'assistance a ses propres couleurs d'état : en thème clair, le vert est assombri aussi */
 body:not(.dashboard-dark) .assistance-page .ticket-status.resolved {
-    color: #0d6a47;
+    color: var(--palette-green);
 }
 
 :is(
     .ticket-status.status-active, .summary-active, .teacher-groups-count
 ) {
-    color: #9a5200;
+    color: var(--palette-amber);
 }
 
 :is(
     .student-status.failure, .status-badge.status-failed
 ) {
-    color: #b3321a;
+    color: var(--palette-red);
 }
 
 :is(
     .students-status.not-started, .status-badge.status-not-started
 ) {
-    color: #46556c;
+    color: var(--palette-slate-dark);
 }
 
 :is(
     .profile-avatar, .teacher-badge, .students-status.in-progress
 ) {
-    color: #0a62c9;
+    color: var(--palette-blue-strong);
 }
 
 /* Thème sombre : textes secondaires et liens sur les surfaces sombres */
@@ -216,7 +216,7 @@ body.dashboard-dark :is(
     .course-category, .teacher-group-info span, .students-stat-card p,
     .teacher-groups-link, .back-to-tickets, .ticket-id, .breadcrumb a
 ) {
-    color: #7dbbff;
+    color: var(--palette-sky);
 }
 
 body.dashboard-dark :is(
@@ -225,7 +225,7 @@ body.dashboard-dark :is(
     .message-heading time
 ),
 body.dashboard-dark .mes-cours-page .course-path-content > span:last-child {
-    color: #b6c2d4;
+    color: var(--palette-mist);
 }
 
 
@@ -252,7 +252,7 @@ summary:focus-visible,
 
 .dashboard-sidebar a:focus-visible,
 .dashboard-sidebar button:focus-visible {
-    outline-color: #ffffff !important;
+    outline-color: var(--palette-white) !important;
     outline-offset: -3px !important;
 }
 
@@ -270,7 +270,7 @@ summary:focus-visible,
 
     border-radius: 8px;
     background: var(--ui-navy);
-    color: #ffffff;
+    color: var(--palette-white);
 
     font-size: 15px;
     font-weight: 700;
@@ -281,7 +281,7 @@ summary:focus-visible,
 
 .skip-link:focus-visible {
     transform: none;
-    outline: 3px solid #ffffff;
+    outline: 3px solid var(--palette-white);
     outline-offset: 2px;
 }
 
@@ -384,7 +384,7 @@ body.dashboard-dark .theme-icons .icon-sun {
 
         border-right: 0;
         border-radius: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid color-mix(in srgb, var(--palette-white) 12%, transparent);
     }
 
     .sidebar-top {
@@ -415,11 +415,11 @@ body.dashboard-dark .theme-icons .icon-sun {
         min-height: var(--ui-tap-size);
         padding: 0 var(--ui-space-4);
 
-        border: 1px solid rgba(255, 255, 255, 0.35);
+        border: 1px solid color-mix(in srgb, var(--palette-white) 35%, transparent);
         border-radius: 10px;
 
         background: transparent;
-        color: #ffffff;
+        color: var(--palette-white);
 
         font: inherit;
         font-size: 15px;
@@ -428,7 +428,7 @@ body.dashboard-dark .theme-icons .icon-sun {
     }
 
     .sidebar-toggle:hover {
-        background: rgba(255, 255, 255, 0.12);
+        background: color-mix(in srgb, var(--palette-white) 12%, transparent);
     }
 
     .sidebar-toggle .icon-close,
@@ -453,7 +453,7 @@ body.dashboard-dark .theme-icons .icon-sun {
         overflow-y: auto;
 
         background: inherit;
-        box-shadow: 0 18px 32px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 18px 32px color-mix(in srgb, var(--palette-black) 30%, transparent);
     }
 
     .dashboard-sidebar.is-open .sidebar-panel {
@@ -578,10 +578,10 @@ body.dashboard-dark .theme-icons .icon-sun {
 
     /* ombres latérales : elles signalent qu'il reste des colonnes à faire défiler */
     background:
-        linear-gradient(to right, var(--ui-surface) 30%, rgba(255, 255, 255, 0)) left center / 32px 100% no-repeat local,
-        linear-gradient(to left, var(--ui-surface) 30%, rgba(255, 255, 255, 0)) right center / 32px 100% no-repeat local,
-        radial-gradient(farthest-side at 0 50%, rgba(23, 43, 77, 0.22), rgba(23, 43, 77, 0)) left center / 12px 100% no-repeat scroll,
-        radial-gradient(farthest-side at 100% 50%, rgba(23, 43, 77, 0.22), rgba(23, 43, 77, 0)) right center / 12px 100% no-repeat scroll;
+        linear-gradient(to right, var(--ui-surface) 30%, transparent) left center / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--ui-surface) 30%, transparent) right center / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--palette-ink) 22%, transparent), transparent) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--palette-ink) 22%, transparent), transparent) right center / 12px 100% no-repeat scroll;
 }
 
 [class*="table-wrapper"]:focus-visible,

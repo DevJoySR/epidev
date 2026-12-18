@@ -1738,9 +1738,10 @@ def test_quiz_preview_csp_allows_only_the_layout_script(
         for directive in policy.split("; ")
         if directive.startswith("script-src ")
     ]
-    # le script du mode sombre de base.html, et lui seul, est autorisé
-    assert len(inline_scripts) == 1
-    assert "theme-toggle" in inline_scripts[0]
+    # les deux scripts du mode sombre de base.html (thème appliqué tôt, bouton), et eux seuls, sont autorisés
+    assert len(inline_scripts) == 2
+    assert any("theme-toggle" in script for script in inline_scripts)
+    assert any("prefers-color-scheme" in script and "theme-toggle" not in script for script in inline_scripts)
     assert script_directive == ["script-src", "'self'", *script_hashes]
     assert "unsafe" not in policy
     assert "object-src 'none'" in policy
