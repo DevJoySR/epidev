@@ -1,0 +1,12 @@
+{#- Bandeau de l'aperçu étudiant de l'administrateur : rappelle que les données sont fictives et ramène à l'administration. -#}
+{% from "components/icons.html" import icon %}
+<div class="preview-banner" role="status">
+    <p class="preview-banner-text">
+        <span class="preview-banner-icon" aria-hidden="true">{{ icon("info", 16) }}</span>
+        <strong>Aperçu étudiant — données fictives</strong>
+        <span class="preview-banner-detail">Lecture seule : aucune action n'est enregistrée.</span>
+    </p>
+    <a class="btn" data-variant="outline" data-size="sm" href="{{ url_for('admin_dashboard') }}">
+        {{ icon("arrow-left", 16) }} Retour à l'administration
+    </a>
+</div>

@@ -1,5 +1,5 @@
 {#- Gabarit commun des pages de l'espace élève : barre latérale, colonne de lecture centrée et feuilles de style de l'espace (workspace.css, commune aux trois espaces, puis student.css).
-    Une page remplit le bloc « page » ; le bloc « sidebar » change de menu (le détail d'un ticket sert aussi le professeur). -#}
+    Une page remplit le bloc « page » ; avec la variable `preview` (aperçu de l'administrateur), la barre latérale et le bandeau sont ceux de l'aperçu ; le bloc « sidebar » change de menu (le détail d'un ticket sert aussi le professeur). -#}
 {% extends "base.html" %}
 
 {% set early_theme = true %}
@@ -12,9 +12,10 @@
 {% block content %}
 <div class="dashboard-page">
 
-    {% block sidebar %}{% include "components/sidebar.html" %}{% endblock %}
+    {% block sidebar %}{% include "components/sidebar_student_preview.html" if preview else "components/sidebar.html" %}{% endblock %}
 
     <main class="dashboard-content">
+        {% if preview %}{% include "components/student_preview_banner.html" %}{% endif %}
         <div class="page">
             {% block page %}{% endblock %}
         </div>

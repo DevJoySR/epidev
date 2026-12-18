@@ -265,6 +265,9 @@ ACCESS_RULES = {
     # A03 : l'élève télécharge ses seuls certificats (propriété vérifiée en
     # SQL) ; l'administrateur lit n'importe lequel, sans lien dans l'interface
     "certificat_pdf": frozenset({STUDENT}),
+    # aperçu étudiant : données fictives, lecture seule, administrateur seulement
+    "admin_student_preview": frozenset({ADMIN}),
+    "admin_student_preview_courses": frozenset({ADMIN}),
     "admin_certificat_pdf": frozenset({ADMIN}),
     "assistance": frozenset({STUDENT}),
     "submit_support_ticket": frozenset({STUDENT}),

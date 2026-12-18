@@ -47,7 +47,7 @@
                 </div>
 
                 <h3 class="course-title">
-                    <a href="{{ url_for('cours', course_id=course.id) }}">{{ course.titre }}</a>
+                    {% if preview %}{{ course.titre }}{% else %}<a href="{{ url_for('cours', course_id=course.id) }}">{{ course.titre }}</a>{% endif %}
                 </h3>
 
                 <p class="course-description">
@@ -112,13 +112,14 @@
 
             </div>
 
-            {% if course.url_reprise %}
+            {% if course.url_reprise or preview %}
             <footer>
                 {# Une action (commencer, reprendre, passer le QCM) ressort en bouton plein ; consulter (revoir un cours
                    fini, lire sa leçon bonus ou de rattrapage, facultatives) reste en bouton discret, pour que l'action
                    utile de la carte se voie d'un coup d'œil. #}
+                {# Aperçu administrateur (`preview`) : le bouton est inactif, sans href #}
                 <a
-                    href="{{ course.url_reprise }}"
+                    {% if preview %}role="link" aria-disabled="true" title="Indisponible dans l'aperçu"{% else %}href="{{ course.url_reprise }}"{% endif %}
                     class="btn"
                     {%- if course.type_reprise in ("course", "bonus", "remedial") %} data-variant="outline"{% endif %}
                 >

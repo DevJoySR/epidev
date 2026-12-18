@@ -1,0 +1,82 @@
+<!-- ==================================================
+     BARRE LATÉRALE de l'aperçu étudiant (administrateur)
+     Le menu de l'élève, sans lien vers ses pages réelles : seules les
+     pages d'aperçu sont actives, les autres entrées sont inactives.
+     ================================================== -->
+
+{% from "components/icons.html" import icon %}
+{% set courses_active = request.endpoint == 'admin_student_preview_courses' %}
+{% set dashboard_active = request.endpoint == 'admin_student_preview' %}
+<aside class="dashboard-sidebar">
+
+    <div class="sidebar-top">
+
+        <a href="{{ url_for('admin_student_preview') }}" class="sidebar-brand">
+            <img
+                src="{{ url_for('static', filename='img/logo4.png') }}"
+                alt="Logo EpiDev"
+                class="sidebar-logo"
+            >
+            <span class="sidebar-brand-name">EpiDev</span>
+        </a>
+
+        <button
+            type="button"
+            class="sidebar-toggle"
+            aria-expanded="false"
+            aria-controls="sidebar-panel"
+        >
+            <span class="sidebar-toggle-icon" aria-hidden="true">{{ icon("menu") }}{{ icon("close") }}</span>
+            <span class="sidebar-toggle-label">Menu</span>
+        </button>
+
+    </div>
+
+    <div class="sidebar-panel" id="sidebar-panel">
+
+        <nav class="sidebar-navigation" aria-label="Navigation de l'aperçu étudiant">
+
+            <a href="{{ url_for('admin_student_preview') }}"
+               class="sidebar-link {% if dashboard_active %}active{% endif %}"
+               {% if dashboard_active %}aria-current="page"{% endif %}>
+                <span class="nav-icon">{{ icon("dashboard") }}</span>
+                <span>Tableau de bord</span>
+            </a>
+
+            <a href="{{ url_for('admin_student_preview_courses') }}"
+               class="sidebar-link {% if courses_active %}active{% endif %}"
+               {% if courses_active %}aria-current="page"{% endif %}>
+                <span class="nav-icon">{{ icon("book") }}</span>
+                <span>Mes cours</span>
+            </a>
+
+            {% for label, icon_name in (("Ma progression", "chart"), ("Notifications", "bell"), ("Mes certificats", "award"), ("Assistance", "help")) %}
+            <span class="sidebar-link sidebar-link-disabled" role="link" aria-disabled="true" title="Indisponible dans l'aperçu">
+                <span class="nav-icon">{{ icon(icon_name) }}</span>
+                <span>{{ label }}</span>
+            </span>
+            {% endfor %}
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button
+                type="button"
+                class="sidebar-link sidebar-button"
+                id="theme-toggle"
+            >
+                <span class="nav-icon theme-icons" aria-hidden="true">{{ icon("moon") }}{{ icon("sun") }}</span>
+                <span id="theme-label">Mode sombre</span>
+            </button>
+
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link">
+                <span class="nav-icon">{{ icon("arrow-left") }}</span>
+                <span>Retour à l'administration</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</aside>
