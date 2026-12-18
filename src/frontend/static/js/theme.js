@@ -13,7 +13,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.body.classList.toggle("dashboard-dark", isDark);
     }
 
-    if (localStorage.getItem("epidev-theme") === "dark") {
+    // Sans choix enregistré, le thème suit la préférence du système
+    const savedTheme = localStorage.getItem("epidev-theme");
+    if (savedTheme === "dark" || (savedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         applyTheme(true);
     }
 

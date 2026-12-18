@@ -6,10 +6,13 @@
 
     <title>{% block title %}EpiDev{% endblock %}</title>
 
+    <meta name="description" content="{% block meta_description %}EpiDev : plateforme de cours, de leçons, de QCM et de suivi de progression pour les étudiants, les professeurs et les administrateurs.{% endblock %}">
+
     <link
         rel="icon"
         type="image/png"
-        href="{{ url_for('static', filename='img/logo4.png') }}"
+        sizes="64x64"
+        href="{{ url_for('static', filename='img/favicon.png') }}"
     >
 
     <!-- CSS commun aux pages -->
@@ -60,6 +63,21 @@
 </head>
 <body>
 
+{#- Thème appliqué avant l'affichage du contenu, pour les espaces connectés (leurs gabarits posent early_theme) :
+    sans lui, une page sombre s'affiche d'abord en clair. Il est en ligne et sa CSP l'autorise par son empreinte ;
+    les pages dont la CSP interdit tout script en ligne vident ce bloc. -#}
+{% block theme_early %}{% if early_theme %}
+<script>
+(function () {
+    const savedTheme = localStorage.getItem("epidev-theme");
+    if (savedTheme === "dark" || (savedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+        document.body.classList.add("dashboard-dark");
+    }
+})();
+</script>
+{% endif %}{% endblock %}
+
     <a class="skip-link" href="#contenu-principal">Aller au contenu</a>
 
     {% block content %}
@@ -88,7 +106,8 @@ document.addEventListener("DOMContentLoaded", function () {
         document.body.classList.toggle("dashboard-dark", isDark);
     }
 
-    if (savedTheme === "dark") {
+    // Sans choix enregistré, le thème suit la préférence du système
+    if (savedTheme === "dark" || (savedTheme === null && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
         applyTheme(true);
     }
 

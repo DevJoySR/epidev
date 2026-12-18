@@ -3,7 +3,7 @@
    --------------------------------------------------
    Pages « Tableau de bord », « Mes élèves », « Mes groupes », « Cours suivis », « Résultats » et « Assistance ».
    Elles assemblent les composants de Basecoat (components.css) et les motifs communs à l'espace connecté de
-   student.css (cartes de cours, indicateurs, tickets) ; ce fichier n'ajoute que ce qui est propre au professeur.
+   workspace.css (cartes de cours, indicateurs, tickets) ; ce fichier n'ajoute que ce qui est propre au professeur.
    Couleurs : uniquement les variables de theme.css.
    ================================================== */
 

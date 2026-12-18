@@ -24,13 +24,36 @@
     --white: #ffffff;
     --border: #e2eaf3;
 
+    /* Couleurs fixes des feuilles héritées (login.css, ui.css) : elles ne changent pas avec le thème */
+    --palette-ink: #172b4d;
+    --palette-slate: #55657d;
+    --palette-slate-dark: #46556c;
+    --palette-muted: #718198;
+    --palette-placeholder: #8292aa;
+    --palette-mist: #b6c2d4;
+    --palette-page: #f3f6fb;
+    --palette-field-border: #dce6f2;
+    --palette-footer-line: #e5e7eb;
+    --palette-white: #ffffff;
+    --palette-black: #000000;
+    --palette-blue: #087ff5;
+    --palette-blue-strong: #0a62c9;
+    --palette-sky: #7dbbff;
+    --palette-shadow: #1f3d64;
+    --palette-green: #0d6a47;
+    --palette-amber: #9a5200;
+    --palette-red: #b3321a;
+    --palette-success-border: #a7d7b5;
+    --palette-success-soft: #eaf7ee;
+    --palette-success-text: #246b3b;
+
     --danger: #b91c1c;
     --danger-background: #fef2f2;
     --danger-border: #fecaca;
 
     --shadow:
-        0 20px 55px rgba(31, 61, 100, 0.07),
-        0 3px 12px rgba(31, 61, 100, 0.025);
+        0 20px 55px color-mix(in srgb, var(--palette-shadow) 7%, transparent),
+        0 3px 12px color-mix(in srgb, var(--palette-shadow) 2.5%, transparent);
 }
 
 /* ==================================================
@@ -88,7 +111,7 @@ input {
     display: block;
     margin-bottom: 12px;
 
-    color: #172b4d;
+    color: var(--palette-ink);
     font-size: 14px;
     font-weight: 700;
 }
@@ -104,7 +127,7 @@ input {
     border-radius: 10px;
     outline: none;
 
-    background: #f3f6fb;
+    background: var(--palette-page);
     color: var(--text);
     font-size: 16px;
 
@@ -115,18 +138,18 @@ input {
 }
 
 .form-group input::placeholder {
-    color: #8292aa;
+    color: var(--palette-placeholder);
     opacity: 1;
 }
 
 .form-group input:hover {
-    border-color: #dce6f2;
+    border-color: var(--palette-field-border);
 }
 
 .form-group input:focus {
     border-color: var(--blue);
     background: var(--white);
-    box-shadow: 0 0 0 4px rgba(8, 127, 245, 0.1);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--palette-blue) 10%, transparent);
 }
 
 /* ==================================================
@@ -152,11 +175,11 @@ input {
     padding: 12px 15px;
     margin-bottom: 20px;
 
-    border: 1px solid #a7d7b5;
+    border: 1px solid var(--palette-success-border);
     border-radius: 8px;
 
-    background-color: #eaf7ee;
-    color: #246b3b;
+    background-color: var(--palette-success-soft);
+    color: var(--palette-success-text);
 
     font-size: 16px;
     line-height: 1.5;
@@ -179,7 +202,7 @@ input {
     background: var(--white);
     border-top: 1px solid var(--border);
 
-    color: #718198;
+    color: var(--palette-muted);
     font-size: 14px;
 }
 
@@ -227,7 +250,7 @@ input {
    ================================================== */
 
 a:focus-visible {
-    outline: 3px solid rgba(8, 127, 245, 0.5);
+    outline: 3px solid color-mix(in srgb, var(--palette-blue) 50%, transparent);
     outline-offset: 4px;
 }
 
@@ -244,9 +267,9 @@ a:focus-visible {
 
     padding: 20px 40px;
 
-    background-color: #ffffff;
+    background-color: var(--palette-white);
 
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--palette-footer-line);
 
     box-sizing: border-box;
 }
@@ -256,11 +279,11 @@ a:focus-visible {
 .site-footer .copyright {
     margin: 0;
     font-size: 14px;
-    color: #172b4d;
+    color: var(--palette-ink);
 }
 
 .site-footer .copyright a {
-    color: #172b4d;
+    color: var(--palette-ink);
     text-decoration: none;
 }
 
@@ -278,7 +301,7 @@ a:focus-visible {
 .site-footer .footer-links a {
     display: inline-block;
 
-    color: #172b4d;
+    color: var(--palette-ink);
     font-size: 14px;
     font-weight: 500;
 
@@ -288,7 +311,7 @@ a:focus-visible {
 }
 
 .site-footer .footer-links a:hover {
-    color: #087ff5;
+    color: var(--palette-blue);
 }
 
 /* Version */
@@ -299,7 +322,7 @@ a:focus-visible {
 }
 
 .site-footer .app-version a {
-    color: #718198;
+    color: var(--palette-muted);
     text-decoration: none;
 }
 

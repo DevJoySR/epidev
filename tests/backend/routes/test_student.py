@@ -850,7 +850,7 @@ def test_dashboard_shows_the_progress_and_the_last_lesson(
 def test_dashboard_course_tiles_get_a_distinct_stable_color(
     client, rendered_pages, scenario
 ):
-    # Chaque cours garde toujours la même couleur de pastille (student.css, --tile-*) : elle aide à le
+    # Chaque cours garde toujours la même couleur de pastille (workspace.css, --tile-*) : elle aide à le
     # reconnaître d'un coup d'œil d'une page à l'autre ; deux cours ne doivent donc pas se confondre.
     client.get("/tableau-de-bord")
     first_colors = {

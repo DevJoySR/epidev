@@ -139,6 +139,41 @@ def test_dark_mode_script_and_its_site_copy_share_the_stored_theme():
     assert "dashboard-dark" in base_template and "dashboard-dark" in theme_script
 
 
+def test_dark_mode_scripts_follow_the_system_preference_without_a_saved_choice():
+    for script in (
+        FRONTEND_FOLDER / "templates" / "base.html",
+        FRONTEND_FOLDER / "static" / "js" / "theme.js",
+    ):
+        source = script.read_text()
+        assert "(prefers-color-scheme: dark)" in source, script.name
+        assert "savedTheme === null" in source, script.name
+
+
+def test_connected_layouts_apply_the_theme_before_the_content_is_displayed():
+    # appliqué à la fin du <body>, le thème laissait voir une page claire avant de passer au sombre
+    templates = FRONTEND_FOLDER / "templates"
+    base_template = (templates / "base.html").read_text()
+
+    assert "{% block theme_early %}{% if early_theme %}" in base_template
+    assert base_template.index("theme_early") < base_template.index('class="skip-link"')
+    for layout in ("student", "teacher", "admin"):
+        assert "{% set early_theme = true %}" in (templates / "layouts" / f"{layout}.html").read_text(), layout
+    # les pages dont la CSP interdit tout script en ligne n'ont pas ce script
+    for template in ("admin/apercu_cours.html", "admin/modifier_lecon.html"):
+        assert "{% block theme_early %}{% endblock %}" in (templates / template).read_text(), template
+
+
+def test_base_template_has_a_description_and_a_light_favicon():
+    base_template = (FRONTEND_FOLDER / "templates" / "base.html").read_text()
+    images = FRONTEND_FOLDER / "static" / "img"
+
+    assert '<meta name="description"' in base_template
+    assert "img/favicon.png" in base_template
+    # le logo de l'interface et le favicon sont chargés sur chaque page : quelques dizaines de Ko au plus
+    assert (images / "favicon.png").stat().st_size < 20_000
+    assert (images / "logo4.png").stat().st_size < 100_000
+
+
 def test_templates_have_no_inline_event_handler():
     # un gestionnaire en ligne (onclick, onsubmit…) est bloqué par une CSP
     # stricte : les confirmations passent par `data-confirm`
@@ -347,6 +382,7 @@ def test_student_pages_load_basecoat_before_the_theme_that_overrides_its_tokens(
 
     assert stylesheets_of(page) == [
         "login.css",
+        "workspace.css",
         "student.css",
         "ui.css",
         "basecoat.cdn.min.css",
@@ -407,7 +443,7 @@ def test_teacher_pages_load_basecoat_and_their_stylesheets(app, log_in, url):
 
     assert stylesheets_of(page) == [
         "login.css",
-        "student.css",
+        "workspace.css",
         "teacher.css",
         "ui.css",
         "basecoat.cdn.min.css",
@@ -463,7 +499,7 @@ def test_admin_pages_load_basecoat_and_their_stylesheets(app, log_in, url):
 
     assert stylesheets_of(page) == [
         "login.css",
-        "student.css",
+        "workspace.css",
         "admin.css",
         "ui.css",
         "basecoat.cdn.min.css",
@@ -582,12 +618,15 @@ def test_touch_target_height_is_not_forced_on_radios_and_checkboxes():
 
 @pytest.mark.parametrize(
     "stylesheet",
-    ["student.css", "teacher.css", "admin.css", "shell.css", "components.css", "auth.css", "public.css"],
+    [
+        "workspace.css", "student.css", "teacher.css", "admin.css", "shell.css", "components.css", "auth.css", "public.css",
+        "login.css", "ui.css",
+    ],
 )
 def test_epidev_stylesheets_use_theme_variables_for_colors(stylesheet):
     # les couleurs sont définies une seule fois, dans les variables de thème (theme.css)
     css = (FRONTEND_FOLDER / "static" / "css" / stylesheet).read_text()
-    outside_variables = re.sub(r"(?m)^\s*--[a-z-]+:.*$", "", css)
+    outside_variables = re.sub(r"(?m)^\s*--[a-z-]+:.*$", "", re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL))
 
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|\b(?:hsl|rgb)a?\(", outside_variables)
 
@@ -852,7 +891,7 @@ def test_next_step_flag_text_has_4_5_to_1_on_its_tinted_background(mode):
     # le seul --primary sur ce fond teinté ne faisait que 4,2:1 en clair (texte de 11 px) : le texte est
     # mélangé à --foreground ; les parts sont lues dans la feuille, pas recopiées ici
     tokens = mode_tokens()[mode]
-    rule = re.search(r"\.course-step-next-flag \{(.*?)\n\}", read_css("student.css"), re.DOTALL)
+    rule = re.search(r"\.course-step-next-flag \{(.*?)\n\}", read_css("workspace.css"), re.DOTALL)
     assert rule is not None
     background = re.search(r"background:\s*color-mix\(in srgb, var\(--primary\) (\d+)%, var\(--card\)\)", rule.group(1))
     text = re.search(r"color:\s*color-mix\(in srgb, var\(--primary\) (\d+)%, var\(--foreground\)\)", rule.group(1))
@@ -878,7 +917,7 @@ def test_active_ticket_filter_counter_has_4_5_to_1_with_the_inverted_tokens(mode
 def test_legacy_fixed_colors_no_longer_override_the_thumbnail_texts():
     # ui.css, chargé après student.css, posait un bleu et un gris clairs fixes, illisibles sur le fond sombre
     ui = read_css("ui.css")
-    fixed_color_rules = re.findall(r":is\(([^)]*)\)\s*\{\s*color:\s*#[0-9a-fA-F]{6};", ui)
+    fixed_color_rules = re.findall(r":is\(([^)]*)\)\s*\{\s*color:\s*var\(--palette-[a-z-]+\);", ui)
 
     assert fixed_color_rules
     assert not any(".certificate-logo" in rule or ".certificate-certified" in rule for rule in fixed_color_rules)
