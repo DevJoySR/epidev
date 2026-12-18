@@ -17,6 +17,10 @@
 {% endif %}
 {% set progression_calculee = [0, [progression_calculee, 100] | min] | max %}
 
+{# En aperçu administrateur (`preview`), « Mes cours » mène à l'aperçu et les autres actions sont inactives : un lien sans href, grisé. #}
+{% set courses_url = url_for('admin_student_preview_courses') if preview else url_for('mes_cours') %}
+{% set inactive_action = 'role="link" aria-disabled="true" title="Indisponible dans l\'aperçu"' | safe %}
+
 {% call page_header("Bonjour " ~ prenom, "Retrouve tes cours et continue ton apprentissage.") %}
     <form class="search-field" id="search-form" role="search">
         {{ search_field("course-search", "Rechercher un cours…", "Rechercher un cours") }}
@@ -75,7 +79,7 @@
 
                 {% if prochaine_etape %}
 
-                    <a href="{{ prochaine_etape.url }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
+                    <a {% if preview %}{{ inactive_action }}{% else %}href="{{ prochaine_etape.url }}"{% endif %} class="btn continue-cta" data-variant="secondary" data-size="lg">
                         {% if prochaine_etape.type == "quiz" %}
                             Passer le QCM
                         {% elif prochaine_etape.genre == "bonus" %}
@@ -92,7 +96,7 @@
 
                 {% elif cours %}
 
-                    <a href="{{ url_for('mes_cours') }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
+                    <a href="{{ courses_url }}" class="btn continue-cta" data-variant="secondary" data-size="lg">
                         Découvrir mes cours {{ icon("arrow-right") }}
                     </a>
 
@@ -111,7 +115,7 @@
 
         <div class="section-heading">
             <h2 class="section-title" id="courses-title">Mes cours</h2>
-            <a href="{{ url_for('mes_cours') }}" class="btn" data-variant="link">Voir tous les cours {{ icon("arrow-right") }}</a>
+            <a href="{{ courses_url }}" class="btn" data-variant="link">Voir tous les cours {{ icon("arrow-right") }}</a>
         </div>
 
         <div class="course-grid" id="courses-grid">
@@ -139,7 +143,7 @@
                         </div>
 
                         <h3 class="course-title">
-                            <a href="{{ url_for('cours', course_id=cours_item.id) }}">{{ cours_item.titre }}</a>
+                            {% if preview %}{{ cours_item.titre }}{% else %}<a href="{{ url_for('cours', course_id=cours_item.id) }}">{{ cours_item.titre }}</a>{% endif %}
                         </h3>
 
                         <p class="course-description">{{ cours_item.description }}</p>
@@ -157,7 +161,7 @@
                         <a
                             class="btn"
                             data-variant="outline"
-                            href="{{ cours_item.prochaine_etape.url if cours_item.prochaine_etape else url_for('cours', course_id=cours_item.id) }}"
+                            {% if preview %}{{ inactive_action }}{% else %}href="{{ cours_item.prochaine_etape.url if cours_item.prochaine_etape else url_for('cours', course_id=cours_item.id) }}"{% endif %}
                         >
                             {% if cours_item.prochaine_etape and cours_item.prochaine_etape.type == "quiz" %}
                                 Passer le QCM
@@ -179,7 +183,7 @@
                         <a
                             class="btn"
                             data-variant="secondary"
-                            href="{{ url_for('certificat_pdf', certificate_id=cours_item.certificat_id) }}"
+                            {% if preview %}{{ inactive_action }}{% else %}href="{{ url_for('certificat_pdf', certificate_id=cours_item.certificat_id) }}"{% endif %}
                         >
                             Certificat obtenu : télécharger le PDF
                             {{ icon("download") }}
@@ -233,7 +237,7 @@
                 <p>Un souci sur un cours ou un QCM ?</p>
             </header>
             <div class="card-body">
-                <a href="{{ url_for('assistance') }}" class="btn" data-variant="secondary">Créer un ticket</a>
+                <a {% if preview %}{{ inactive_action }}{% else %}href="{{ url_for('assistance') }}"{% endif %} class="btn" data-variant="secondary">Créer un ticket</a>
             </div>
         </article>
 

@@ -161,6 +161,10 @@ from backend.services.quiz_preview import (
     list_course_quizzes,
     load_quiz_preview,
 )
+from backend.services.student_preview import (
+    build_preview_courses_page,
+    build_preview_dashboard_page,
+)
 from backend.services.user_import import (
     LEVEL_COLUMN,
     MAX_CSV_DATA_ROWS,
@@ -403,6 +407,39 @@ def admin_dashboard():
             **dashboard_data,
             admin_name=administrator["first_name"],
         )
+
+
+@role_required(UserLevel.ADMIN)
+def show_student_preview_dashboard():
+    """Affiche le tableau de bord d'un élève fictif, en lecture seule.
+
+    La page réutilise le gabarit de l'élève avec des données inventées : ni
+    la base ni le compte de l'administrateur ne sont lus, et sa session ne
+    change pas.
+
+    Returns:
+        La page du tableau de bord de l'élève, en mode aperçu.
+    """
+    logger.info("Student preview dashboard displayed")
+    return render_template(
+        "tableau_de_bord.html", preview=True, **build_preview_dashboard_page()
+    )
+
+
+@role_required(UserLevel.ADMIN)
+def show_student_preview_courses():
+    """Affiche « Mes cours » d'un élève fictif, en lecture seule.
+
+    Trois cours inventés (non commencé, en cours, terminé) montrent les trois
+    états de la page ; aucune action n'est active.
+
+    Returns:
+        La page « Mes cours » de l'élève, en mode aperçu.
+    """
+    logger.info("Student preview courses displayed")
+    return render_template(
+        "mes_cours.html", preview=True, **build_preview_courses_page()
+    )
 
 
 def _load_admin_dashboard_data() -> dict:
@@ -2225,6 +2262,18 @@ ROUTES = (
         "/admin/tableau-de-bord",
         "admin_dashboard",
         admin_dashboard,
+        ["GET"],
+    ),
+    (
+        "/admin/apercu-etudiant",
+        "admin_student_preview",
+        show_student_preview_dashboard,
+        ["GET"],
+    ),
+    (
+        "/admin/apercu-etudiant/mes-cours",
+        "admin_student_preview_courses",
+        show_student_preview_courses,
         ["GET"],
     ),
     (

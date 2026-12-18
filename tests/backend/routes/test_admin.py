@@ -3485,3 +3485,88 @@ def test_admin_certificate_download_of_an_unknown_certificate_is_not_found(
     assert test_client.get(admin_certificate_url(999)).status_code == (
         HTTPStatus.NOT_FOUND
     )
+
+
+STUDENT_PREVIEW_URLS = [
+    "/admin/apercu-etudiant",
+    "/admin/apercu-etudiant/mes-cours",
+]
+
+
+@pytest.mark.parametrize("url", STUDENT_PREVIEW_URLS)
+def test_admin_opens_the_student_preview_with_the_banner_and_fictional_data(
+    admin_client, url
+):
+    page = admin_client.get(url).get_data(as_text=True)
+
+    assert "Aperçu étudiant — données fictives" in page
+    assert 'href="/admin/tableau-de-bord"' in page
+    assert "Exemple — Python pour débutants" in page
+    assert "Exemple — Développement web" in page
+    assert "Exemple — Bases de données" in page
+
+
+def test_student_preview_courses_show_the_three_states(admin_client):
+    page = admin_client.get("/admin/apercu-etudiant/mes-cours").get_data(
+        as_text=True
+    )
+
+    assert "Non commencé" in page and "En cours" in page and "Terminé" in page
+
+
+@pytest.mark.parametrize("url", STUDENT_PREVIEW_URLS)
+def test_student_preview_links_to_no_real_student_page(admin_client, url):
+    page = admin_client.get(url).get_data(as_text=True)
+    hrefs = re.findall(r'href="([^"]*)"', page)
+
+    assert 'aria-disabled="true"' in page
+    forbidden_prefixes = (
+        "/cours/", "/lecons/", "/qcm/", "/assistance", "/certificats",
+        "/progression", "/notifications", "/mes-cours", "/tableau-de-bord",
+    )
+    assert not [h for h in hrefs if h.startswith(forbidden_prefixes)]
+
+
+@pytest.mark.parametrize("url", STUDENT_PREVIEW_URLS)
+@pytest.mark.parametrize("level", OTHER_ROLES)
+def test_student_preview_is_refused_to_other_roles(
+    app, log_in, level, url
+):
+    test_client = app.test_client()
+    if level is not ANONYMOUS:
+        log_in(test_client, level=level)
+
+    response = test_client.get(url)
+
+    assert response.status_code == (
+        HTTPStatus.FOUND if level is ANONYMOUS else HTTPStatus.FORBIDDEN
+    )
+
+
+@pytest.mark.parametrize("url", STUDENT_PREVIEW_URLS)
+def test_student_preview_is_read_only(admin_client, url):
+    for method in (admin_client.post, admin_client.put, admin_client.delete):
+        assert method(url).status_code == HTTPStatus.METHOD_NOT_ALLOWED
+
+
+def test_navigating_the_student_preview_keeps_the_admin_session(admin_client):
+    with admin_client.session_transaction() as session:
+        before = dict(session)
+
+    for url in STUDENT_PREVIEW_URLS:
+        assert admin_client.get(url).status_code == HTTPStatus.OK
+
+    with admin_client.session_transaction() as session:
+        assert dict(session) == before
+    assert admin_client.get("/admin/tableau-de-bord").status_code == (
+        HTTPStatus.OK
+    )
+    assert admin_client.get("/tableau-de-bord").status_code == (
+        HTTPStatus.FORBIDDEN
+    )
+
+
+def test_admin_sidebar_offers_the_student_preview(admin_client):
+    page = admin_client.get("/admin/tableau-de-bord").get_data(as_text=True)
+
+    assert 'href="/admin/apercu-etudiant"' in page

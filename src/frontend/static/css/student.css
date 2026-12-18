@@ -1015,6 +1015,59 @@ html:has(.quiz-navigation) {
     }
 }
 
+/* ==================================================
+   APERÇU ÉTUDIANT DE L'ADMINISTRATEUR
+   ================================================== */
+
+.preview-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin: 0 auto 1.25rem;
+    padding: 0.625rem 0.875rem;
+
+    border: 1px solid var(--warning);
+    border-radius: var(--radius);
+
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.preview-banner-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.preview-banner-icon {
+    display: inline-flex;
+}
+
+.preview-banner-detail {
+    color: var(--foreground);
+}
+
+/* Actions inactives de l'aperçu : lien sans adresse, grisé */
+.btn[aria-disabled="true"],
+.sidebar-link-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.sidebar-link-disabled:hover {
+    background: transparent;
+    color: var(--sidebar-foreground);
+}
+
+
 /* Choix de QCM : cible tactile de 48 px sur écran tactile */
 @media (max-width: 1024px), (pointer: coarse) {
 .quiz-option {
